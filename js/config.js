@@ -10,8 +10,13 @@ GC.config = {
 
   /* Sign-in (free Firebase plan). Paste your own project's settings here. README.md has the steps.
      These values are meant to be public. firestore.rules is what keeps each person's data private.
-     firebase: { apiKey: '...', authDomain: '...firebaseapp.com', projectId: '...', appId: '...' } */
-  firebase: null,
+     Set it to null to switch sign-in off. */
+  firebase: {
+    apiKey: 'AIzaSyAcEDgFFRN6hqUmDRp_nUEDBFZBKVwg4O0',
+    authDomain: 'examcrash1000.firebaseapp.com',
+    projectId: 'examcrash1000',
+    appId: '1:836940943866:web:c05f9df815b07392c91443'
+  },
   firebaseSdk: 'https://www.gstatic.com/firebasejs/13.4.0/',
 
   /* Light a lamp. Add a line to passedOn each time money is handed over, newest first:
