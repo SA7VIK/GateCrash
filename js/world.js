@@ -1,4 +1,4 @@
-/* The sea map: subjects (official GATE 2027 CS syllabus), island art, the boat and the Gate */
+/* The sea map: subjects (official GATE CS syllabus, last checked against the paper named in config.js), island art, the boat and the Gate */
 {
 const { $, $$, esc } = GC;
 /* avg = average marks 2020-2026 worked out from gateexam.info's per-year estimates; yrs = 2020..2026 (midpoints where a year had two shifts) */
@@ -15,7 +15,7 @@ GC.subjects = [
     topics: ['Lexical analysis', 'Parsing*', 'Syntax-directed translation*', 'Runtime environments', 'Intermediate code generation', 'Local optimisation', 'Data flow: constants, liveness, common subexpressions*'] },
   { id: 'dl', name: 'Digital Logic', short: 'Digital Logic', place: 'Lantern Town', avg: 4.9, yrs: [4, 4, 3, 6, 5, 5.5, 6.5], col: '#FFD24A', line: 'Every house has switches and every lantern is a Boolean function.',
     topics: ['Boolean algebra and minimisation*', 'Karnaugh maps*', 'Tabular method', 'Combinational circuits*', 'Sequential circuits*', 'Fixed point numbers', 'Floating point numbers*'] },
-  { id: 'coa', name: 'Computer Organisation & Architecture', short: 'Computer Org.', place: 'The Steamworks', avg: 10.6, yrs: [11, 10, 9, 12, 12, 10, 10], col: '#8C97A8', line: 'A factory line of instructions. Keep the belts moving and the shelves close by.',
+  { id: 'coa', name: 'Computer Organisation & Architecture', short: 'Computer Org.', place: 'The Steamworks', avg: 10.6, yrs: [11, 10, 9, 12, 12, 10, 10], col: '#8C97A8', open: true, line: 'A factory line of instructions. Keep the belts moving and the shelves close by.',
     topics: ['Instruction sets and addressing modes*', 'ALU design', 'Control unit: hardwired and microprogrammed', 'Memory hierarchy and performance*', 'Cache mapping*', 'Interrupts and DMA', 'Pipelining and hazards*'] },
   { id: 'os', name: 'Operating Systems', short: 'Operating Systems', place: 'The Grand Hotel', avg: 8.4, yrs: [10, 7, 9, 7, 9, 9.5, 7.5], col: '#5B6FD6', line: 'Too many guests, too few rooms, one lift. You are the manager.',
     topics: ['System calls, processes and threads', 'Inter-process communication', 'Concurrency and synchronisation*', 'Deadlock*', 'CPU scheduling*', 'I/O scheduling', 'Memory management and virtual memory*', 'File systems'] },

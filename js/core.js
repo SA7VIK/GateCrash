@@ -2,7 +2,7 @@
 window.GC = { subjects: [], content: {} };
 {
 const KEY = 'gatecrash.v1';
-const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, pos: 'pds', mute: false, name: '', board: false });
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -16,10 +16,11 @@ GC.shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j
 GC.dur = s => { const h = s / 3600 | 0, m = (s % 3600) / 60 | 0; return h ? h + 'h ' + m + 'm' : m ? m + 'm' : (s | 0) + 's'; };
 
 /* ---- saving ---- */
-let cloudTimer;
+let cloudTimer, dirty = false;
 GC.save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-  if (GC.cloud && !cloudTimer) cloudTimer = setTimeout(() => { cloudTimer = 0; pushCloud(); }, 6000);
+  dirty = true;
+  if (GC.cloud && !cloudTimer) cloudTimer = setTimeout(() => { cloudTimer = 0; pushCloud(); }, GC.cloud.every);
 };
 const today = () => S.days[GC.day()] || (S.days[GC.day()] = { s: 0, q: 0 });
 
@@ -127,35 +128,50 @@ GC.dialog = (html, btn = 'Close', then) => {
   return d;
 };
 
-/* ---- cloud: private copy of progress + an opt-in leaderboard, only where the host offers it ---- */
+/* ---- cloud: a private online copy of progress + an opt-in crew list.
+   A host plugs in an adapter { id, every, load, sync, post, leave, rows }: claude.ai below, Firebase in account.js ---- */
 const merge = (a, b) => {
   const o = Object.assign(blank(), a);
   for (const k of ['cards', 'solved', 'puzzles', 'cleared', 'bottle']) o[k] = { ...b[k], ...a[k] };
   o.days = { ...a.days }; for (const [k, v] of Object.entries(b.days || {})) { const m = o.days[k] || { s: 0, q: 0 }; o.days[k] = { s: Math.max(m.s, v.s), q: Math.max(m.q, v.q) }; }
   o.q = { ...a.q }; for (const [k, v] of Object.entries(b.q || {})) { const m = o.q[k]; o.q[k] = m ? { ok: m.ok || v.ok, first: v.first && m.first, n: Math.max(m.n, v.n) } : v; }
   o.boss = { ...a.boss }; for (const [k, v] of Object.entries(b.boss || {})) { const m = o.boss[k] || {}; o.boss[k] = { won: !!(m.won || v.won), best: Math.max(m.best ?? -99, v.best ?? -99), at: m.at || v.at }; }
-  o.name = a.name || b.name || ''; o.board = a.board || b.board || false;
+  o.name = a.name || b.name || ''; const t = (b.boardAt || 0) > (a.boardAt || 0) ? b : a; o.board = !!t.board; o.boardAt = t.boardAt || 0;
+  if (!a.boardAt && !b.boardAt) o.board = !!(a.board || b.board);
   return o;
 };
+GC.merge = merge;
+const OWNER = KEY + '.owner';
 let writing = false;
+/* always read the online copy and merge before writing, so two open devices can never wipe each other */
 async function pushCloud() {
-  const c = GC.cloud; if (!c || !c.ready || writing) return; writing = true;
+  const c = GC.cloud; if (!c || !c.ready || writing) return false; if (!dirty) return true;
+  writing = true; clearTimeout(cloudTimer); cloudTimer = 0; dirty = false; let ok = true;
   try {
-    await c.ref.set({ json: JSON.stringify(S) });
-    if (S.board) { const s = GC.stats(); await c.db.doc('board/' + c.id).set({ xp: GC.xp(), solved: s.solved, secs: Math.round(s.secs), cleared: s.cleared }); }
-  } catch (e) {}
-  writing = false;
+    await c.sync(old => { if (old) S = merge(S, JSON.parse(old)); return JSON.stringify(S); });
+    localStorage.setItem(KEY, JSON.stringify(S));
+    if (S.board) { const s = GC.stats(); await c.post({ name: (S.name || 'A sailor').slice(0, 24), xp: GC.xp(), solved: s.solved, secs: Math.round(s.secs), cleared: s.cleared }); }
+    c.savedAt = Date.now();
+  } catch (e) { dirty = true; ok = false; }
+  c.failed = !ok; writing = false; GC.onSaved && GC.onSaved(); return ok;
 }
 GC.pushCloud = pushCloud;
+/* join this browser's progress with the account's. If the browser still holds someone else's progress, theirs is never mixed in. */
+GC.connect = async c => {
+  const old = await c.load(), owner = localStorage.getItem(OWNER);
+  if (owner && owner !== c.id) S = blank();
+  if (old) S = merge(S, JSON.parse(old));
+  localStorage.setItem(OWNER, c.id); c.ready = true; GC.cloud = c; GC.save(); pushCloud(); GC.hud && GC.hud(); GC.onCloud && GC.onCloud();
+};
+GC.forget = wipe => { GC.cloud = null; localStorage.removeItem(OWNER); if (wipe) { S = blank(); localStorage.removeItem(KEY); } };
+GC.setBoard = on => { S.board = on; S.boardAt = Date.now(); GC.save(); return on ? pushCloud() : GC.cloud.leave(); };
 GC.initCloud = async () => {
   try {
     if (!window.claude?.use) return;
     const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return;
     const id = await user.id(); if (!id) return;
-    const ref = db.doc('data/users/' + id + '/progress'); const snap = await ref.get();
-    if (snap.exists) { S = merge(S, JSON.parse(snap.data().json)); }
-    GC.cloud = { db, user, id, ref, ready: !snap.metadata?.fromCache };
-    GC.save(); GC.hud && GC.hud(); GC.onCloud && GC.onCloud();
+    const ref = db.doc('data/users/' + id + '/progress'), mine = db.doc('board/' + id), load = async () => { const s = await ref.get(); if (s.metadata?.fromCache) throw new Error('offline'); return s.exists ? s.data().json : null; };
+    await GC.connect({ kind: 'claude', id, every: 6000, load, sync: async f => ref.set({ json: f(await load()) }), post: ({ name, ...r }) => mine.set(r), leave: () => mine.delete() });
     db.collection('board').orderBy('xp', 'desc').limit(20).onSnapshot(async s => {
       const rows = s.docs.map(d => ({ id: d.id, ...d.data() })); const ps = rows.length ? await user.profiles(rows.map(r => r.id)) : {};
       GC.boardRows = rows.map(r => ({ ...r, name: (ps[r.id] && ps[r.id].name) || 'A sailor', me: r.id === id })); GC.onBoard && GC.onBoard();

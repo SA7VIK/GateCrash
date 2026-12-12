@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // Each person's progress: nobody else can read or change it.
+    match /progress/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['json', 'at'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 400000
+        && request.resource.data.at is int;
+    }
+
+    // The crew list: signed-in people can read it, and each person can write only their own line.
+    match /crew/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['name', 'xp', 'solved', 'secs', 'cleared'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 24
+        && request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp < 100000
+        && request.resource.data.solved is int && request.resource.data.solved >= 0 && request.resource.data.solved < 10000
+        && request.resource.data.secs is int && request.resource.data.secs >= 0
+        && request.resource.data.cleared is int && request.resource.data.cleared >= 0 && request.resource.data.cleared < 1000;
+    }
+  }
+}
