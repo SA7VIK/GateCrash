@@ -1,0 +1,53 @@
+/* HUD, home page and routing */
+{
+const { $, $$, esc } = GC;
+const S = () => GC.state(), app = $('#app');
+const EXAM = new Date(2027, 1, 6), days = Math.ceil((EXAM - new Date()) / 864e5);
+
+GC.hud = () => { const x = GC.xp(), r = GC.rank(x), R = GC.ranks, nx = R[r + 1], a = R[r].xp, pct = nx ? (x - a) / (nx.xp - a) * 100 : 100, st = GC.stats();
+  const h = $('#hud'); if (!h.firstChild) { h.innerHTML = `<div class="wrap bar"><a class="logo" href="#" aria-label="Gatecrash, back to the map"><svg viewBox="0 0 40 40" width="34" aria-hidden="true"><path d="M6 38v-26h8v26zM26 38v-26h8v26z" fill="#F2DDB4"/><path d="M4 12q16-18 32 0l-4 4q-12-12-24 0z" fill="#E23B1E"/><path d="M15 38v-18q5-6 10 0v18z" fill="#FFC72C"/></svg><span>Gatecrash</span></a><a class="xp" href="#logbook" aria-label="Open my logbook"><b id="h-rank"></b><span class="meter"><i></i></span><span id="h-xp"></span></a><p class="chips"><span id="h-streak"></span><span id="h-time"></span></p><button id="mute" class="iconbtn"></button></div>`;
+    $('#mute').onclick = () => { S().mute = !S().mute; GC.save(); GC.hud(); GC.sfx('tap'); }; }
+  $('#h-rank').textContent = R[r].name; $('.xp .meter i').style.width = pct + '%'; $('#h-xp').textContent = nx ? `${x} of ${nx.xp} XP` : x + ' XP'; $('#h-streak').textContent = st.streak ? st.streak + '-day streak' : 'No streak yet'; $('#h-time').textContent = GC.dur(st.todaySecs) + ' today';
+  const m = $('#mute'); m.setAttribute('aria-label', S().mute ? 'Turn sound on' : 'Turn sound off'); m.innerHTML = `<svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M3 9v6h4l6 5v-16l-6 5z" fill="currentColor"/><path d="${S().mute ? 'M16 9l6 6M22 9l-6 6' : 'M16 8q3 4 0 8M19 5q5 7 0 14'}" stroke="currentColor" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`; };
+
+const nextStep = () => { for (const s of GC.subjects.filter(s => s.open).sort((a, b) => (b.id === S().pos) - (a.id === S().pos))) { const c = GC.content[s.id], t = c.topics.find(t => !S().cleared[t.id]); if (t) return { s, t, fresh: !Object.keys(S().cards).length }; } return null; };
+
+const tips = ['MSQ questions have no negative marks and no part marks. Never leave one blank.', 'Number questions have no negative marks either. Always type your best answer.', 'A wrong 1-mark MCQ costs a third of a mark. If you can cross out two options, guessing pays.', 'Aptitude is 15 marks in every paper. A little practice each week goes a long way.', 'Solve previous-year questions before you feel ready. They show you what “ready” means.', 'Ten focused minutes every day beats three hours on Sunday.'];
+let tipN = Math.random() * tips.length | 0;
+
+const sheet = $('#sheet');
+const closeSheet = () => { sheet.className = ''; sheet.innerHTML = ''; $$('.isle.sel').forEach(g => g.classList.remove('sel')); };
+const islePanel = (s, focus) => { const c = GC.content[s.id], done = c ? c.topics.filter(t => S().cleared[t.id]).length : 0;
+  sheet.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(s.name)}" style="--c:${s.col}"><button class="x" aria-label="Close">&times;</button><h2>${esc(s.place)}</h2><p class="what">${esc(s.name)}, about ${Math.round(s.avg)} marks</p><p>${esc(s.line)}</p><ul class="topics">${s.topics.map(t => `<li class="${t.endsWith('*') ? 'hot' : ''}">${esc(t.replace('*', ''))}</li>`).join('')}</ul><p class="small"><i class="star"></i> Asked often, so learn these first</p>${s.open ? `<a class="btn" href="#${s.id}">${done ? `Dock here (${done} of ${c.topics.length} cleared)` : 'Dock here'}</a>` : '<p class="soon">This island is still being built. You can read its full topic list above.</p>'}</div>`;
+  sheet.className = 'on'; $('.x', sheet).onclick = closeSheet; if (focus) $('.btn,.x', sheet).focus(); };
+const bottle = () => { const k = GC.day(), pool = GC.allQ().filter(q => q.m === 1 || q.d === 'easy'), q = pool[[...k].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % pool.length], got = S().bottle[k];
+  const d = GC.dialog(`<h2>Message in a bottle</h2><p>${got ? 'You have already opened today’s bottle. A new one floats in tomorrow. Here it is again for practice.' : 'One quick question floats in every day. Get it right for 15 extra XP.'}</p><div id="bq"></div>`, ''); GC.quiz($('#bq', d), [q], { on: ok => { if (ok && !S().bottle[k]) GC.earn(s => s.bottle[k] = 1, 'Bottle opened'); } }); };
+
+const pick = (k, s, focus) => { if (k === 'isle') return islePanel(s, focus); closeSheet(); if (k === 'bottle') return bottle();
+  if (k === 'whale') { const g = $('.whale'); g.classList.remove('spray'); void g.getBoundingClientRect(); g.classList.add('spray'); GC.sfx('splash'); tipN = (tipN + 1) % tips.length; return GC.dialog(`<h2>The old whale says</h2><p class="big">${tips[tipN]}</p>`, 'Thanks, whale'); }
+  if (k === 'gate') { const n = Object.values(S().boss).filter(b => b.won).length; GC.dialog(`<h2>The Gate</h2><p class="big">${n ? `${n} of 11 locks are open.` : 'Eleven locks, and no key yet.'}</p><p>Each island’s final exam gives you one golden key. The first GATE 2027 exam day is 6 February 2027, ${days > 0 ? days + ' days from now' : 'already here'}. Check your own paper’s date on the official site.</p>`, 'Back to sea'); } };
+
+const grid = () => { const cells = [], d = new Date(); d.setDate(d.getDate() - 34); for (let i = 0; i < 35; i++) { const k = GC.day(d), v = S().days[k], m = v ? v.s / 60 : 0, l = !v || (m < 1 && !v.q) ? 0 : m < 15 ? 1 : m < 45 ? 2 : 3; cells.push(`<i class="l${l}" title="${d.toLocaleDateString()}: ${v ? GC.dur(v.s) + ', ' + v.q + ' answers' : 'no study'}"></i>`); d.setDate(d.getDate() + 1); } return cells.join(''); };
+const board = () => { const r = GC.boardRows || []; if (!GC.cloud) return '<p>The crew list works on the published page when you are signed in. Your own progress is saved in this browser either way.</p>';
+  return `${S().board ? '' : '<p>Join and your name, XP, solved count and study time are shown to people who can open this page.</p><button class="btn" id="join">Join the crew list</button>'}${r.length ? '<ol class="crew"></ol>' : S().board ? '<p>You are the first one aboard. Share the page and see who can catch you.</p>' : ''}`; };
+const fillBoard = () => { const el = $('#board'); if (!el) return; el.innerHTML = board(); const ol = $('.crew', el); if (ol) (GC.boardRows).forEach(r => { const li = document.createElement('li'); if (r.me) li.className = 'me'; for (const v of [r.name, `${+r.xp || 0} XP`, `${+r.solved || 0} solved`, GC.dur(+r.secs || 0)]) { const s = document.createElement('span'); s.textContent = v; li.append(s); } ol.append(li); });
+  $('#join', el)?.addEventListener('click', () => { S().board = true; GC.save(); GC.pushCloud(); fillBoard(); }); };
+GC.onBoard = fillBoard; GC.onCloud = () => { if (!location.hash || location.hash === '#logbook') home(); };
+
+const home = () => { const n = nextStep(), st = GC.stats(), x = GC.xp(), rk = GC.rank(x), top = [...GC.subjects].sort((a, b) => b.avg - a.avg);
+  app.innerHTML = `<section class="sea"><div class="title"><h1>Sail to the Gate</h1><p>GATE CSE 2027 as a voyage. Eleven islands, one for each subject. Learn, play, solve, and collect the keys that open the Gate.</p><div class="row"><a class="btn big" href="#${n ? n.t.id : 'pds'}">${!n ? 'Visit the Stackyard' : n.fresh && n.s.id === 'pds' ? 'Start with pointers' : 'Continue: ' + n.t.name}</a></div><p class="small">Bigger island, more marks. Tap one to sail there.</p></div><div id="world"></div></section>
+  <section class="log" id="logbook"><div class="wrap"><h2>Your logbook</h2><div class="figures"><p><b>${GC.dur(st.secs)}</b><span>time at sea</span></p><p><b>${st.cards}</b><span>ideas learnt</span></p><p><b>${st.solved}</b><span>problems solved</span></p><p><b>${st.acc == null ? '–' : st.acc + '%'}</b><span>right on first try</span></p><p><b>${st.puzzles}</b><span>puzzles beaten</span></p><p><b>${st.streak}</b><span>day streak</span></p></div>
+    <div class="two-even"><div><h3>Last five weeks</h3><div class="weeks" role="img" aria-label="Study time for the last 35 days">${grid()}</div><p class="small">Darker means more minutes. The last square is today.</p></div><div><h3>The crew list</h3><div id="board"></div></div></div></div></section>
+  <section class="fleet"><div class="wrap"><h2>Earn a better ship</h2><ol class="ships">${GC.ranks.map((r, i) => `<li class="${i <= rk ? 'got' : ''}${i === rk ? ' now' : ''}">${GC.boat(i, 120)}<b>${r.ship}</b><span>${r.name}${i > rk ? ', at ' + r.xp + ' XP' : i === rk ? ', your ship now' : ''}</span></li>`).join('')}</ol></div></section>
+  <section class="marks"><div class="wrap"><h2>Where the marks are</h2><p class="lead">Average marks per paper, 2020 to 2026. The thin line shows the lowest and highest year.</p><ul class="bars">${top.map(s => `<li><span>${s.name}</span><div class="track"><i style="width:${s.avg / 14 * 100}%;background:${s.col}"></i><em style="left:${Math.min(...s.yrs) / 14 * 100}%;width:${(Math.max(...s.yrs) - Math.min(...s.yrs)) / 14 * 100}%"></em></div><b>${s.avg}</b></li>`).join('')}</ul><p class="small">These are estimates from <a href="https://www.gateexam.info/gate-subject-wise-weightage-for-cse-2025-2020/" target="_blank" rel="noopener">GateExam.info</a>. GATE does not publish official marks by subject, and other sites give slightly different numbers. General Aptitude adds 15 marks to every paper.</p></div></section>
+  <footer><div class="wrap"><p><b>Gatecrash</b></p><p>Topics follow the official <a href="https://gate2027.iitm.ac.in/exam_papers_and_syllabus" target="_blank" rel="noopener">GATE 2027 CS syllabus</a> from IIT Madras. Previous-year questions are reworded, with their year shown. This is a study game and is not connected to GATE or IIT Madras.</p></div></footer>`;
+  GC.drawMap($('#world'), pick); fillBoard(); };
+
+let W = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - W) < 40) return; W = innerWidth; if ($('#world')) GC.drawMap($('#world'), pick); });
+const route = () => { const h = location.hash.slice(1); GC.leaveExam(); closeSheet(); app.onsubmit = app.onclick = app.onkeydown = null; GC.hud();
+  const [sid] = h.split('-'), sub = GC.sub(sid), c = sub && GC.content[sid], t = c && c.topics.find(t => t.id === h); if (c) S().pos = sid; document.body.dataset.isle = c ? sid : ''; document.body.dataset.page = t ? 'topic' : c ? 'sub' : 'home';
+  if (t) GC.topicPage(app, sub, t); else if (c && h === sid + '-boss') GC.bossPage(app, sub); else if (c) GC.subjectPage(app, sub); else { home(); if (h === 'logbook') return $('#logbook').scrollIntoView(); } scrollTo(0, 0); };
+addEventListener('hashchange', route);
+addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.className) closeSheet(); });
+route(); GC.initCloud();
+}

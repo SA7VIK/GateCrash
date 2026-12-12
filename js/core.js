@@ -1,0 +1,165 @@
+/* Gatecrash core: saved progress, XP, time tracking, sound, confetti, cloud sync */
+window.GC = { subjects: [], content: {} };
+{
+const KEY = 'gatecrash.v1';
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, pos: 'pds', mute: false, name: '', board: false });
+let S = blank();
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+
+GC.state = () => S;
+GC.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+GC.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+GC.day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+GC.$ = (s, r = document) => r.querySelector(s);
+GC.$$ = (s, r = document) => [...r.querySelectorAll(s)];
+GC.shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+GC.dur = s => { const h = s / 3600 | 0, m = (s % 3600) / 60 | 0; return h ? h + 'h ' + m + 'm' : m ? m + 'm' : (s | 0) + 's'; };
+
+/* ---- saving ---- */
+let cloudTimer;
+GC.save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (GC.cloud && !cloudTimer) cloudTimer = setTimeout(() => { cloudTimer = 0; pushCloud(); }, 6000);
+};
+const today = () => S.days[GC.day()] || (S.days[GC.day()] = { s: 0, q: 0 });
+
+/* ---- XP is always worked out from what was done, so it can never drift ---- */
+const QXP = { easy: 10, hard: 20, pyq: 25 };
+GC.qxp = (q, first) => Math.round((QXP[q.d] || 10) * (first ? 1 : .5));
+GC.allQ = () => GC._q || (GC._q = Object.values(GC.content).flatMap(c => [...c.topics.flatMap(t => t.qs), ...c.bossQs]));
+GC.xp = () => {
+  let x = Object.keys(S.cards).length * 5 + Object.keys(S.solved).length * 10 + Object.keys(S.puzzles).length * 50
+    + Object.keys(S.cleared).length * 40 + Object.values(S.boss).filter(b => b.won).length * 300 + Object.keys(S.bottle).length * 15;
+  for (const q of GC.allQ()) { const r = S.q[q.id]; if (r && r.ok) x += GC.qxp(q, r.first); }
+  return x;
+};
+GC.ranks = [
+  { xp: 0, name: 'Stowaway', ship: 'Raft' }, { xp: 150, name: 'Deckhand', ship: 'Red dinghy' },
+  { xp: 500, name: 'Navigator', ship: 'Striped sloop' }, { xp: 1100, name: 'First mate', ship: 'Twin-sail cutter' },
+  { xp: 1800, name: 'Captain', ship: 'Royal galleon' }, { xp: 2600, name: 'Admiral', ship: 'Golden flagship' },
+  { xp: 3800, name: 'Sea legend', ship: 'Dragon longship' }, { xp: 5000, name: 'Storm rider', ship: 'Flying airship' }];
+GC.rank = (x = GC.xp()) => { let i = 0; GC.ranks.forEach((r, k) => { if (x >= r.xp) i = k; }); return i; };
+
+GC.stats = () => {
+  const q = Object.values(S.q), ok = q.filter(r => r.ok).length, first = q.filter(r => r.first).length;
+  const secs = Object.values(S.days).reduce((a, d) => a + d.s, 0);
+  let streak = 0; const d = new Date(), live = k => S.days[k] && (S.days[k].s >= 60 || S.days[k].q > 0);
+  if (!live(GC.day(d))) d.setDate(d.getDate() - 1);
+  while (live(GC.day(d))) { streak++; d.setDate(d.getDate() - 1); }
+  return { secs, todaySecs: (S.days[GC.day()] || { s: 0 }).s, solved: ok, tried: q.length, acc: q.length ? Math.round(first / q.length * 100) : null, streak,
+    cards: Object.keys(S.cards).length, puzzles: Object.keys(S.puzzles).length, cleared: Object.keys(S.cleared).length };
+};
+
+/* one door for every reward, so rank-ups are never missed */
+GC.earn = (change, label) => {
+  const a = GC.xp(), ra = GC.rank(a); change(S); const b = GC.xp(), rb = GC.rank(b);
+  GC.save();
+  if (b > a) GC.toast('+' + (b - a) + ' XP', label);
+  if (rb > ra) setTimeout(() => {
+    GC.sfx('win'); GC.confetti(120);
+    GC.dialog(`<div class="prize">${GC.boat(rb, 220)}</div><h2>You are now ${/^A/.test(GC.ranks[rb].name) ? 'an' : 'a'} ${GC.ranks[rb].name}</h2><p>New ship unlocked: the ${GC.ranks[rb].ship}. It is already waiting for you on the map.</p>`, 'Take the wheel');
+  }, 700);
+  GC.hud && GC.hud();
+};
+
+/* ---- time: counts only while the tab is visible and someone is really here ---- */
+let lastAct = Date.now(), lastTick = Date.now(), n = 0;
+for (const ev of ['pointerdown', 'pointermove', 'keydown', 'scroll']) addEventListener(ev, () => lastAct = Date.now(), { passive: true, capture: true });
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(2, (now - lastTick) / 1000); lastTick = now;
+  if (document.hidden || now - lastAct > 120000) return;
+  today().s += dt;
+  if (++n % 10 === 0) { GC.save(); GC.hud && GC.hud(); }
+}, 1000);
+addEventListener('visibilitychange', () => { if (document.hidden) { GC.save(); pushCloud(); } });
+
+GC.answer = (q, ok) => {
+  const seen = S.q[q.id];
+  today().q++;
+  if (!seen) return GC.earn(s => s.q[q.id] = { ok, first: ok, n: 1 }, ok ? 'Right on the first try' : '');
+  GC.earn(s => { const r = s.q[q.id]; r.n++; if (ok) r.ok = true; }, 'Got it this time');
+};
+
+/* ---- sound ---- */
+let ac;
+GC.sfx = k => {
+  if (S.mute) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const tune = { tap: [[520, .05]], ok: [[660, .08], [880, .14]], no: [[220, .12], [180, .16]], clunk: [[140, .07]], win: [[523, .1], [659, .1], [784, .1], [1046, .25]], splash: [[300, .05], [420, .06], [260, .08]] }[k] || [[440, .05]];
+    let t = ac.currentTime;
+    for (const [f, d] of tune) {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = k === 'clunk' || k === 'no' ? 'square' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(k === 'clunk' || k === 'no' ? .03 : .09, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); t += d * .85;
+    }
+  } catch (e) {}
+};
+
+/* ---- confetti: paper flags in the signal-flag colours ---- */
+let bits = [], raf;
+GC.confetti = (count = 70) => {
+  if (GC.calm) return;
+  const c = GC.$('#fx'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block';
+  for (let i = 0; i < count; i++) bits.push({ x: innerWidth * (.2 + Math.random() * .6), y: innerHeight * .35, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 3, r: Math.random() * 6, s: 6 + Math.random() * 9, c: ['#FFC72C', '#E23B1E', '#1F5FBF', '#FFFFFF', '#0F7F86'][i % 5] });
+  cancelAnimationFrame(raf);
+  const step = () => {
+    x.clearRect(0, 0, c.width, c.height);
+    bits = bits.filter(b => b.y < innerHeight + 20);
+    for (const b of bits) { b.vy += .32; b.x += b.vx; b.y += b.vy; b.vx *= .985; b.r += .12; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66 * Math.abs(Math.cos(b.r * 1.7)) + 1); x.restore(); }
+    if (bits.length) raf = requestAnimationFrame(step); else c.style.display = 'none';
+  };
+  step();
+};
+
+/* ---- toasts and dialogs ---- */
+GC.toast = (big, small) => {
+  const t = document.createElement('div'); t.className = 'toast'; const b = document.createElement('b'); b.textContent = big; t.append(b);
+  if (small) { const s = document.createElement('span'); s.textContent = small; t.append(s); }
+  GC.$('#toasts').append(t); setTimeout(() => t.remove(), 2600);
+};
+GC.dialog = (html, btn = 'Close', then) => {
+  GC.$('dialog')?.remove();
+  const d = document.createElement('dialog'); d.innerHTML = `<div class="dlg">${html}${btn ? `<button class="btn" data-x>${btn}</button>` : ''}<button class="x" data-x aria-label="Close">&times;</button></div>`;
+  document.body.append(d); d.showModal();
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
+  d.addEventListener('close', () => { d.remove(); then && then(); });
+  return d;
+};
+
+/* ---- cloud: private copy of progress + an opt-in leaderboard, only where the host offers it ---- */
+const merge = (a, b) => {
+  const o = Object.assign(blank(), a);
+  for (const k of ['cards', 'solved', 'puzzles', 'cleared', 'bottle']) o[k] = { ...b[k], ...a[k] };
+  o.days = { ...a.days }; for (const [k, v] of Object.entries(b.days || {})) { const m = o.days[k] || { s: 0, q: 0 }; o.days[k] = { s: Math.max(m.s, v.s), q: Math.max(m.q, v.q) }; }
+  o.q = { ...a.q }; for (const [k, v] of Object.entries(b.q || {})) { const m = o.q[k]; o.q[k] = m ? { ok: m.ok || v.ok, first: v.first && m.first, n: Math.max(m.n, v.n) } : v; }
+  o.boss = { ...a.boss }; for (const [k, v] of Object.entries(b.boss || {})) { const m = o.boss[k] || {}; o.boss[k] = { won: !!(m.won || v.won), best: Math.max(m.best ?? -99, v.best ?? -99), at: m.at || v.at }; }
+  o.name = a.name || b.name || ''; o.board = a.board || b.board || false;
+  return o;
+};
+let writing = false;
+async function pushCloud() {
+  const c = GC.cloud; if (!c || !c.ready || writing) return; writing = true;
+  try {
+    await c.ref.set({ json: JSON.stringify(S) });
+    if (S.board) { const s = GC.stats(); await c.db.doc('board/' + c.id).set({ xp: GC.xp(), solved: s.solved, secs: Math.round(s.secs), cleared: s.cleared }); }
+  } catch (e) {}
+  writing = false;
+}
+GC.pushCloud = pushCloud;
+GC.initCloud = async () => {
+  try {
+    if (!window.claude?.use) return;
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const ref = db.doc('data/users/' + id + '/progress'); const snap = await ref.get();
+    if (snap.exists) { S = merge(S, JSON.parse(snap.data().json)); }
+    GC.cloud = { db, user, id, ref, ready: !snap.metadata?.fromCache };
+    GC.save(); GC.hud && GC.hud(); GC.onCloud && GC.onCloud();
+    db.collection('board').orderBy('xp', 'desc').limit(20).onSnapshot(async s => {
+      const rows = s.docs.map(d => ({ id: d.id, ...d.data() })); const ps = rows.length ? await user.profiles(rows.map(r => r.id)) : {};
+      GC.boardRows = rows.map(r => ({ ...r, name: (ps[r.id] && ps[r.id].name) || 'A sailor', me: r.id === id })); GC.onBoard && GC.onBoard();
+    }, () => {});
+  } catch (e) {}
+};
+}

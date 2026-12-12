@@ -1,0 +1,105 @@
+/* Subject yard, topic quest (learn, examples, puzzle, questions), quiz engine and the final exam */
+{
+const { $, $$, esc, C, crate, T } = GC;
+const S = () => GC.state();
+
+GC.tp = t => { const s = S(), cards = t.cards.filter((_, i) => s.cards[t.id + ':' + i]).length, worked = t.worked.filter((_, i) => s.solved[t.id + ':w' + i]).length, right = t.qs.filter(q => s.q[q.id]?.ok).length, puzzle = !!s.puzzles[t.id], need = Math.ceil(t.qs.length * .7);
+  return { cards, worked, right, puzzle, need, full: cards === t.cards.length && puzzle && right >= need, pct: Math.round((cards / t.cards.length + worked / t.worked.length + (puzzle ? 1 : 0) + Math.min(1, right / need)) / 4 * 100) }; };
+
+const checkClear = (t, sub) => { if (S().cleared[t.id] || !GC.tp(t).full) return; const c = GC.content[sub], n = c.topics.filter(x => S().cleared[x.id]).length + 1;
+  setTimeout(() => { GC.earn(s => s.cleared[t.id] = Date.now(), 'Topic cleared'); GC.sfx('win'); GC.confetti(90);
+    const th = c.theme; GC.dialog(`<div class="stamped">${th.clearPic(t)}</div><h2>${esc(t.name)} is cleared</h2><p>${th.clearLine(n, c.topics.length)} ${n >= 6 ? `${th.bossShort} is ready for you now.` : `Clear ${6 - n} more to open ${th.examThe}.`}</p>`, 'Keep going'); }, 900); };
+
+/* ================= subject page: each island brings its own scene in content.theme ================= */
+GC.subjectPage = (app, sub) => {
+  const c = GC.content[sub.id], th = c.theme, s = S(), cleared = c.topics.filter(t => s.cleared[t.id]).length, won = s.boss[sub.id]?.won, next = c.topics.find(t => !s.cleared[t.id]);
+  app.innerHTML = `<section class="yard"><div class="wrap">
+    <div class="yard-top"><div><a class="back" href="#">Back to the map</a><h1>${sub.place}</h1><p class="lead">${sub.name}. ${sub.line}</p></div>
+      <dl class="plate"><div><dt>Worth about</dt><dd>${Math.round(sub.avg)} marks</dd></div><div><dt>Cleared</dt><dd>${cleared} of ${c.topics.length}</dd></div></dl></div>
+    ${th.scene(c.topics.map((t, i) => ({ t, i, p: GC.tp(t), done: !!s.cleared[t.id], next: t === next })))}</div></section>
+  <section class="boss ${cleared >= 6 ? 'ready' : ''}"><div class="wrap two-even"><div>${th.bossPic(won)}</div><div><h2>${th.exam}</h2><p>Ten mixed questions in fifteen minutes, marked exactly like GATE. Wrong MCQs lose a third of their marks. Score 60% to win the golden key, 300 XP and your certificate.</p>
+    ${cleared >= 6 || won ? `<a class="btn" href="#${sub.id}-boss">${won ? 'Take it again' : 'Start the exam'}</a>${s.boss[sub.id] ? `<p class="small">Best score so far: ${s.boss[sub.id].best}%</p>` : ''}${won ? `<button class="btn ghost" id="cert">See my certificate</button>` : ''}` : `<p class="lockline"><b>${6 - cleared} more</b> cleared topic${6 - cleared > 1 ? 's' : ''} and ${th.unlock}.</p>`}</div></div></section>`;
+  th.after && th.after(app);
+  $('#cert', app)?.addEventListener('click', () => certificate(sub));
+};
+
+/* ================= a topic quest ================= */
+GC.topicPage = (app, sub, t) => {
+  const c = GC.content[sub.id], i = c.topics.indexOf(t), nx = c.topics[i + 1], p0 = GC.tp(t);
+  const stages = [['learn', 'Learn'], ['worked', 'Solved examples'], ['puzzle', 'Puzzle'], ['qs', 'Questions']];
+  let st = p0.cards < t.cards.length ? 'learn' : p0.worked < t.worked.length ? 'worked' : !p0.puzzle ? 'puzzle' : 'qs', card = Math.min(p0.cards, t.cards.length - 1);
+  app.innerHTML = `<section class="quest-top"><div class="wrap"><a class="back" href="#${sub.id}">Back to ${sub.place}</a><h1>${t.name}</h1><div class="stages" role="tablist"></div></div></section><section class="quest"><div class="wrap" id="stage"></div></section>`;
+  const tabs = () => { const p = GC.tp(t), info = { learn: [p.cards + ' of ' + t.cards.length, p.cards === t.cards.length], worked: [p.worked + ' of ' + t.worked.length, p.worked === t.worked.length], puzzle: [p.puzzle ? 'Solved' : '50 XP', p.puzzle], qs: [p.right + ' of ' + t.qs.length, p.right >= p.need] };
+    $('.stages', app).innerHTML = stages.map(([k, n]) => `<button role="tab" aria-selected="${st === k}" data-s="${k}" class="${info[k][1] ? 'done' : ''}"><b>${n}</b><span>${info[k][0]}</span></button>`).join(''); };
+  $('.stages', app).onclick = e => { const b = e.target.closest('[data-s]'); if (b) { GC.sfx('tap'); go(b.dataset.s); } };
+  const go = (k, focus) => { st = k; tabs(); const el = $('#stage', app); el.innerHTML = ''; const box = document.createElement('div'); el.append(box); ({ learn, worked, puzzle, qs })[k](box); if (focus !== false) { const y = $('.quest', app).getBoundingClientRect().top + scrollY - 130; if (scrollY > y) scrollTo({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); } };
+  const refresh = () => { tabs(); checkClear(t, sub.id); };
+
+  const learn = el => { const k = t.cards[card], last = card === t.cards.length - 1, key = t.id + ':' + card;
+    el.innerHTML = `<article class="card ${k.toy ? 'has-toy' : ''}"><div class="words"><h2>${k.h}</h2>${k.b}</div><div class="pic">${k.toy ? '<div class="toy"></div>' : k.fig}</div></article>
+      <nav class="pager" aria-label="Lesson pages"><button class="btn ghost" data-p="-1" ${card ? '' : 'disabled'}>Back</button><div class="dots">${t.cards.map((x, j) => `<button data-j="${j}" aria-label="Page ${j + 1}: ${esc(x.h)}" ${j === card ? 'aria-current="true"' : ''} class="${S().cards[t.id + ':' + j] ? 'done' : ''}"></button>`).join('')}</div><button class="btn" data-p="1">${last ? 'See it solved' : 'Got it, next'}</button></nav>`;
+    if (k.toy) GC.toys[k.toy]($('.toy', el));
+    $('.pager', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.j) { card = +b.dataset.j; GC.sfx('tap'); return go('learn'); } if (b.dataset.p === '1') { if (!S().cards[key]) GC.earn(s => s.cards[key] = 1); GC.sfx('clunk'); if (last) { go('worked'); refresh(); } else { card++; go('learn'); } } else { card--; GC.sfx('tap'); go('learn'); } };
+  };
+  const worked = el => { const shown = t.worked.map((_, j) => S().solved[t.id + ':w' + j] ? 99 : 0);
+    const draw = () => { el.innerHTML = `<p class="intro">Try each one in your head first. Then open the steps one at a time and check your thinking.</p><div class="examples">${t.worked.map((w, j) => { const n = Math.min(shown[j], w.steps.length + 1), done = n > w.steps.length; return `<article class="ex"><h3>Example ${j + 1}</h3><div class="q">${w.q}</div><ol>${w.steps.slice(0, n).map(s => `<li>${s}</li>`).join('')}</ol>${done ? `<p class="ans">${w.ans}</p>` : `<button class="btn sm" data-w="${j}">${n === 0 ? 'Show the first step' : n === w.steps.length ? 'Show the answer' : 'Next step'}</button>`}</article>`; }).join('')}</div><div class="onward"><button class="btn" data-go>On to the puzzle</button></div>`; };
+    el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('go' in b.dataset) return go('puzzle'); const j = +b.dataset.w; shown[j]++; GC.sfx('clunk'); if (shown[j] > t.worked[j].steps.length) { GC.earn(s => s.solved[t.id + ':w' + j] = 1, 'Example finished'); refresh(); } draw(); $(`[data-w="${j}"]`, el)?.focus(); }; draw(); };
+  const puzzle = el => { const z = t.puzzle; el.innerHTML = `<article class="card puzzle"><div class="words"><h2>${z.h}</h2><p>${z.b}</p>${S().puzzles[t.id] ? '<p class="key">You have already solved this one. Play again for fun.</p>' : '<p class="key">Solve every round to earn 50 XP.</p>'}</div><div class="pic"><div class="toy"></div></div></article>`;
+    GC.play[z.play]($('.toy', el), () => { const first = !S().puzzles[t.id]; GC.sfx('win'); GC.confetti(); if (first) GC.earn(s => s.puzzles[t.id] = Date.now(), 'Puzzle solved'); $('.toy', el).innerHTML = `<div class="won"><h3>Puzzle solved</h3><p>That was the hard part. The questions will feel lighter now.</p><button class="btn" data-go>Go to the questions</button></div>`; $('[data-go]', el).onclick = () => go('qs'); refresh(); }); };
+  const qs = el => { const p = GC.tp(t); el.innerHTML = `<p class="intro">Get ${p.need} of ${t.qs.length} right to clear this topic. A first-try answer earns full XP.</p><div id="quiz"></div>`;
+    GC.quiz($('#quiz', el), t.qs, { on: refresh, end: () => `<h3>End of the set</h3><p>You have ${GC.tp(t).right} of ${t.qs.length} right.</p>${nx ? `<a class="btn" href="#${nx.id}">Next topic: ${nx.name}</a>` : `<a class="btn" href="#${sub.id}">Back to ${sub.place}</a>`}` }); };
+  go(st, false);
+  app.onkeydown = e => { if (st === 'learn' && !e.target.closest('input,button,g,a') && /Arrow(Left|Right)/.test(e.key)) $(`.pager [data-p="${e.key === 'ArrowRight' ? 1 : -1}"]`, app)?.click(); };
+};
+
+/* ================= questions ================= */
+const kind = { mcq: 'Choose one', msq: 'Choose all that apply', nat: 'Type a number' }, level = { easy: 'Warm-up', hard: 'Tough', pyq: 'Previous year' };
+const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+GC.isRight = (q, v) => v == null ? false : q.t === 'msq' ? same(v, q.a) : +v === q.a;
+const ansText = q => q.t === 'nat' ? String(q.a).replace('-', '−') : [].concat(q.a).map(i => q.o[i]).join(' and ');
+const qBody = (q, v, locked, uid) => `<div class="q-meta"><span class="tag ${q.d}">${q.d === 'pyq' ? q.y : level[q.d]}</span><span>${kind[q.t]}</span><span>${q.m} mark${q.m > 1 ? 's' : ''}</span></div><div class="q">${q.q}</div>
+  ${q.t === 'nat' ? `<label class="nat">Your answer <input id="${uid}" type="text" inputmode="decimal" autocomplete="off" value="${v ?? ''}" ${locked ? 'disabled' : ''}></label>` : `<div class="opts">${q.o.map((o, i) => `<label class="opt"><input type="${q.t === 'mcq' ? 'radio' : 'checkbox'}" name="${uid}" value="${i}" ${(q.t === 'msq' ? (v || []).includes(i) : v === i) ? 'checked' : ''} ${locked ? 'disabled' : ''}><span>${esc(o)}</span></label>`).join('')}</div>`}`;
+const readV = (q, el) => { if (q.t === 'nat') { const s = $('.nat input', el).value.trim().replace('−', '-'); return s === '' || isNaN(+s) ? null : +s; } const c = $$('.opts input:checked', el).map(x => +x.value); return c.length ? (q.t === 'mcq' ? c[0] : c) : null; };
+
+GC.quiz = (el, qs, o = {}) => {
+  let i = Math.max(0, qs.findIndex(q => !S().q[q.id]?.ok)), combo = 0; const ses = {};
+  const draw = focus => {
+    if (i >= qs.length) { el.innerHTML = `${pal()}<div class="sheet-q end">${o.end ? o.end() : ''}</div>`; return; }
+    const q = qs[i], r = ses[q.id] || {};
+    el.innerHTML = `${qs.length > 1 ? pal() : ''}<form class="sheet-q ${r.done ? (r.ok ? 'ok' : 'no') : ''}">${qBody(q, r.v, r.done, 'q-' + q.id)}
+      <div class="res" aria-live="polite">${!r.done ? (r.msg ? `<p class="nudge">${r.msg}</p>` : '') : r.ok ? `<h3>Correct${combo > 2 ? `, ${combo} in a row` : ''}</h3><p>${q.e}</p>` : r.show ? `<h3>The answer is ${esc(ansText(q))}</h3><p>${q.e}</p>` : '<h3>Not quite</h3><p>Read the question once more. What did you assume?</p>'}</div>
+      <div class="row">${!r.done ? '<button class="btn">Check my answer</button>' : r.ok || r.show ? (qs.length > 1 ? `<button class="btn" type="button" data-n>${i === qs.length - 1 ? 'Finish' : 'Next question'}</button>` : '') : '<button class="btn" type="button" data-again>Try again</button><button class="btn ghost" type="button" data-show>Show me why</button>'}</div></form>`;
+    if (focus) $('.row .btn', el)?.focus({ preventScroll: true });
+  };
+  const pal = () => `<div class="palette" role="group" aria-label="Question list">${qs.map((q, k) => { const r = S().q[q.id]; return `<button type="button" data-k="${k}" ${k === i ? 'aria-current="true"' : ''} class="${r?.ok ? 'ok' : r ? 'no' : ''}" aria-label="Question ${k + 1}${r?.ok ? ', solved' : r ? ', wrong so far' : ''}">${k + 1}</button>`; }).join('')}</div>`;
+  el.onsubmit = e => { e.preventDefault(); const q = qs[i], v = readV(q, el); if (v == null) { ses[q.id] = { msg: q.t === 'nat' ? 'Type a number first.' : 'Choose an option first.' }; return draw(); } const ok = GC.isRight(q, v); ses[q.id] = { v, ok, done: true }; combo = ok ? combo + 1 : 0; GC.sfx(ok ? 'ok' : 'no'); GC.answer(q, ok); if (ok && combo === 3) GC.confetti(30); draw(true); o.on && o.on(ok, q); };
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const q = qs[i]; if (b.dataset.k) { i = +b.dataset.k; GC.sfx('tap'); draw(); } else if ('n' in b.dataset) { i++; GC.sfx('tap'); draw(); } else if ('again' in b.dataset) { ses[q.id] = {}; draw(); $('input', el)?.focus(); } else if ('show' in b.dataset) { ses[q.id].show = true; draw(true); } };
+  draw();
+};
+
+/* ================= the final exam ================= */
+let examTick;
+GC.leaveExam = () => clearInterval(examTick);
+GC.bossPage = (app, sub) => {
+  const c = GC.content[sub.id], cleared = c.topics.filter(t => S().cleared[t.id]).length;
+  if (cleared < 6 && !S().boss[sub.id]?.won) { location.hash = sub.id; return; }
+  const pool = GC.shuffle(c.topics).slice(0, 6).map(t => GC.shuffle(t.qs.filter(q => q.d !== 'easy'))[0]), qs = GC.shuffle([...pool, ...GC.shuffle(c.bossQs).slice(0, 4)]), V = {}, mark = {}; let i = 0, left = 900, over = false;
+  const pal = () => `<div class="palette">${qs.map((q, k) => `<button type="button" data-k="${k}" ${k === i ? 'aria-current="true"' : ''} class="${V[q.id] != null ? 'ok' : ''}${mark[q.id] ? ' mk' : ''}" aria-label="Question ${k + 1}${V[q.id] != null ? ', answered' : ''}${mark[q.id] ? ', marked' : ''}">${k + 1}</button>`).join('')}</div>`;
+  const clock = () => `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`;
+  const keep = () => { if ($('.sheet-q', app)) { const v = readV(qs[i], app); if (v == null) delete V[qs[i].id]; else V[qs[i].id] = v; } };
+  const draw = () => { const q = qs[i]; app.innerHTML = `<section class="quest-top exam"><div class="wrap exam-bar"><h1>${c.theme.exam}</h1><p class="clock" role="timer">${clock()}</p></div></section><section class="quest"><div class="wrap">${pal()}<form class="sheet-q"><p class="small">Question ${i + 1} of 10</p>${qBody(q, V[q.id], false, 'x-' + q.id)}<div class="row"><button class="btn">${i === 9 ? 'Save' : 'Save and next'}</button><button class="btn ghost" type="button" data-m>${mark[q.id] ? 'Remove mark' : 'Mark for later'}</button><button class="btn ghost" type="button" data-c>Clear answer</button><button class="btn red" type="button" data-end>Hand in</button></div></form></div></section>`; };
+  app.onsubmit = e => { e.preventDefault(); keep(); GC.sfx('clunk'); if (i < 9) i++; draw(); };
+  app.onclick = e => { const b = e.target.closest('button'); if (!b || over) return; const q = qs[i]; if (b.dataset.k) { keep(); i = +b.dataset.k; draw(); } else if ('m' in b.dataset) { keep(); mark[q.id] = !mark[q.id]; draw(); } else if ('c' in b.dataset) { delete V[q.id]; draw(); } else if ('end' in b.dataset) { keep(); const n = 10 - Object.keys(V).length; const d = GC.dialog(`<h2>Hand in your paper?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer yet.` : 'Every question has an answer.'} You have ${clock()} left.</p><button class="btn" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); finish(); }; } };
+  clearInterval(examTick); examTick = setInterval(() => { left--; const k = $('.clock', app); if (k) { k.textContent = clock(); k.classList.toggle('low', left < 120); } if (left <= 0) { keep(); finish(); } }, 1000);
+  const finish = () => { if (over) return; over = true; clearInterval(examTick); GC.$('dialog')?.close(); let sc = 0, tot = 0; const rows = qs.map(q => { const v = V[q.id], ok = GC.isRight(q, v), m = v == null ? 0 : ok ? q.m : q.t === 'mcq' ? -q.m / 3 : 0; sc += m; tot += q.m; return { q, v, ok, m }; }); const pct = Math.round(sc / tot * 100), win = sc / tot >= .6 - 1e-9, was = S().boss[sub.id]?.won;
+    GC.earn(s => { const d = s.days[GC.day()] || (s.days[GC.day()] = { s: 0, q: 0 }); rows.forEach(r => { if (r.v == null) return; d.q++; const x = s.q[r.q.id]; if (!x) s.q[r.q.id] = { ok: r.ok, first: r.ok, n: 1 }; else { x.n++; x.ok = x.ok || r.ok; } }); const b = s.boss[sub.id] || { best: -99 }; s.boss[sub.id] = { won: !!(b.won || win), best: Math.max(b.best, pct), at: b.at || (win ? Date.now() : 0) }; }, 'Exam finished'); GC._cert = null;
+    app.onsubmit = app.onclick = null; const num = x => (x > 0 ? '+' : '') + (Math.round(x * 100) / 100).toString().replace('-', '−');
+    app.innerHTML = `<section class="quest-top exam"><div class="wrap"><h1>${win ? 'You beat ' + c.theme.bossName : 'Not this time'}</h1><p class="score">${num(sc).replace('+', '')} <span>of ${tot} marks, which is ${String(pct).replace('-', '−')}%</span></p><p>${win ? (was ? 'The key is already yours.' : c.theme.winLine) : 'You need 60%. Read the answers below, then come back. The questions will change.'}</p><div class="row">${win ? `<button class="btn" id="cert2">${c.theme.winBtn}</button>` : `<a class="btn" href="#${sub.id}">Back to ${sub.place}</a>`}</div></div></section><section class="quest"><div class="wrap review">${rows.map((r, k) => `<details class="rev ${r.v == null ? '' : r.ok ? 'ok' : 'no'}"><summary><b>${k + 1}</b><span>${r.v == null ? 'No answer' : r.ok ? 'Correct' : 'Wrong'}</span><span>${num(r.m)}</span></summary><div class="q">${r.q.q}</div><p class="ans">${esc(ansText(r.q))}</p><p>${r.q.e}</p></details>`).join('')}</div></section>`; scrollTo(0, 0);
+    if (win) { GC.sfx('win'); GC.confetti(160); $('#cert2', app).onclick = () => certificate(sub); } };
+  draw();
+};
+
+const certificate = sub => { const s = S(), st = GC.stats(), b = s.boss[sub.id], d = new Date(b.at || Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  const dlg = GC.dialog(`<div class="cert"><svg viewBox="0 0 120 60" width="120" aria-label="Golden key"><g fill="none" stroke="#F2A900" stroke-width="9"><circle cx="26" cy="30" r="17"/><path d="M43 30h66M92 30v16M106 30v13"/></g></svg><h2>${sub.place}</h2><p>This certifies that</p><p class="who"></p><p>cleared ${sub.name} with a best score of <b>${b.best}%</b>, after solving <b>${st.solved}</b> problems in <b>${GC.dur(st.secs)}</b>.</p><p class="small">${d}. A Gatecrash certificate, for pride and not for official use.</p></div><label class="num">Name on the certificate <input id="cert-name" maxlength="40" autocomplete="off"></label>`, 'Back to the voyage');
+  const w = $('.who', dlg), n = $('#cert-name', dlg), put = () => w.textContent = s.name || 'Your name here'; n.value = s.name; put(); n.oninput = () => { s.name = n.value; put(); GC.save(); }; };
+}
