@@ -8,7 +8,7 @@ It is a plain website with no build step. To run it on your computer, start a sm
 python3 -m http.server 8747
 ```
 
-Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (the Speedway), **Computer Organisation** (the Steamworks) and **Operating Systems** (the Grand Hotel).
+Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (the Speedway), **Computer Organisation** (the Steamworks), **Operating Systems** (the Grand Hotel) and **Computer Networks** (Signal Point).
 
 ## Once a year
 
