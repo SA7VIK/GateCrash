@@ -23,8 +23,8 @@ GC.subjects = [
     topics: ['ER model', 'Keys and integrity constraints*', 'Relational algebra*', 'Tuple calculus', 'SQL*', 'Normal forms*', 'Files and indexes', 'B and B+ trees*', 'Transactions and concurrency control*'] },
   { id: 'cn', open: true, name: 'Computer Networks', short: 'Networks', place: 'Signal Point', avg: 7.9, yrs: [6, 7, 11, 8, 7, 8.5, 7.5], col: '#3A93E0', line: 'A lighthouse that posts letters across the sea, loses some, and sends them again.',
     topics: ['Layering', 'Switching and performance metrics*', 'Error detection', 'Medium access control and Ethernet*', 'Distance vector and link state routing*', 'IPv4: CIDR, fragmentation, NAT*', 'TCP and flow control*', 'TCP congestion control*', 'Socket API, DNS and HTTP'] },
-  { id: 'em', name: 'Engineering Mathematics', short: 'Engg. Maths', place: 'The Observatory', avg: 6.4, yrs: [5, 6, 7, 4, 6.5, 8.5, 7.5], col: '#9A78C9', line: 'Point the telescope at matrices, slopes and chance.',
-    topics: ['Matrices and determinants', 'Systems of linear equations*', 'Eigenvalues and eigenvectors*', 'LU decomposition', 'Limits, continuity, differentiability', 'Maxima, minima, mean value theorem', 'Integration', 'Random variables and distributions*', 'Mean, median, mode, standard deviation', 'Conditional probability and Bayes*'] }
+  { id: 'em', name: 'Engineering Mathematics', short: 'Engg. Maths', place: 'The Observatory', avg: 6.4, yrs: [5, 6, 7, 4, 6.5, 8.5, 7.5], col: '#9A78C9', open: true, line: 'Point the telescope at matrices, slopes and chance.',
+    topics: ['Matrices and determinants', 'Linear equations and LU*', 'Eigenvalues and eigenvectors*', 'Limits, continuity and derivatives', 'Maxima, minima and mean value', 'Integration', 'Probability and Bayes*', 'Random variables, mean and spread*', 'Famous distributions*'] }
 ];
 GC.sub = id => GC.subjects.find(s => s.id === id);
 
