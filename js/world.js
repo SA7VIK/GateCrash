@@ -13,8 +13,8 @@ GC.subjects = [
     topics: ['Finite automata*', 'Regular expressions*', 'Regular languages and the pumping lemma*', 'Context-free grammars*', 'Push-down automata', 'Context-free languages*', 'Turing machines', 'Undecidability*'] },
   { id: 'cd', name: 'Compiler Design', short: 'Compilers', place: "The Translator's Tower", avg: 5.1, yrs: [4, 8, 4, 5, 5, 4.5, 5], col: '#B9783F', open: true, line: 'One tower, many floors. A sentence goes in at the top and machine code walks out of the door.',
     topics: ['Lexical analysis', 'Grammars and top-down parsing*', 'Bottom-up parsing*', 'Syntax-directed translation*', 'Runtime environments', 'Intermediate code generation', 'Local optimisation', 'Data flow analysis*'] },
-  { id: 'dl', name: 'Digital Logic', short: 'Digital Logic', place: 'Lantern Town', avg: 4.9, yrs: [4, 4, 3, 6, 5, 5.5, 6.5], col: '#FFD24A', line: 'Every house has switches and every lantern is a Boolean function.',
-    topics: ['Boolean algebra and minimisation*', 'Karnaugh maps*', 'Tabular method', 'Combinational circuits*', 'Sequential circuits*', 'Fixed point numbers', 'Floating point numbers*'] },
+  { id: 'dl', name: 'Digital Logic', short: 'Digital Logic', place: 'Lantern Town', avg: 4.9, yrs: [4, 4, 3, 6, 5, 5.5, 6.5], col: '#FFD24A', open: true, line: 'Every house has switches and every lantern is a Boolean function.',
+    topics: ['Boolean algebra and gates*', 'Karnaugh maps*', 'Prime implicants and the table method', 'Multiplexers and decoders*', 'Adders and delays', 'Latches and flip-flops', 'Counters and state machines*', 'Numbers and two’s complement*', 'Floating point numbers*'] },
   { id: 'coa', name: 'Computer Organisation & Architecture', short: 'Computer Org.', place: 'The Steamworks', avg: 10.6, yrs: [11, 10, 9, 12, 12, 10, 10], col: '#8C97A8', open: true, line: 'A factory line of instructions. Keep the belts moving and the shelves close by.',
     topics: ['Instruction sets and addressing modes*', 'ALU design', 'Control unit: hardwired and microprogrammed', 'Memory hierarchy and performance*', 'Cache mapping*', 'Interrupts and DMA', 'Pipelining and hazards*'] },
   { id: 'os', name: 'Operating Systems', short: 'Operating Systems', place: 'The Grand Hotel', avg: 8.4, yrs: [10, 7, 9, 7, 9, 9.5, 7.5], col: '#5B6FD6', open: true, line: 'Too many guests, too few rooms, one lift. You are the manager.',
@@ -58,8 +58,8 @@ const L = {
 };
 const gateArt = keys => `
   <path d="M-110 26q110-36 220 0l-12 26q-98 22-196 0z" fill="#6B5A4C"/><path d="M-110 26q110-36 220 0q-110 34-220 0z" fill="#8F7B68"/>
-  <path d="M-48 20v-92q48-58 96 0v92z" fill="#3B2A1C"/>
-  <g stroke="#B98A2F" stroke-width="5">${[-34, -17, 0, 17, 34].map(x => `<path d="M${x} 18v-${Math.round(96 + 22 * Math.cos(x / 30))}"/>`).join('')}<path d="M-46-20h92M-46-54h92M-42-84h84"/></g>
+  <path d="M-48 20v-92q48-58 96 0v92z" fill="${keys > 10 ? '#FFE9A8' : '#3B2A1C'}"/>
+  ${keys > 10 ? '<path d="M-30 20l22-84h16l22 84z" fill="#FFC72C"/>' : ''}<g stroke="#B98A2F" stroke-width="5"${keys > 10 ? ' display="none"' : ''}>${[-34, -17, 0, 17, 34].map(x => `<path d="M${x} 18v-${Math.round(96 + 22 * Math.cos(x / 30))}"/>`).join('')}<path d="M-46-20h92M-46-54h92M-42-84h84"/></g>
   <path d="M-92 24v-128h44v128zM48 24v-128h44v128z" fill="#F2DDB4"/><path d="M-62-104h14v128h-14zM78-104h14v128h-14z" fill="#CDA971"/>
   <path d="M-98-104h56v-14h-12v10h-10v-10h-12v10h-10v-10h-12zM42-104h56v-14h-12v10h-10v-10h-12v10h-10v-10h-12z" fill="#CDA971"/>
   <path d="M-58-82q58-64 116 0l-10 12q-48-54-96 0z" fill="#E23B1E"/>
