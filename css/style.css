@@ -446,6 +446,19 @@ dialog{scrollbar-width:thin;scrollbar-color:#ffffff80 transparent}#account>.key{
 
 .toast{max-width:calc(100vw - 24px)}.toast b{white-space:nowrap}
 @media(min-width:1200px){.title .btn.big{font-size:19px;min-height:54px;padding-inline:20px}.title .row{gap:10px}}
+/* pictures in steps, the exam box, longer card texts */
+.film{align-items:center;gap:10px}.film .small{margin-left:auto}.toy>.row.film{margin-top:10px}
+.asked{margin-top:34px;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:20px 24px;font-size:18px;line-height:1.5}.asked h2{font-size:26px;margin-bottom:8px}.asked ul{padding-left:22px}.asked li+li{margin-top:7px}
+.rv-big.long{font-size:clamp(21px,2.6vw,26px);line-height:1.32;font-weight:600}.rv-q .rv-big.long{font-size:clamp(22px,2.9vw,28px)}
+.rv-help{min-height:52px;display:grid;place-items:center}.rv-help button{font:600 17px/1.2 var(--body);color:#fff;background:none;border:2px solid #ffffff99;border-radius:10px;min-height:46px;padding:6px 18px;cursor:pointer}.rv-help button:hover{background:#ffffff26}.rv-tip{font-size:21px;line-height:1.5;color:#fff}.rv-tip b:not(.rv-hole){display:inline-block;background:#ffffff26;border-radius:7px;padding:1px 9px;margin:3px 4px;font-weight:600}
+.rv-why{font-size:17px;line-height:1.5;max-width:52ch;margin-inline:auto;text-align:left;border-top:2px solid #14284b2e;padding-top:12px}
+
+/* many pages on a phone: the dots get their own line above the two buttons */
+@media(max-width:620px){.pager{flex-wrap:wrap}.pager .dots{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:center}.pager .dots button{width:32px}}
+
+/* long formulas on very small phones */
+@media(max-width:380px){.rv-q .rv-f,.rv-a .rv-f{font-size:19px}}
+
 /* ================= night colours =================
    js/theme.js makes the night version of everything above this line for the reading areas. Below are the hand-made parts: the big scenes. */
 .nightsky{display:none}

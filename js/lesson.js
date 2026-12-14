@@ -3,7 +3,14 @@
 const { $, $$, esc, C, crate, T } = GC;
 const S = () => GC.state();
 
-GC.tp = t => { const s = S(), cards = t.cards.filter((_, i) => s.cards[t.id + ':' + i]).length, worked = t.worked.filter((_, i) => s.solved[t.id + ':w' + i]).length, right = t.qs.filter(q => s.q[q.id]?.ok).length, puzzle = !!s.puzzles[t.id], need = Math.ceil(t.qs.length * .7);
+/* a picture in steps: film = { h, alt, s: [[drawing, words], …] }, 440 wide */
+GC.film = (el, F) => { let i = 0; const N = F.s.length;
+  const draw = a => { el.innerHTML = `${GC.fig(440, F.h, `${F.alt}, step ${i + 1} of ${N}`, F.s[i][0])}<div class="row film"><button type="button" class="btn sm" data-a="b" ${i ? '' : 'disabled'}>Step back</button><button type="button" class="btn sm ${i === N - 1 ? '' : 'hot'}" data-a="n">${i === N - 1 ? 'Watch again' : 'Next step'}</button><span class="small">${i + 1} of ${N}</span></div><p class="say ${i === N - 1 ? 'good' : ''}" aria-live="polite">${F.s[i][1]}</p>`; if (a) ($(`[data-a=${a}]:not(:disabled)`, el) || $('[data-a=n]', el)).focus({ preventScroll: true }); };
+  el.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; i = b.dataset.a === 'b' ? i - 1 : (i + 1) % N; GC.sfx('tap'); draw(b.dataset.a); }; draw(); };
+
+/* the read mark of a lesson page. Pages added later carry their own name n, so the marks of the older pages stay where they were */
+GC.pageKey = (t, i) => `${t.id}:${t.cards[i].n || t.cards.slice(0, i).filter(c => !c.n).length}`;
+GC.tp = t => { const s = S(), cards = t.cards.filter((_, i) => s.cards[GC.pageKey(t, i)]).length, worked = t.worked.filter((_, i) => s.solved[t.id + ':w' + i]).length, right = t.qs.filter(q => s.q[q.id]?.ok).length, puzzle = !!s.puzzles[t.id], need = Math.ceil(t.qs.length * .7);
   return { cards, worked, right, puzzle, need, full: cards === t.cards.length && puzzle && right >= need, pct: Math.round((cards / t.cards.length + worked / t.worked.length + (puzzle ? 1 : 0) + Math.min(1, right / need)) / 4 * 100) }; };
 
 const checkClear = (t, sub) => { if (S().cleared[t.id] || !GC.tp(t).full) return; const c = GC.content[sub], n = c.topics.filter(x => S().cleared[x.id]).length + 1;
@@ -28,7 +35,7 @@ GC.subjectPage = (app, sub) => {
 GC.topicPage = (app, sub, t) => {
   const c = GC.content[sub.id], i = c.topics.indexOf(t), nx = c.topics[i + 1], p0 = GC.tp(t);
   const stages = [['learn', 'Learn'], ['worked', 'Solved examples'], ['puzzle', 'Puzzle'], ['qs', 'Questions']];
-  let st = p0.cards < t.cards.length ? 'learn' : p0.worked < t.worked.length ? 'worked' : !p0.puzzle ? 'puzzle' : 'qs', card = Math.min(p0.cards, t.cards.length - 1);
+  let st = p0.cards < t.cards.length ? 'learn' : p0.worked < t.worked.length ? 'worked' : !p0.puzzle ? 'puzzle' : 'qs', card = Math.max(0, t.cards.findIndex((_, i) => !S().cards[GC.pageKey(t, i)]));
   app.innerHTML = `<section class="quest-top"><div class="wrap"><a class="back" href="#${sub.id}">Back to ${sub.place}</a><h1>${t.name}</h1><div class="stages" role="tablist"></div></div></section><section class="quest"><div class="wrap" id="stage"></div></section>`;
   const tabs = () => { const p = GC.tp(t), info = { learn: [p.cards + ' of ' + t.cards.length, p.cards === t.cards.length], worked: [p.worked + ' of ' + t.worked.length, p.worked === t.worked.length], puzzle: [p.puzzle ? 'Solved' : '50 XP', p.puzzle], qs: [p.right + ' of ' + t.qs.length, p.right >= p.need] };
     $('.stages', app).innerHTML = stages.map(([k, n]) => `<button role="tab" aria-selected="${st === k}" data-s="${k}" class="${info[k][1] ? 'done' : ''}"><b>${n}</b><span>${info[k][0]}</span></button>`).join(''); };
@@ -36,10 +43,11 @@ GC.topicPage = (app, sub, t) => {
   const go = (k, focus) => { st = k; tabs(); const el = $('#stage', app); el.innerHTML = ''; const box = document.createElement('div'); el.append(box); ({ learn, worked, puzzle, qs })[k](box); if (focus !== false) { const y = $('.quest', app).getBoundingClientRect().top + scrollY - 130; if (scrollY > y) scrollTo({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); } };
   const refresh = () => { tabs(); checkClear(t, sub.id); };
 
-  const learn = el => { const k = t.cards[card], last = card === t.cards.length - 1, key = t.id + ':' + card;
-    el.innerHTML = `<article class="card ${k.toy ? 'has-toy' : ''}"><div class="words"><h2>${k.h}</h2>${k.b}</div><div class="pic">${k.toy ? '<div class="toy"></div>' : k.fig}</div></article>
-      <nav class="pager" aria-label="Lesson pages"><button class="btn ghost" data-p="-1" ${card ? '' : 'disabled'}>Back</button><div class="dots">${t.cards.map((x, j) => `<button data-j="${j}" aria-label="Page ${j + 1}: ${esc(x.h)}" ${j === card ? 'aria-current="true"' : ''} class="${S().cards[t.id + ':' + j] ? 'done' : ''}"></button>`).join('')}</div><button class="btn" data-p="1">${last ? 'See it solved' : 'Got it, next'}</button></nav>`;
-    if (k.toy) GC.toys[k.toy]($('.toy', el));
+  const exam = GC.exam && GC.exam[t.id];
+  const learn = el => { const k = t.cards[card], last = card === t.cards.length - 1, key = GC.pageKey(t, card);
+    el.innerHTML = `<article class="card ${k.toy || k.film ? 'has-toy' : ''}"><div class="words"><h2>${k.h}</h2>${k.b}</div><div class="pic">${k.toy || k.film ? '<div class="toy"></div>' : k.fig}</div></article>${last && exam ? `<aside class="asked"><h2>What GATE asks here</h2><ul>${exam.map(x => `<li>${x}</li>`).join('')}</ul></aside>` : ''}
+      <nav class="pager" aria-label="Lesson pages"><button class="btn ghost" data-p="-1" ${card ? '' : 'disabled'}>Back</button><div class="dots">${t.cards.map((x, j) => `<button data-j="${j}" aria-label="Page ${j + 1}: ${esc(x.h)}" ${j === card ? 'aria-current="true"' : ''} class="${S().cards[GC.pageKey(t, j)] ? 'done' : ''}"></button>`).join('')}</div><button class="btn" data-p="1">${last ? 'See it solved' : 'Got it, next'}</button></nav>`;
+    if (k.toy) GC.toys[k.toy]($('.toy', el)); else if (k.film) GC.film($('.toy', el), k.film);
     $('.pager', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.j) { card = +b.dataset.j; GC.sfx('tap'); return go('learn'); } if (b.dataset.p === '1') { if (!S().cards[key]) GC.earn(s => s.cards[key] = 1); GC.sfx('clunk'); if (last) { go('worked'); refresh(); } else { card++; go('learn'); } } else { card--; GC.sfx('tap'); go('learn'); } };
   };
   const worked = el => { const shown = t.worked.map((_, j) => S().solved[t.id + ':w' + j] ? 99 : 0);

@@ -53,6 +53,8 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/world.js`: the 11 subjects, their topics, marks per year, map art
 - `js/lesson.js`: island page, topic page, quizzes, final exam, certificate
 - `js/revise.js`: quick revision. `js/cards-1.js` to `js/cards-3.js`: all the cards
+- `js/cards-ask.js`: for every card the full question on the front and the reason on the back
+- `js/exam.js`: the box "What GATE asks here" at the end of every lesson
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
 - `js/account.js`: sign-in and crew list. `js/lamp.js`: giving page and QR code
 - `js/app.js`: top bar, home page, page addresses
@@ -71,4 +73,8 @@ Question and topic ids must be unique across all islands and must never change, 
 
 ## Add a revision card
 
-Each card is one line in `js/cards-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» is the piece that gets hidden. `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. Two more fields can add sliders and say what the numbers give. The id starts with the topic, and it must never change.
+Each card is one line in `js/cards-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» is the piece that gets hidden. `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. Two more fields can add sliders and say what the numbers give. The id starts with the topic, and it must never change. Add the same id to `js/cards-ask.js` with the full question and the reason.
+
+## Add a lesson page
+
+A page is `{ h, b, fig }`, or `toy` instead of `fig`, or `film: { h, alt, s: [[drawing, words], …] }` for a picture in steps. Give a new page a short name `n`, for example `n: 'n2'`, unique in its topic. Then the read marks of the older pages stay right.
