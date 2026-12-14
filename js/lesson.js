@@ -17,6 +17,7 @@ GC.subjectPage = (app, sub) => {
     <div class="yard-top"><div><a class="back" href="#">Back to the map</a><h1>${sub.place}</h1><p class="lead">${sub.name}. ${sub.line}</p></div>
       <dl class="plate"><div><dt>Worth about</dt><dd>${Math.round(sub.avg)} marks</dd></div><div><dt>Cleared</dt><dd>${cleared} of ${c.topics.length}</dd></div></dl></div>
     ${th.scene(c.topics.map((t, i) => ({ t, i, p: GC.tp(t), done: !!s.cleared[t.id], next: t === next })))}</div></section>
+  ${GC.reviseLine(sub)}
   <section class="boss ${cleared >= 6 ? 'ready' : ''}"><div class="wrap two-even"><div>${th.bossPic(won)}</div><div><h2>${th.exam}</h2><p>Ten mixed questions in fifteen minutes, marked exactly like GATE. Wrong MCQs lose a third of their marks. Score 60% to win the golden key, 300 XP and your certificate.</p>
     ${cleared >= 6 || won ? `<a class="btn" href="#${sub.id}-boss">${won ? 'Take it again' : 'Start the exam'}</a>${s.boss[sub.id] ? `<p class="small">Best score so far: ${s.boss[sub.id].best}%</p>` : ''}${won ? `<button class="btn ghost" id="cert">See my certificate</button>` : ''}` : `<p class="lockline"><b>${6 - cleared} more</b> cleared topic${6 - cleared > 1 ? 's' : ''} and ${th.unlock}.</p>`}</div></div></section>`;
   th.after && th.after(app);
@@ -47,7 +48,7 @@ GC.topicPage = (app, sub, t) => {
   const puzzle = el => { const z = t.puzzle; el.innerHTML = `<article class="card puzzle"><div class="words"><h2>${z.h}</h2><p>${z.b}</p>${S().puzzles[t.id] ? '<p class="key">You have already solved this one. Play again for fun.</p>' : '<p class="key">Solve every round to earn 50 XP.</p>'}</div><div class="pic"><div class="toy"></div></div></article>`;
     GC.play[z.play]($('.toy', el), () => { const first = !S().puzzles[t.id]; GC.sfx('win'); GC.confetti(); if (first) GC.earn(s => s.puzzles[t.id] = Date.now(), 'Puzzle solved'); $('.toy', el).innerHTML = `<div class="won"><h3>Puzzle solved</h3><p>That was the hard part. The questions will feel lighter now.</p><button class="btn" data-go>Go to the questions</button></div>`; $('[data-go]', el).onclick = () => go('qs'); refresh(); }); };
   const qs = el => { const p = GC.tp(t); el.innerHTML = `<p class="intro">Get ${p.need} of ${t.qs.length} right to clear this topic. A first-try answer earns full XP.</p><div id="quiz"></div>`;
-    GC.quiz($('#quiz', el), t.qs, { on: refresh, end: () => `<h3>End of the set</h3><p>You have ${GC.tp(t).right} of ${t.qs.length} right.</p>${nx ? `<a class="btn" href="#${nx.id}">Next topic: ${nx.name}</a>` : `<a class="btn" href="#${sub.id}">Back to ${sub.place}</a>`}` }); };
+    GC.quiz($('#quiz', el), t.qs, { on: refresh, end: () => `<h3>End of the set</h3><p>You have ${GC.tp(t).right} of ${t.qs.length} right.</p>${nx ? `<a class="btn" href="#${nx.id}">Next topic: ${nx.name}</a>` : `<a class="btn" href="#${sub.id}">Back to ${sub.place}</a>`} ${GC.reviseTopic(t)}` }); };
   go(st, false);
   app.onkeydown = e => { if (st === 'learn' && !e.target.closest('input,button,g,a') && /Arrow(Left|Right)/.test(e.key)) $(`.pager [data-p="${e.key === 'ArrowRight' ? 1 : -1}"]`, app)?.click(); };
 };

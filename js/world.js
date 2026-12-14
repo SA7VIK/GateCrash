@@ -69,9 +69,9 @@ const gateArt = keys => `
 /* ---- layout per width ---- */
 const order = GC.subjects.map(s => s.id);
 const lay = {
-  wide: { w: 1600, h: 935, f: 23, pos: [[235, 690], [470, 800], [690, 660], [905, 800], [1120, 690], [1400, 780], [1440, 520], [1170, 450], [905, 440], [700, 270], [1000, 190]], gate: [1330, 240], bottle: [560, 620], whale: [660, 480], k: 1 },
-  mid: { w: 1000, h: 1190, f: 25, pos: [[190, 190], [500, 220], [810, 190], [810, 450], [500, 480], [190, 450], [190, 730], [500, 760], [810, 730], [810, 1010], [500, 1040]], gate: [185, 1050], bottle: [345, 330], whale: [655, 605], k: 1.02 },
-  tall: { w: 720, h: 1920, f: 31, pos: [[190, 210], [530, 300], [190, 500], [530, 590], [190, 790], [530, 880], [190, 1080], [530, 1170], [190, 1370], [530, 1460], [190, 1660]], gate: [520, 1770], bottle: [380, 130], whale: [360, 1010], k: 1.12 }
+  wide: { w: 1600, h: 935, f: 23, pos: [[235, 690], [470, 800], [690, 660], [905, 800], [1120, 690], [1400, 780], [1440, 520], [1170, 450], [905, 440], [700, 270], [1000, 190]], gate: [1330, 240], bottle: [560, 620], whale: [660, 480], moon: [810, 92], k: 1 },
+  mid: { w: 1000, h: 1190, f: 25, pos: [[190, 190], [500, 220], [810, 190], [810, 450], [500, 480], [190, 450], [190, 730], [500, 760], [810, 730], [810, 1010], [500, 1040]], gate: [185, 1050], bottle: [345, 330], whale: [655, 605], moon: [655, 72], k: 1.02 },
+  tall: { w: 720, h: 1920, f: 31, pos: [[190, 210], [530, 300], [190, 500], [530, 590], [190, 790], [530, 880], [190, 1080], [530, 1170], [190, 1370], [530, 1460], [190, 1660]], gate: [520, 1770], bottle: [380, 130], whale: [360, 1010], moon: [610, 92], k: 1.12 }
 };
 const radius = (s, k) => (40 + s.avg * 4.2) * k;
 const blob = (r, seed) => {
@@ -85,16 +85,18 @@ let M, at, sailing = false, raf;
 const dock = i => { const [x, y] = M.pos[i], r = radius(GC.subjects[i], M.k); return [x + r * 1.02, y + r * .62]; };
 
 GC.drawMap = (host, onPick) => {
-  const W = host.clientWidth; M = W >= 1000 ? lay.wide : W >= 560 ? lay.mid : lay.tall; host.dataset.w = W >= 1000 ? 'wide' : 'flow';
+  const W = host.clientWidth; M = W >= 1200 ? lay.wide : W >= 560 ? lay.mid : lay.tall; host.dataset.w = W >= 1200 ? 'wide' : 'flow';
   const S = GC.state(), keys = Object.values(S.boss).filter(b => b.won).length;
   at = Math.max(0, order.indexOf(S.pos));
   const pts = [...M.pos.map((_, i) => dock(i)), [M.gate[0], M.gate[1] + 70]];
   const route = pts.map((p, i) => (i ? 'L' : 'M') + p.map(v => v | 0).join(' ')).join('');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const waves = Array.from({ length: M.w * M.h / 26000 | 0 }, () => { const x = rnd() * M.w | 0, y = rnd() * M.h | 0; return `<path d="M${x} ${y}q9-8 18 0t18 0"/>`; }).join('');
+  const [mx, my] = String(M.moon).split(/[ ,]+/).map(Number), busy = (x, y) => (M.w > 1200 && x > 30 && x < 530 && y > 40 && y < 620) || Math.hypot(x - mx, y - my) < 92; /* keep the title and the moon free */
+  const waves = Array.from({ length: M.w * M.h / 26000 | 0 }, () => { const x = rnd() * M.w | 0, y = rnd() * M.h | 0; return busy(x, y) || busy(x + 36, y) ? '' : `<path d="M${x} ${y}q9-8 18 0t18 0"/>`; }).join('');
   host.innerHTML = `<svg id="map" viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="Sea map of eleven subject islands and the Gate">
     <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37C6CC"/><stop offset="1" stop-color="#159AAE"/></linearGradient></defs>
     <rect width="${M.w}" height="${M.h}" fill="url(#sea)" id="water"/>
+    <g class="nightsky" pointer-events="none"><g transform="translate(${M.moon})"><circle r="66" fill="#FFE9A8" opacity=".12"/><circle r="50" fill="#FFE9A8" opacity=".16"/><path d="M16-34A36 36 0 1 0 34 16 29 29 0 0 1 16-34z" fill="#FFE9A8"/></g>${Array.from({ length: M.w * M.h / 42000 | 0 }, (_, i) => { const x = (i * 397 + 120) % M.w, y = (i * 613 + 60) % M.h, r = 3 + i % 3; return busy(x, y) ? '' : `<path d="M${x} ${y - r * 1.6}q${r * .3} ${r * 1.3} ${r * 1.6} ${r * 1.6}-${r * 1.3} ${r * .3}-${r * 1.6} ${r * 1.6}-${r * .3}-${r * 1.3}-${r * 1.6}-${r * 1.6} ${r * 1.3}-${r * .3} ${r * 1.6}-${r * 1.6}z" fill="#FFF3CF" opacity="${.35 + i % 4 * .15}"/>`; }).join('')}</g>
     <g stroke="#fff" stroke-opacity=".38" stroke-width="3" fill="none" stroke-linecap="round" pointer-events="none">${waves}</g>
     <path d="${route}" fill="none" stroke="#FFF6DF" stroke-width="5" stroke-dasharray="2 15" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
     <g id="rip" pointer-events="none"></g>

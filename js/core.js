@@ -2,7 +2,7 @@
 window.GC = { subjects: [], content: {} };
 {
 const KEY = 'gatecrash.v1';
-const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -30,7 +30,7 @@ GC.qxp = (q, first) => Math.round((QXP[q.d] || 10) * (first ? 1 : .5));
 GC.allQ = () => GC._q || (GC._q = Object.values(GC.content).flatMap(c => [...c.topics.flatMap(t => t.qs), ...c.bossQs]));
 GC.xp = () => {
   let x = Object.keys(S.cards).length * 5 + Object.keys(S.solved).length * 10 + Object.keys(S.puzzles).length * 50
-    + Object.keys(S.cleared).length * 40 + Object.values(S.boss).filter(b => b.won).length * 300 + Object.keys(S.bottle).length * 15;
+    + Object.keys(S.cleared).length * 40 + Object.values(S.boss).filter(b => b.won).length * 300 + Object.keys(S.bottle).length * 15 + Object.values(S.rev).reduce((a, r) => a + (r.t || 0), 0) * 2;
   for (const q of GC.allQ()) { const r = S.q[q.id]; if (r && r.ok) x += GC.qxp(q, r.first); }
   return x;
 };
@@ -80,6 +80,14 @@ GC.answer = (q, ok) => {
   if (!seen) return GC.earn(s => s.q[q.id] = { ok, first: ok, n: 1 }, ok ? 'Right on the first try' : '');
   GC.earn(s => { const r = s.q[q.id]; r.n++; if (ok) r.ok = true; }, 'Got it this time');
 };
+
+/* ---- revision cards: rev[id] = { b: box 0-5, d: day it is due, t: best box already paid in XP, a: day last seen } ---- */
+GC.dayN = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5); };
+GC.REST = [0, 1, 3, 7, 16, 35];
+GC.rev = (id, ok) => { const n = GC.dayN(), r = S.rev[id] || (S.rev[id] = { b: 0, d: n, t: 0, a: n });
+  if (!ok) { r.b = 0; r.d = n; } else if (!r.b || r.d <= n) { r.b = Math.min(5, r.b + 1); r.d = n + GC.REST[r.b]; }
+  r.a = n; today().q++; GC.save(); };
+GC.revDone = label => { if (Object.values(S.rev).some(r => r.b > r.t)) GC.earn(s => { for (const r of Object.values(s.rev)) r.t = Math.max(r.t, r.b); }, label); };
 
 /* ---- sound ---- */
 let ac;
@@ -136,6 +144,8 @@ const merge = (a, b) => {
   o.days = { ...a.days }; for (const [k, v] of Object.entries(b.days || {})) { const m = o.days[k] || { s: 0, q: 0 }; o.days[k] = { s: Math.max(m.s, v.s), q: Math.max(m.q, v.q) }; }
   o.q = { ...a.q }; for (const [k, v] of Object.entries(b.q || {})) { const m = o.q[k]; o.q[k] = m ? { ok: m.ok || v.ok, first: v.first && m.first, n: Math.max(m.n, v.n) } : v; }
   o.boss = { ...a.boss }; for (const [k, v] of Object.entries(b.boss || {})) { const m = o.boss[k] || {}; o.boss[k] = { won: !!(m.won || v.won), best: Math.max(m.best ?? -99, v.best ?? -99), at: m.at || v.at }; }
+  o.rev = { ...a.rev }; for (const [k, v] of Object.entries(b.rev || {})) { const m = o.rev[k]; o.rev[k] = m ? { ...(v.a > m.a || (v.a === m.a && v.b > m.b) ? v : m), t: Math.max(m.t, v.t) } : v; }
+  o.match = { ...b.match, ...a.match }; for (const [k, v] of Object.entries(b.match || {})) o.match[k] = Math.min(v, o.match[k]);
   o.name = a.name || b.name || ''; const t = (b.boardAt || 0) > (a.boardAt || 0) ? b : a; o.board = !!t.board; o.boardAt = t.boardAt || 0;
   if (!a.boardAt && !b.boardAt) o.board = !!(a.board || b.board);
   return o;

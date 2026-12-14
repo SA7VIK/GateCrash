@@ -10,6 +10,10 @@ python3 -m http.server 8747
 
 Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (the Speedway), **Computer Organisation** (the Steamworks), **Operating Systems** (the Grand Hotel), **Computer Networks** (Signal Point), **Databases** (the Great Library), **Compiler Design** (the Translator's Tower), **Theory of Computation** (the Robot Theatre), **Discrete Mathematics** (the Standing Stones), **Engineering Mathematics** (the Observatory) and **Digital Logic** (Lantern Town).
 
+**Quick revision** (`#revise`) has 475 formula cards for all eleven subjects. You can flip them, fill the gap, race the clock, or see (and print) them all on one page. Cards you know rest for 1, 3, 7, 16 and then 35 days. Cards you miss come back sooner.
+
+The moon button in the top bar switches to night colours. Without a choice, the site follows the device.
+
 ## Once a year
 
 Everything that changes with the exam year is in `js/config.js`:
@@ -48,6 +52,8 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/core.js`: saved progress, XP, study timer, sound, confetti, sync
 - `js/world.js`: the 11 subjects, their topics, marks per year, map art
 - `js/lesson.js`: island page, topic page, quizzes, final exam, certificate
+- `js/revise.js`: quick revision. `js/cards-1.js` to `js/cards-3.js`: all the cards
+- `js/theme.js`: makes the night colours from the day colours in `css/style.css`
 - `js/account.js`: sign-in and crew list. `js/lamp.js`: giving page and QR code
 - `js/app.js`: top bar, home page, page addresses
 
@@ -62,3 +68,7 @@ Each island has three files:
 Write those three files, set `open: true` for the subject in `js/world.js`, add the scripts to `index.html`, and put its colours in `css/style.css` under `[data-isle=<id>]`.
 
 Question and topic ids must be unique across all islands and must never change, because saved progress uses them. New CSS class names must not clash with the ones already there.
+
+## Add a revision card
+
+Each card is one line in `js/cards-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» is the piece that gets hidden. `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. Two more fields can add sliders and say what the numbers give. The id starts with the topic, and it must never change.

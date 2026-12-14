@@ -1,0 +1,123 @@
+/* Quick revision: flip cards, fill the gap, match race, formula sheet. The cards live in cards-1.js, cards-2.js and cards-3.js.
+   Every card climbs through five boxes. The higher the box, the longer it may rest before it comes back. */
+{
+const { $, $$, esc } = GC, S = () => GC.state();
+const COL = { pds: '#A84A06', algo: '#17613A', coa: '#5E2216', os: '#4A1430', cn: '#12456F', db: '#124B42', cd: '#4A2F66', toc: '#7A1F46', dm: '#3A5E1C', em: '#5E3F8D', dl: '#3B5AA8' };
+const NAMES = { mu: 'μ', sigma: 'σ', L: 'λ', alpha: 'α', Tc: 'T_{c}', Tm: 'T_{m}', Tt: 'T_{t}', Tp: 'T_{p}', m1: 'm_{1}', m2: 'm_{2}', clkQ: 'clock to Q' };
+
+/* every card as an object: { id, sid, topic, q, f, hook, wrong, live, say } */
+const ALL = {}, BY = {};
+for (const [sid, L] of Object.entries(GC.decks)) BY[sid] = L.map(([k, q, f, hook, wrong, live, say]) => { const id = sid + '-' + k, t = GC.content[sid].topics.find(t => t.id === id.split('.')[0]); return ALL[id] = { id, sid, t, q, f, hook, wrong, live, say }; });
+const decks = () => [...GC.subjects].sort((a, b) => b.avg - a.avg);
+
+/* ---- the little formula language ---- */
+const small = s => { let p; do { p = s; s = s.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>'); } while (s !== p); return s.replace(/%\{([^{}]*?)\/\/([^{}]*)\}/g, '<span class="rv-frac"><span>$1</span><i> over </i><span>$2</span></span>'); };
+const gapOf = c => c.f.match(/«(.*)»/)[1];
+const txt = s => small(esc(s).replace(/-&gt;/g, '-&gt;'));
+const full = c => txt(c.f).replace('«', '<b class="rv-key">').replace('»', '</b>');
+const blank = (c, fill) => txt(c.f).replace(/«.*»/, fill ? `<b class="rv-hole done">${txt(gapOf(c))}</b>` : '<b class="rv-hole"><i>missing piece</i>?</b>');
+const plain = c => c.f.replace(/[«»]/g, '').replace(/[\^_%]?\{|\}/g, '').replace('//', ' / ');
+GC.formula = { small, txt, plain, all: ALL, by: BY };
+
+/* ---- what to show next ---- */
+const rec = id => S().rev[id], today = GC.dayN;
+const isDue = c => { const r = rec(c.id); return r && r.d <= today(); }, known = L => L.filter(c => (rec(c.id) || {}).b > 0).length, power = L => L.reduce((a, c) => a + Math.min(3, (rec(c.id) || {}).b || 0), 0) / (3 * L.length) * 100;
+const seenToday = () => Object.values(S().rev).filter(r => r.a === today()).length, dueAll = () => Object.values(ALL).filter(isDue);
+const pickTen = L => { const due = GC.shuffle(L.filter(isDue)).sort((a, b) => rec(a.id).d - rec(b.id).d), fresh = L.filter(c => !rec(c.id)), rest = GC.shuffle(L.filter(c => rec(c.id) && !isDue(c))).sort((a, b) => rec(a.id).d - rec(b.id).d); return [...due, ...fresh, ...rest].slice(0, 10); };
+/* the daily mix: first what is due, then new cards, one subject after the other, started subjects first */
+const mix = () => { const due = dueAll().sort((a, b) => rec(a.id).d - rec(b.id).d).slice(0, 10), begun = s => BY[s.id].some(c => rec(c.id) || S().cards[c.t.id + ':0']), order = [...decks().filter(begun), ...decks().filter(s => !begun(s))], out = [...due];
+  for (let r = 0; out.length < 10 && r < 60; r++) for (const s of order) { const c = BY[s.id].filter(c => !rec(c.id))[r]; if (c && out.length < 10) out.push(c); }
+  return out.length < 10 ? [...out, ...GC.shuffle(Object.values(ALL).filter(c => !out.includes(c))).slice(0, 10 - out.length)] : out; };
+const gapText = n => n <= 0 ? 'later today' : n === 1 ? 'tomorrow' : `in ${n} days`;
+const nextBox = id => { const r = rec(id); return r && r.b && r.d > today() ? r.d - today() : GC.REST[Math.min(5, ((r && r.b) || 0) + 1)]; };
+
+/* ---- try your own numbers ---- */
+const lab = k => small(NAMES[k] || k.replace(/_/g, ' '));
+const tryBox = c => !c.live ? '' : `<details class="rv-try"><summary>Try it with numbers</summary><div>${Object.entries(c.live).map(([k, [a, b, v, show]]) => `<label><span>${lab(k)}</span><input type="range" data-v="${k}" min="${a}" max="${b}" value="${v}"><output>${show ? show(v) : v.toLocaleString('en-IN')}</output></label>`).join('')}<p class="rv-say"></p></div></details>`;
+const tryOn = (el, c) => { if (!$('.rv-try', el)) return; const run = () => { const v = {}; for (const i of $$('.rv-try input', el)) { const s = c.live[i.dataset.v][3]; v[i.dataset.v] = +i.value; i.nextElementSibling.textContent = s ? s(+i.value) : (+i.value).toLocaleString('en-IN'); } $('.rv-say', el).innerHTML = small(c.say(v)); }; $('.rv-try', el).oninput = run; run(); };
+const lesson = c => `<a class="rv-from" href="#${c.t.id}">Lesson: ${esc(c.t.name)}</a>`;
+
+/* ---- one round: a list of { c, k } where k is flip or gap ---- */
+let keyOn = null;
+addEventListener('keydown', e => { if (keyOn && /^#revise/.test(location.hash) && !$('dialog[open]') && !e.target.closest('input,summary')) keyOn(e); });
+const round = (el, items, o) => {
+  const L = items.map(x => ({ ...x })), N = L.length, res = {}; let i = 0, open = false, picked = null, opts = null, combo = 0;
+  const pips = () => `<div class="rv-pips" role="img" aria-label="Card ${Math.min(i + 1, L.length)} of ${L.length}">${L.map((x, k) => `<i class="${k < i ? (x.ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>`;
+  const end = () => { keyOn = null; const miss = [...new Set(L.filter(x => x.ok === false).map(x => x.c))], first = N - miss.length; GC.revDone(`${first} of ${N} at once`); if (first >= N * .7) { GC.confetti(first === N ? 130 : 60); GC.sfx('win'); }
+    el.innerHTML = `${pips()}<div class="rv-end"><h2>${first === N ? 'All of them. Wonderful!' : first >= N * .7 ? `${first} of ${N} at once. Good!` : 'Every round makes them stick better'}</h2><p>${o.daily ? 'That was your ten for today. Come back tomorrow, and the cards you need most will be on top.' : 'Cards you know will rest for some days. The others come back sooner.'}</p>${miss.length ? `<h3>Look at ${miss.length > 1 ? 'these' : 'this one'} once more</h3><ul class="rv-miss">${miss.map(c => `<li><span>${txt(c.q)}</span><span class="rv-f">${full(c)}</span></li>`).join('')}</ul>` : ''}<div class="row"><button class="btn" data-go="more">Ten more</button>${o.daily ? '<a class="btn ghost" href="#revise">All decks</a>' : '<button class="btn ghost" data-go="race">Race the clock</button>'}</div></div>`; o.hud && o.hud(); $('.btn', el).focus({ preventScroll: true }); };
+  const judge = ok => { const x = L[i]; x.ok = ok; GC.rev(x.c.id, ok); o.hud && o.hud(); combo = ok ? combo + 1 : 0; if (!ok && (x.n || 0) < 2) L.splice(Math.min(L.length, i + 4), 0, { c: x.c, k: x.k, n: (x.n || 0) + 1 }); };
+  const go = () => { i++; open = false; picked = opts = null; if (i >= L.length) return end(); draw(true); };
+  const answer = ok => { GC.sfx(ok ? 'ok' : 'no'); judge(ok); const card = $('.rv-card', el); if (GC.calm || !card) return go(); card.style.transform = ''; card.classList.add(ok ? 'off-r' : 'off-l'); $$('button', el).forEach(b => b.disabled = true); setTimeout(go, 210); };
+  const turn = () => { if (open) return; open = true; GC.sfx('tap'); const card = $('.rv-card', el); card.classList.add('open'); $('.rv-a', card).inert = false; $('.rv-q', card).setAttribute('aria-hidden', 'true'); $('.rv-ask', el).innerHTML = ask(); $('.rv-ask .btn:last-child', el).focus({ preventScroll: true }); };
+  const ask = () => { const c = L[i].c; return open ? `<button class="btn ghost" data-no>Not yet<small>again in this round</small></button><button class="btn" data-yes>I knew it<small>next time ${gapText(nextBox(c.id))}</small></button>` : '<button class="btn big" data-turn>Turn the card</button>'; };
+  const draw = focus => { const { c, k } = L[i], sub = GC.sub(c.sid);
+    if (k === 'flip') { el.innerHTML = `${pips()}<div class="rv-stage"><div class="rv-card" style="--c:${COL[c.sid]}"><div class="rv-in"><div class="rv-q"><p class="rv-t">${esc(o.daily ? sub.name : c.t.name)}</p><p class="rv-big">${txt(c.q)}</p><p class="rv-t">Say the answer in your head</p></div><div class="rv-a" inert><p class="rv-t">${txt(c.q)}</p><p class="rv-f">${full(c)}</p><p class="rv-hook">${txt(c.hook)}</p>${tryBox(c)}${lesson(c)}</div></div></div></div><div class="rv-ask row">${ask()}</div><p class="rv-keys small">Keys: space turns the card, ← not yet, → I knew it</p>`; swipe($('.rv-card', el)); if (focus) $('[data-turn]', el).focus({ preventScroll: true }); }
+    else { opts ??= GC.shuffle([gapOf(c), ...c.wrong]); const ok = picked != null && opts[picked] === gapOf(c);
+      el.innerHTML = `${pips()}<div class="rv-stage"><div class="rv-sheet ${picked == null ? '' : ok ? 'ok' : 'no'}" style="--c:${COL[c.sid]}"><p class="rv-t">${esc(o.daily ? sub.name : c.t.name)}</p><p class="rv-big">${txt(c.q)}</p><p class="rv-f">${blank(c, picked != null)}</p><div class="rv-opts" role="group" aria-label="Which piece is missing?">${opts.map((w, n) => `<button data-n="${n}" ${picked != null ? 'disabled' : ''} class="${picked == null ? '' : w === gapOf(c) ? 'ok' : n === picked ? 'no' : ''}">${txt(w)}</button>`).join('')}</div><div aria-live="polite">${picked == null ? '' : `<p class="rv-hook"><b>${ok ? combo > 2 ? `Right, ${combo} in a row!` : 'Right!' : 'Not this one.'}</b> ${txt(c.hook)}</p>${tryBox(c)}${lesson(c)}`}</div></div></div><div class="rv-ask row">${picked == null ? '' : `<button class="btn big" data-next>${i === L.length - 1 ? 'Finish' : 'Next'}</button>`}</div>${picked == null ? '<p class="rv-keys small">Keys: 1 to 4 choose a piece</p>' : ''}`; if (focus && picked != null) $('[data-next]', el).focus({ preventScroll: true }); }
+    tryOn(el, c); };
+  const choose = n => { picked = n; const ok = opts[n] === gapOf(L[i].c); GC.sfx(ok ? 'ok' : 'no'); judge(ok); if (combo === 5) GC.confetti(40); draw(true); };
+  /* drag the turned card to the right or to the left */
+  const swipe = card => { let x0 = null, y0, dx = 0, drag = false;
+    card.onpointerdown = e => { if (e.target.closest('input,a,summary,.rv-try') || e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = false; };
+    card.onpointermove = e => { if (x0 == null || !open) return; dx = e.clientX - x0; if (!drag && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - y0)) { drag = true; try { card.setPointerCapture(e.pointerId); } catch (x) {} } if (drag) { card.style.transition = 'none'; card.style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`; card.dataset.lean = dx > 50 ? 'r' : dx < -50 ? 'l' : ''; } };
+    const up = e => { if (x0 == null) return; x0 = null; card.style.transition = ''; if (!open) { if (e.type === 'pointerup') turn(); return; } if (drag && e.type === 'pointerup' && Math.abs(dx) > 90) return answer(dx > 0); card.style.transform = ''; card.dataset.lean = ''; };
+    card.onpointerup = up; card.onpointercancel = up; };
+  el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; if ('turn' in d) turn(); else if ('yes' in d) answer(true); else if ('no' in d) answer(false); else if ('next' in d) { GC.sfx('tap'); go(); } else if ('n' in d) choose(+d.n); else if (d.go) { GC.sfx('tap'); o.go(d.go); } };
+  keyOn = e => { const x = L[i]; if (!x || e.ctrlKey || e.metaKey || e.altKey) return; const wait = $('.off-r,.off-l', el); if (wait) return;
+    if (x.k === 'flip') { if ((e.key === ' ' || e.key === 'Enter') && !open) { e.preventDefault(); turn(); } else if (open && e.key === 'ArrowRight') answer(true); else if (open && e.key === 'ArrowLeft') answer(false); }
+    else if (picked == null && /^[1-4]$/.test(e.key)) choose(+e.key - 1); else if (picked != null && e.key === 'ArrowRight') go(); };
+  draw();
+};
+
+/* ---- match race: six names, six formulas, one clock ---- */
+const racers = L => { const n = {}; for (const c of L) n[plain(c)] = (n[plain(c)] || 0) + 1; return L.filter(c => n[plain(c)] === 1 && plain(c).length <= 24 && c.q.replace(/[\^_]?\{|\}/g, '').length <= 46); };
+let clock;
+const race = (el, L, sid, o) => {
+  clearInterval(clock); keyOn = null; const set = GC.shuffle(racers(L)).slice(0, 6), right = GC.shuffle(set), won = new Set(); let a = null, b = null, t0 = 0, fine = 0, over = 0; const time = () => (over || (t0 ? (Date.now() - t0) / 1000 : 0) + fine), best = () => S().match[sid];
+  const draw = bad => { el.innerHTML = `<div class="rv-race"><div class="rv-clock"><p><b id="rv-t">${time().toFixed(1)}</b> seconds</p><p>${best() ? `Your best: <b>${best().toFixed(1)}</b>` : 'No best time yet'}</p></div><p class="rv-say2" aria-live="polite">${over ? o.line : bad ? 'These two do not belong together. Plus 3 seconds.' : won.size ? `${won.size} of ${set.length} pairs found` : 'Tap a name, then its formula. The clock starts with your first tap.'}</p><div class="rv-pairs"><div>${set.map((c, n) => `<button data-a="${n}" aria-pressed="${a === n}" ${won.has(c) || over ? 'disabled' : ''} class="${won.has(c) ? 'ok' : bad && bad[0] === n ? 'no' : ''}">${txt(c.q)}</button>`).join('')}</div><div>${right.map((c, n) => `<button data-b="${n}" aria-pressed="${b === n}" ${won.has(c) || over ? 'disabled' : ''} class="rv-f ${won.has(c) ? 'ok' : bad && bad[1] === n ? 'no' : ''}">${txt(c.f.replace(/[«»]/g, ''))}</button>`).join('')}</div></div>${over ? '<div class="row"><button class="btn" data-again>Race again</button></div>' : ''}</div>`; };
+  const tick = () => { const t = $('#rv-t'); if (!t) return clearInterval(clock); t.textContent = time().toFixed(1); };
+  el.onclick = e => { const x = e.target.closest('button'); if (!x || x.disabled) return; if ('again' in x.dataset) { GC.sfx('tap'); return race(el, L, sid, o); }
+    if (!t0) { t0 = Date.now(); clock = setInterval(tick, 100); } if (x.dataset.a) a = a === +x.dataset.a ? null : +x.dataset.a; else b = b === +x.dataset.b ? null : +x.dataset.b;
+    let bad = null; if (a != null && b != null) { if (set[a] === right[b]) { won.add(set[a]); GC.sfx('ok'); } else { bad = [a, b]; fine += 3; GC.sfx('no'); } a = b = null; } else GC.sfx('tap');
+    if (won.size === set.length) { over = time(); clearInterval(clock); const old = best(), rec = !old || over < old; if (rec) { S().match[sid] = Math.round(over * 10) / 10; GC.save(); GC.confetti(90); } GC.sfx('win'); o.line = `<b>${over.toFixed(1)} seconds.</b> ${rec ? old ? `New best, ${(old - over).toFixed(1)} faster than before!` : 'That is your first best time. Can you beat it?' : `${(over - old).toFixed(1)} seconds behind your best.`}`; o.hud && o.hud(); }
+    const f = document.activeElement?.dataset, key = f && (f.a != null ? `[data-a="${f.a}"]` : f.b != null ? `[data-b="${f.b}"]` : ''); draw(bad); (over ? $('[data-again]', el) : key ? $(key + ':not(:disabled)', el) : null)?.focus({ preventScroll: true }); };
+  draw(); };
+
+/* ---- everything on one page, the key pieces covered until you tap them ---- */
+const sheetPage = (el, L, sub) => { keyOn = null; const T = [...new Set(L.map(c => c.t))]; let all = false;
+  el.innerHTML = `<div class="rv-tools row"><button class="btn sm hot" data-all>Show all answers</button><button class="btn sm" data-print>Print this page</button><p class="small">Tap a yellow field to see what is under it.</p></div>${T.map(t => `<section class="rv-part"><h3>${esc(t.name)}</h3><dl>${L.filter(c => c.t === t).map(c => `<div><dt>${txt(c.q)}</dt><dd class="rv-f">${txt(c.f).replace('«', '<button class="rv-cover" aria-label="Show the hidden piece"><span>').replace('»', '</span></button>')}</dd></div>`).join('')}</dl></section>`).join('')}`;
+  const show = (b, on) => { b.classList.toggle('seen', on); on ? b.removeAttribute('aria-label') : b.setAttribute('aria-label', 'Show the hidden piece'); };
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('rv-cover')) { GC.sfx('tap'); show(b, !b.classList.contains('seen')); } else if ('all' in b.dataset) { all = !all; $$('.rv-cover', el).forEach(x => show(x, all)); b.textContent = all ? 'Cover all answers' : 'Show all answers'; GC.sfx('tap'); } else if ('print' in b.dataset) print(); }; };
+
+/* ---- pages ---- */
+const MODES = [['flip', 'Flip cards', 'Turn, then be honest'], ['gap', 'Fill the gap', 'Find the missing piece'], ['race', 'Match race', 'Pairs against the clock'], ['sheet', 'Formula sheet', 'All on one page']];
+const deckPage = (app, sub, t) => {
+  const L = t ? BY[sub.id].filter(c => c.t === t) : BY[sub.id], modes = racers(L).length >= 6 ? MODES : MODES.filter(m => m[0] !== 'race'); let mode = modes.some(m => m[0] === S().revMode) ? S().revMode : 'flip';
+  app.innerHTML = `<section class="revise"><header class="rv-head" style="--c:${COL[sub.id]}"><div class="wrap"><a class="back" href="${t ? '#revise-' + sub.id : '#revise'}">${t ? 'All cards of ' + esc(sub.short) : 'All decks'}</a><h1>${esc(t ? t.name : sub.name)}</h1><div class="rv-know"><span class="meter"><i></i></span><span id="rv-n"></span></div><div class="rv-modes" role="tablist" aria-label="Ways to revise" style="--n:${modes.length}">${modes.map(m => `<button role="tab" data-m="${m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div></div></header><div class="wrap rv-body" id="rv-body"></div></section>`;
+  const hud = () => { const due = L.filter(isDue).length; $('.rv-know i', app).style.width = power(L) + '%'; $('#rv-n').textContent = `${known(L)} of ${L.length} known${due ? `, ${due} to repeat today` : ''}`; };
+  const start = m => { mode = m; S().revMode = m; GC.save(); clearInterval(clock); $$('.rv-modes button', app).forEach(b => { b.setAttribute('aria-selected', b.dataset.m === m); b.tabIndex = b.dataset.m === m ? 0 : -1; }); const old = $('#rv-body'), el = old.cloneNode(false); old.replaceWith(el); hud();
+    if (m === 'race') race(el, L, t ? t.id : sub.id, { hud }); else if (m === 'sheet') sheetPage(el, L, sub); else round(el, pickTen(L).map(c => ({ c, k: m })), { hud, go: x => { start(x === 'more' ? m : x === 'race' && racers(L).length < 6 ? 'gap' : x); scrollTo(0, 0); } }); };
+  const tabs = $('.rv-modes', app); tabs.onclick = e => { const b = e.target.closest('button'); if (b) { GC.sfx('tap'); start(b.dataset.m); } };
+  tabs.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const n = modes.findIndex(m => m[0] === mode); start(modes[(n + d + modes.length) % modes.length][0]); $('[aria-selected=true]', tabs).focus(); };
+  start(mode);
+};
+const dailyPage = app => { app.innerHTML = `<section class="revise"><header class="rv-head rv-day"><div class="wrap"><a class="back" href="#revise">All decks</a><h1>Today’s ten</h1><p>A mix from all subjects. What you are about to forget comes first.</p></div></header><div class="wrap rv-body" id="rv-body"></div></section>`;
+  const begin = () => { const el = $('#rv-body').cloneNode(false); $('#rv-body').replaceWith(el); round(el, mix().map((c, n) => ({ c, k: (rec(c.id) || {}).b > 0 || n % 3 === 2 ? 'gap' : 'flip' })), { daily: true, go: () => { begin(); scrollTo(0, 0); } }); }; begin(); };
+const dayLine = () => { const d = dueAll().length, n = seenToday(); return n >= 10 ? `Done for today, ${n} cards seen.${d ? ` ${d} more would like to see you.` : ' Come back tomorrow.'}` : d ? `${d} card${d > 1 ? 's are' : ' is'} waiting to be repeated. About two minutes.` : 'Ten cards, about two minutes.'; };
+const teaser = L => { const p = pickTen(L).filter(c => plain(c).length < 40); return p[0] || L[0]; };
+const hub = app => { const n = seenToday(), three = mix().slice(0, 3), total = Object.values(ALL);
+  app.innerHTML = `<section class="revise"><header class="rv-top"><div class="wrap"><div><a class="back" href="#">Back to the map</a><h1>Quick revision</h1><p class="lead">${total.length} short cards with every formula that matters. Flip them, fill the gap, or race the clock. A card you know rests for some days, then it comes back just before you forget it.</p><div class="row"><a class="btn big" href="#revise-today">${n >= 10 ? 'Ten more' : 'Start today’s ten'}</a></div><p class="small">${dayLine()}</p></div><a class="rv-fan" href="#revise-today" tabindex="-1" aria-hidden="true">${[...three].reverse().map(c => `<span style="background:${COL[c.sid]}"><b>${txt(c.q)}</b></span>`).join('')}</a></div></header>
+    <div class="wrap rv-body"><h2>Pick a deck</h2><ul class="rv-decks">${decks().map(s => { const L = BY[s.id], c = teaser(L), d = L.filter(isDue).length; return `<li><a href="#revise-${s.id}" style="--c:${COL[s.id]}"><span class="rv-name">${esc(s.name)}</span><span class="rv-peek"><span>${txt(c.q)}</span><span class="rv-f">${blank(c)}</span></span><span class="meter"><i style="width:${power(L)}%"></i></span><span class="rv-foot"><span>${known(L)} of ${L.length} known</span>${d ? `<b>${d} today</b>` : ''}</span></a></li>`; }).join('')}</ul></div></section>`; };
+
+GC.revisePage = (app, h) => { clearInterval(clock); keyOn = null; const r = h.slice(7), [sid] = r.split('-'); if (r === 'today') return dailyPage(app); const sub = GC.sub(sid); if (!sub || !BY[sid]) return hub(app); deckPage(app, sub, GC.content[sid].topics.find(t => t.id === r)); };
+GC.leaveRevise = () => { clearInterval(clock); keyOn = null; GC.revDone && GC.revDone('Cards learnt'); };
+
+/* ---- doors to this section from other pages ---- */
+GC.reviseStrip = () => `<section class="rv-strip"><div class="wrap"><div><h2>Two minutes? Revise.</h2><p>${Object.keys(ALL).length} formula cards for all eleven subjects. ${dayLine()}</p><div class="row"><a class="btn" href="#revise-today">Start today’s ten</a><a class="btn ghost" href="#revise">See all decks</a></div></div><div id="rv-one"></div></div></section>`;
+GC.reviseStripOn = () => { const el = $('#rv-one'); if (!el) return; const c = teaser(GC.shuffle(mix())), opts = GC.shuffle([gapOf(c), ...c.wrong]); let p = null;
+  const draw = () => { const ok = opts[p] === gapOf(c); el.innerHTML = `<div class="revise rv-sheet ${p == null ? '' : ok ? 'ok' : 'no'}" style="--c:${COL[c.sid]}"><p class="rv-t">${esc(GC.sub(c.sid).name)}: do you still know this one?</p><p class="rv-big">${txt(c.q)}</p><p class="rv-f">${blank(c, p != null)}</p><div class="rv-opts">${opts.map((w, n) => `<button data-n="${n}" ${p != null ? 'disabled' : ''} class="${p == null ? '' : w === gapOf(c) ? 'ok' : n === p ? 'no' : ''}">${txt(w)}</button>`).join('')}</div><div aria-live="polite">${p == null ? '' : `<p class="rv-hook"><b>${ok ? 'Right!' : 'Not this one.'}</b> ${txt(c.hook)}</p>`}</div></div>`; };
+  el.onclick = e => { const b = e.target.closest('button'); if (!b || p != null) return; p = +b.dataset.n; const ok = opts[p] === gapOf(c); GC.sfx(ok ? 'ok' : 'no'); GC.rev(c.id, ok); GC.revDone('Card learnt'); draw(); }; draw(); };
+GC.reviseLine = sub => { const L = BY[sub.id], d = L.filter(isDue).length; return `<section class="rv-line" style="--c:${COL[sub.id]}"><div class="wrap"><div><h2>Formulas of this island</h2><p>${L.length} quick cards. ${known(L) ? `You know ${known(L)}${d ? `, and ${d} want to be repeated today` : ''}.` : 'Flip them, fill the gap, or race the clock.'}</p></div><a class="btn" href="#revise-${sub.id}">Open the deck</a></div></section>`; };
+GC.reviseTopic = t => { const n = BY[t.id.split('-')[0]].filter(c => c.t === t).length; return `<a class="btn ghost" href="#revise-${t.id}">Revise its ${n} cards</a>`; };
+GC.dueCount = () => dueAll().length;
+}
