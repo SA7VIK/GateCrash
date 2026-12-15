@@ -459,6 +459,11 @@ dialog{scrollbar-width:thin;scrollbar-color:#ffffff80 transparent}#account>.key{
 /* long formulas on very small phones */
 @media(max-width:380px){.rv-q .rv-f,.rv-a .rv-f{font-size:19px}}
 
+/* install the app */
+[data-install][hidden]{display:none}
+.get-app{gap:8px;margin-top:14px}
+.app-help>*+*{margin-top:14px}.app-help img{display:block;border-radius:16px}.app-help ol{padding-left:26px;display:grid;gap:10px}.app-help li{padding-left:4px}
+
 /* ================= night colours =================
    js/theme.js makes the night version of everything above this line for the reading areas. Below are the hand-made parts: the big scenes. */
 .nightsky{display:none}

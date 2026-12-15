@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Gatecrash: GATE CSE voyage",
+  "short_name": "Gatecrash",
+  "description": "A free study game for GATE CSE. Eleven subjects as islands, with illustrated lessons, puzzles, previous-year questions and quick revision cards.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14284B",
+  "theme_color": "#14284B",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Quick revision", "short_name": "Revision", "url": "./#revise", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "My logbook", "short_name": "Logbook", "url": "./#logbook", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

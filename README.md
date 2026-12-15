@@ -14,6 +14,8 @@ Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (
 
 The moon button in the top bar switches to night colours. Without a choice, the site follows the device.
 
+It can be installed as an app. The **Install the app** button on the map (and in the footer) opens the browser's own install window, or shows short steps for iPhone, Android and computers. Once opened, the app also works without internet.
+
 ## Once a year
 
 Everything that changes with the exam year is in `js/config.js`:
@@ -58,6 +60,7 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
 - `js/account.js`: sign-in and crew list. `js/lamp.js`: giving page and QR code
 - `js/app.js`: top bar, home page, page addresses
+- `js/install.js`, `sw.js`, `manifest.webmanifest`, `icons/`: the installable app and offline use. `sw.js` reads its file list from `index.html`, so a new script needs nothing extra
 
 Each island has three files:
 
