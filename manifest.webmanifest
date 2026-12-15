@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Gatecrash: GATE CSE voyage",
   "short_name": "Gatecrash",
-  "description": "A free study game for GATE CSE. Eleven subjects as islands, with illustrated lessons, puzzles, previous-year questions and quick revision cards.",
+  "description": "A free study game for GATE CSE. Every subject and General Aptitude as islands, with illustrated lessons, puzzles, previous-year questions and quick revision cards.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

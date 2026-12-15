@@ -21,6 +21,8 @@ GC.subjects = [
     topics: ['System calls, processes and threads', 'Inter-process communication', 'Concurrency and synchronisation*', 'Deadlock*', 'CPU scheduling*', 'I/O scheduling', 'Memory management and virtual memory*', 'File systems'] },
   { id: 'db', open: true, name: 'Databases', short: 'Databases', place: 'The Great Library', avg: 7, yrs: [8, 8, 7, 5, 7, 7.5, 6.5], col: '#2E9C86', line: 'A library where every book has one right shelf, and two readers must never spoil one page.',
     topics: ['ER model', 'Keys and integrity constraints*', 'Relational algebra*', 'Tuple calculus', 'SQL*', 'Normal forms*', 'Files and indexes', 'B and B+ trees*', 'Transactions and concurrency control*'] },
+  { id: 'ga', open: true, name: 'General Aptitude', short: 'Aptitude', place: 'The Bazaar', avg: 15, size: 8.5, yrs: [15, 15, 15, 15, 15, 15, 15], col: '#B8409C', line: 'A busy market where every stall hides a sum, a sentence or a puzzle. Every paper has exactly 15 marks here.',
+    topics: ['Grammar, words and analogies*', 'Reading and sentence order', 'Percentages, ratios and averages*', 'Numbers, powers and logs*', 'Counting and chance*', 'Shapes, areas and volumes', 'Charts and tables*', 'Logic and reasoning*', 'Folding, turning and mirrors'] },
   { id: 'cn', open: true, name: 'Computer Networks', short: 'Networks', place: 'Signal Point', avg: 7.9, yrs: [6, 7, 11, 8, 7, 8.5, 7.5], col: '#3A93E0', line: 'A lighthouse that posts letters across the sea, loses some, and sends them again.',
     topics: ['Layering', 'Switching and performance metrics*', 'Error detection', 'Medium access control and Ethernet*', 'Distance vector and link state routing*', 'IPv4: CIDR, fragmentation, NAT*', 'TCP and flow control*', 'TCP congestion control*', 'Socket API, DNS and HTTP'] },
   { id: 'em', name: 'Engineering Mathematics', short: 'Engg. Maths', place: 'The Observatory', avg: 6.4, yrs: [5, 6, 7, 4, 6.5, 8.5, 7.5], col: '#9A78C9', open: true, line: 'Point the telescope at matrices, slopes and chance.',
@@ -53,27 +55,29 @@ const L = {
   coa: `<path d="M-44 0v-34l20 12v-12l20 12v-12l20 12v22z" fill="#B85A3C"/><path d="M16 0v-40h28v40z" fill="#8F4029"/><path d="M-38-34h11v-44h-11zM20-40h9v-42h-9z" fill="#6B7683"/><path d="M-40-78h15v6h-15zM18-82h13v6h-13z" fill="${N}"/><path d="M-32-84q-6-10 4-13t10-9M25-88q-5-9 5-12t9-8" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>${win(-38, -14, 8)}${win(-22, -14, 8)}${win(-6, -14, 8)}<circle cx="30" cy="-18" r="10" fill="#FFC72C"/><circle cx="30" cy="-18" r="4" fill="#8F4029"/><path d="M30-32v6M30-10v6M16-18h6M38-18h6" stroke="#FFC72C" stroke-width="5"/>`,
   os: `<rect x="-32" y="-72" width="64" height="72" fill="#F6D7C3"/><path d="M14-72h18v72h-18z" fill="#DDAF95"/><path d="M-38-78h76v8h-76z" fill="#8F2D3B"/><path d="M-20-78l20-16 20 16z" fill="#B8404F"/>${[-62, -46, -30].map(y => [-25, -11, 3, 18].map((x, i) => win(x, y, 8, 10, (i + y) % 3 ? '#FFE27A' : '#5B6FD6')).join('')).join('')}<path d="M-12 0v-16h24v16z" fill="#5F3210"/><path d="M-18-16h36l-4-7h-28z" fill="#E23B1E"/><path d="M0-94v-16h16l-5 5 5 5h-16" fill="#FFC72C" stroke="${N}" stroke-width="2"/>`,
   db: `<path d="M-46 0h92v-7h-92zM-40-7h80v-5h-80z" fill="#D8CFBE"/><g fill="#FFF6DF"><path d="M-36-12h10v-34h-10zM-17-12h10v-34h-10zM7-12h10v-34h-10zM26-12h10v-34h-10z"/></g><g fill="#D8CFBE"><path d="M-30-12h4v-34h-4zM-11-12h4v-34h-4zM13-12h4v-34h-4zM32-12h4v-34h-4z"/></g><path d="M-7-12v-26h14v26z" fill="#1C5E52"/><path d="M-42-46h84v-8h-84z" fill="#FFF6DF"/><path d="M-28-54q0-34 28-34t28 34z" fill="#2E9C86"/><path d="M10-86q18 6 18 32h-12q0-22-6-32z" fill="#1F7565"/><path d="M-3-88h6v-12h-6z" fill="#FFC72C"/>`,
+  ga: `<path d="M-46 0v-40h92v40z" fill="#F2DFC7"/><path d="M-46-40h92v6h-92z" fill="#8A5A34"/><path d="M-54-40l10-30h88l10 30z" fill="#B8409C"/><path d="M-34-70l-6 30M-12-70l-3 30M12-70l3 30M34-70l6 30" stroke="#fff" stroke-width="8" opacity=".75"/><path d="M-54-40q9 10 18 0t18 0 18 0 18 0 18 0 18 0" fill="#B8409C"/><path d="M-40 0v-40M40 0v-40" stroke="#8A5A34" stroke-width="5"/><circle cx="-22" cy="-14" r="9" fill="#F58A1F"/><circle cx="-4" cy="-14" r="9" fill="#E23B1E"/><circle cx="14" cy="-14" r="9" fill="#FFC72C"/><path d="M24-26h16v26h-16z" fill="#3A93E0"/><path d="M0-70v-22" stroke="${N}" stroke-width="3"/><path d="M0-92h18l-5 5 5 5h-18z" fill="#FFC72C" stroke="${N}" stroke-width="2"/>`,
   cn: `<path d="M-30 4q30-22 60 0z" fill="#7A8794"/><path d="M-15-4l5-62h20l5 62z" fill="#fff"/><path d="M-13.500-22l1.500-17h24l1.500 17zM-10.800-55l.8-11h20l.8 11z" fill="#E23B1E"/><path d="M6-66h4l5 62h-7z" fill="#000" opacity=".14"/><path d="M-14-70h28v5h-28z" fill="${N}"/><rect x="-9" y="-84" width="18" height="14" fill="#FFE27A"/><path d="M-12-84l12-12 12 12z" fill="${N}"/><path d="M18-88q8 11 0 22M27-95q13 18 0 36M-18-88q-8 11 0 22M-27-95q-13 18 0 36" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   em: `<path d="M-34 0v-32h68v32z" fill="#EDE4F7"/><path d="M14-32h20v32h-20z" fill="#C9B5E0"/><path d="M-38-32q0-40 38-40t38 40z" fill="#7A57AE"/><path d="M14-69q24 8 24 37h-14q0-24-10-37z" fill="#5E3F8D"/><path d="M-10-34l-4-34 12-4 12 2-2 36z" fill="${N}"/><path d="M-8-50l20-44 14 7-20 44z" fill="#FFC72C"/><path d="M10-97l19 9-3 6-19-9z" fill="#E23B1E"/><path d="M-8 0v-18h16v18z" fill="#5F3210"/>${win(-27, -22)}${win(20, -22)}`
 };
+const NS = GC.subjects.length;
 const gateArt = keys => `
   <path d="M-110 26q110-36 220 0l-12 26q-98 22-196 0z" fill="#6B5A4C"/><path d="M-110 26q110-36 220 0q-110 34-220 0z" fill="#8F7B68"/>
-  <path d="M-48 20v-92q48-58 96 0v92z" fill="${keys > 10 ? '#FFE9A8' : '#3B2A1C'}"/>
-  ${keys > 10 ? '<path d="M-30 20l22-84h16l22 84z" fill="#FFC72C"/>' : ''}<g stroke="#B98A2F" stroke-width="5"${keys > 10 ? ' display="none"' : ''}>${[-34, -17, 0, 17, 34].map(x => `<path d="M${x} 18v-${Math.round(96 + 22 * Math.cos(x / 30))}"/>`).join('')}<path d="M-46-20h92M-46-54h92M-42-84h84"/></g>
+  <path d="M-48 20v-92q48-58 96 0v92z" fill="${keys >= NS ? '#FFE9A8' : '#3B2A1C'}"/>
+  ${keys >= NS ? '<path d="M-30 20l22-84h16l22 84z" fill="#FFC72C"/>' : ''}<g stroke="#B98A2F" stroke-width="5"${keys >= NS ? ' display="none"' : ''}>${[-34, -17, 0, 17, 34].map(x => `<path d="M${x} 18v-${Math.round(96 + 22 * Math.cos(x / 30))}"/>`).join('')}<path d="M-46-20h92M-46-54h92M-42-84h84"/></g>
   <path d="M-92 24v-128h44v128zM48 24v-128h44v128z" fill="#F2DDB4"/><path d="M-62-104h14v128h-14zM78-104h14v128h-14z" fill="#CDA971"/>
   <path d="M-98-104h56v-14h-12v10h-10v-10h-12v10h-10v-10h-12zM42-104h56v-14h-12v10h-10v-10h-12v10h-10v-10h-12z" fill="#CDA971"/>
   <path d="M-58-82q58-64 116 0l-10 12q-48-54-96 0z" fill="#E23B1E"/>
   <path d="M-70-118v-34h30l-8 8 8 8h-30M70-118v-34h-30l8 8-8 8h30" fill="#FFC72C" stroke="${N}" stroke-width="3"/>
-  ${Array.from({ length: 11 }, (_, i) => { const r = i < 6, x = r ? -70 : 70, y = -88 + (r ? i : i - 6) * 18; return `<circle cx="${x}" cy="${y}" r="6.500" fill="${i < keys ? '#FFC72C' : '#6B5A4C'}" stroke="${N}" stroke-width="2"/>`; }).join('')}`;
+  ${Array.from({ length: NS }, (_, i) => { const h = Math.ceil(NS / 2), r = i < h, x = r ? -70 : 70, y = -88 + (r ? i : i - h) * 18; return `<circle cx="${x}" cy="${y}" r="6.500" fill="${i < keys ? '#FFC72C' : '#6B5A4C'}" stroke="${N}" stroke-width="2"/>`; }).join('')}`;
 
 /* ---- layout per width ---- */
 const order = GC.subjects.map(s => s.id);
 const lay = {
-  wide: { w: 1600, h: 935, f: 23, pos: [[235, 690], [470, 800], [690, 660], [905, 800], [1120, 690], [1400, 780], [1440, 520], [1170, 450], [905, 440], [700, 270], [1000, 190]], gate: [1330, 240], bottle: [560, 620], whale: [660, 480], moon: [810, 92], k: 1 },
-  mid: { w: 1000, h: 1190, f: 25, pos: [[190, 190], [500, 220], [810, 190], [810, 450], [500, 480], [190, 450], [190, 730], [500, 760], [810, 730], [810, 1010], [500, 1040]], gate: [185, 1050], bottle: [345, 330], whale: [655, 605], moon: [655, 72], k: 1.02 },
-  tall: { w: 720, h: 1920, f: 31, pos: [[190, 210], [530, 300], [190, 500], [530, 590], [190, 790], [530, 880], [190, 1080], [530, 1170], [190, 1370], [530, 1460], [190, 1660]], gate: [520, 1770], bottle: [380, 130], whale: [360, 1010], moon: [610, 92], k: 1.12 }
+  wide: { w: 1600, h: 935, f: 23, pos: [[235, 690], [470, 800], [690, 660], [905, 800], [1120, 690], [1400, 780], [1440, 520], [1170, 450], [905, 440], [680, 455], [700, 245], [1000, 190]], gate: [1330, 240], bottle: [560, 620], whale: [1530, 360], moon: [810, 92], k: 1 },
+  mid: { w: 1000, h: 1440, f: 25, pos: [[190, 190], [500, 220], [810, 190], [810, 450], [500, 480], [190, 450], [190, 730], [500, 760], [810, 730], [810, 1010], [500, 1040], [190, 1010]], gate: [500, 1300], bottle: [345, 330], whale: [655, 605], moon: [655, 72], k: 1.02 },
+  tall: { w: 720, h: 2150, f: 31, pos: [[190, 210], [530, 300], [190, 500], [530, 590], [190, 790], [530, 880], [190, 1080], [530, 1170], [190, 1370], [530, 1460], [190, 1660], [530, 1750]], gate: [210, 1990], bottle: [380, 130], whale: [360, 1010], moon: [610, 92], k: 1.12 }
 };
-const radius = (s, k) => (40 + s.avg * 4.2) * k;
+const radius = (s, k) => (40 + (s.size || s.avg) * 4.2) * k; /* size: a smaller island where many marks would crowd the map */
 const blob = (r, seed) => {
   const n = 11, p = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, q = r * (1 + .11 * Math.sin(seed * 3.1 + i * 2.3) + .06 * Math.cos(seed * 1.7 + i * 4.1)); p.push([Math.cos(a) * q * 1.18, Math.sin(a) * q * .72]); }
   let d = ''; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; d += (i ? '' : `M${((p[n - 1][0] + p[0][0]) / 2).toFixed(1)} ${((p[n - 1][1] + p[0][1]) / 2).toFixed(1)}`) + `Q${a.map(v => v.toFixed(1)).join(' ')} ${m.map(v => v.toFixed(1)).join(' ')}`; }
@@ -93,14 +97,14 @@ GC.drawMap = (host, onPick) => {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const [mx, my] = String(M.moon).split(/[ ,]+/).map(Number), busy = (x, y) => (M.w > 1200 && x > 30 && x < 530 && y > 40 && y < 620) || Math.hypot(x - mx, y - my) < 92; /* keep the title and the moon free */
   const waves = Array.from({ length: M.w * M.h / 26000 | 0 }, () => { const x = rnd() * M.w | 0, y = rnd() * M.h | 0; return busy(x, y) || busy(x + 36, y) ? '' : `<path d="M${x} ${y}q9-8 18 0t18 0"/>`; }).join('');
-  host.innerHTML = `<svg id="map" viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="Sea map of eleven subject islands and the Gate">
+  host.innerHTML = `<svg id="map" viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="Sea map of ${NS} subject islands and the Gate">
     <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37C6CC"/><stop offset="1" stop-color="#159AAE"/></linearGradient></defs>
     <rect width="${M.w}" height="${M.h}" fill="url(#sea)" id="water"/>
     <g class="nightsky" pointer-events="none"><g transform="translate(${M.moon})"><circle r="66" fill="#FFE9A8" opacity=".12"/><circle r="50" fill="#FFE9A8" opacity=".16"/><path d="M16-34A36 36 0 1 0 34 16 29 29 0 0 1 16-34z" fill="#FFE9A8"/></g>${Array.from({ length: M.w * M.h / 42000 | 0 }, (_, i) => { const x = (i * 397 + 120) % M.w, y = (i * 613 + 60) % M.h, r = 3 + i % 3; return busy(x, y) ? '' : `<path d="M${x} ${y - r * 1.6}q${r * .3} ${r * 1.3} ${r * 1.6} ${r * 1.6}-${r * 1.3} ${r * .3}-${r * 1.6} ${r * 1.6}-${r * .3}-${r * 1.3}-${r * 1.6}-${r * 1.6} ${r * 1.3}-${r * .3} ${r * 1.6}-${r * 1.6}z" fill="#FFF3CF" opacity="${.35 + i % 4 * .15}"/>`; }).join('')}</g>
     <g stroke="#fff" stroke-opacity=".38" stroke-width="3" fill="none" stroke-linecap="round" pointer-events="none">${waves}</g>
     <path d="${route}" fill="none" stroke="#FFF6DF" stroke-width="5" stroke-dasharray="2 15" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
     <g id="rip" pointer-events="none"></g>
-    <g class="gate hit" tabindex="0" role="button" aria-label="The Gate: ${keys} of 11 keys found" transform="translate(${M.gate})"><g class="bob">${gateArt(keys)}</g><text y="82" font-size="${M.f + 5}" class="lab">The Gate</text><text y="${82 + M.f + 3}" font-size="${M.f - 3}" class="lab2">${keys} of 11 keys</text></g>
+    <g class="gate hit" tabindex="0" role="button" aria-label="The Gate: ${keys} of ${NS} keys found" transform="translate(${M.gate})"><g class="bob">${gateArt(keys)}</g><text y="82" font-size="${M.f + 5}" class="lab">The Gate</text><text y="${82 + M.f + 3}" font-size="${M.f - 3}" class="lab2">${keys} of ${NS} keys</text></g>
     ${GC.subjects.map((s, i) => { const [x, y] = M.pos[i], r = radius(s, M.k), b = blob(r, i + 2), won = S.boss[s.id]?.won, t = GC.content[s.id], done = t ? t.topics.filter(t => S.cleared[t.id]).length : 0;
       return `<g class="isle hit${s.open ? ' open' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.name)}, about ${Math.round(s.avg)} marks${won ? ', exam won' : done ? `, ${done} of ${t.topics.length} topics cleared` : ''}" transform="translate(${x} ${y})">
         <path d="${b}" transform="scale(1.3)" fill="#7BE0DC" opacity=".5"/><path d="${b}" transform="scale(1.17)" fill="#A8EEE4" opacity=".75"/>
@@ -138,7 +142,7 @@ GC.drawMap = (host, onPick) => {
   $('#map', host).onkeydown = e => {
     const g = e.target.closest('.hit'); if (!g) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.matches('.isle') ? pick(g, true) : onPick(g.classList[0]); }
-    if (g.matches('.isle') && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); $$('.isle', host)[(+g.dataset.i + (e.key === 'ArrowRight' ? 1 : 10)) % 11].focus(); }
+    if (g.matches('.isle') && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); $$('.isle', host)[(+g.dataset.i + (e.key === 'ArrowRight' ? 1 : NS - 1)) % NS].focus(); }
   };
 };
 }

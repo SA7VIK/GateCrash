@@ -522,4 +522,30 @@ put('dl', {
 'flo.6': ['IEEE format: all bits of the exponent are 1, and the fraction is 0. What does it mean?', 'The sign bit says plus or minus. 1/0 gives it. With the fraction not 0 it is NaN, for example from 0/0. If exponent and fraction are both 0, the value is 0.'],
 'flo.7': ['IEEE single format: how far is a number of size 2^{e} from the next larger one? 2^{e − …}', 'So the gaps grow with the numbers. Near 1 the gap is 2^{−23}. Above 2^{24} = 16,777,216 not every whole number can be shown any more.'],
 });
+/* ---------------- general aptitude ---------------- */
+put('ga', {
+'words.1': ['Which word goes with a length of time, as in “I have lived here … five years”?', '“since” needs a starting point: since 2019, since Monday. A length of time takes the other word.'],
+'words.2': ['“Each of the students … a book.” Which verb fills the gap?', 'The real subject is “each”, which means one at a time. “of the students” only says which ones.'],
+'words.3': ['“He is senior … me.” Which small word fills the gap?', 'Words that end in -ior, like senior, junior, prior and superior, always take the same partner. “than” is the trap.'],
+'read.1': ['In a reading question, an option counts as “inferred” only if it …', 'Something that could be true, or that is true in real life but not said, is not an inference.'],
+'read.2': ['Where can a sentence that starts with “This” or “However” stand in a paragraph?', 'Such words point back to a sentence just before. So that sentence must come first.'],
+'pct.1': ['A price goes up by a% and then down by b%. What is the net change in percent?', 'The second change works on the new, bigger number. Up 20% and down 20% gives 1.2 · 0.8 = 0.96, a fall of 4%.'],
+'pct.2': ['A earns 25% more than B. By what percent is B’s pay less than A’s?', 'Take B = 100 and A = 125. The gap of 25 is now measured against 125.'],
+'pct.3': ['A car goes the same distance at a km/h and back at b km/h. What is the average speed?', 'The slow part takes more time, so it counts more. 30 there and 60 back gives 40, not 45.'],
+'pct.4': ['P rupees grow at r% a year, compounded every year. What is the amount after t years?', 'Each year multiplies by (1 + r/100). Simple interest adds only P · r/100 each year.'],
+'num.1': ['A number is written as 2^{a} · 3^{b} · 5^{c}. How many whole numbers divide it?', 'A divisor takes each prime 0 to a times, 0 to b times, 0 to c times. 360 = 2^{3} · 3^{2} · 5 has 4 · 3 · 2 = 24.'],
+'num.2': ['For two whole numbers a and b, HCF times LCM equals …', 'This works for two numbers only. For 12 and 18: HCF 6, LCM 36, and 6 · 36 = 216 = 12 · 18.'],
+'num.3': ['log 2 ≈ 0.301. How many digits does 2^{100} have?', '100 · 0.301 = 30.1, so 2^{100} lies between 10^{30} and 10^{31}. 10^{30} itself already has 31 digits.'],
+'count.1': ['In how many ways can the letters of BANANA be arranged? 6! / (3! · …)', 'A appears 3 times and N twice. Swapping equal letters gives the same word, so divide by those swaps.'],
+'count.2': ['n people meet and every two shake hands once. How many handshakes?', 'Each handshake is a pair, and the order in a pair does not matter: n choose 2. 10 people give 45.'],
+'count.3': ['How do you find the chance of “at least one” six in many throws?', 'The opposite of “at least one” is “not a single one”, which is a simple product, like (5/6)^{4}.'],
+'shape.1': ['What is the angle between the hands of a clock at h hours and m minutes?', 'The minute hand moves 6° a minute and the hour hand 0.5°, so they part at 5.5° a minute. At 3:40: |90 − 220| = 130°.'],
+'shape.2': ['Every length of a solid is made k times as long. How many times larger is its volume?', 'Area grows with k^{2} and volume with k^{3}. A ball of radius 6 melts into 27 balls of radius 2.'],
+'shape.3': ['A painted n · n · n cube is cut into small cubes. How many have no paint at all?', 'Peel one layer off every face. What is left is a cube of side n − 2. For n = 3 that is one cube.'],
+'data.1': ['Percent change from an old value to a new value is (new − old) divided by …', 'Always divide by where you started. From 45 to 60 is 33.3%; from 60 to 75 is only 25%, though both rise by 15.'],
+'data.2': ['How many degrees of a pie chart stand for 1%?', 'The whole circle, 360°, stands for 100%. So a slice of 20% takes 72°.'],
+'logic.1': ['“If P then Q” is true. Which other sentence is always true as well?', 'If the road is not wet, it did not rain. But a wet road does not prove rain: a tanker may have passed.'],
+'space.1': ['A paper is folded in half k times and one hole is punched through all layers. How many holes after opening?', 'Each fold doubles the layers, and the punch goes through every layer.'],
+'space.2': ['A clock seen in a mirror shows a time. How do you find the real time?', 'Take the time you see away from 11:60, which is 12:00 written so you can subtract. 3:15 in a mirror is really 8:45.'],
+});
 }

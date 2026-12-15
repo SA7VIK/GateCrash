@@ -8,9 +8,15 @@ It is a plain website with no build step. To run it on your computer, start a sm
 python3 -m http.server 8747
 ```
 
-Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (the Speedway), **Computer Organisation** (the Steamworks), **Operating Systems** (the Grand Hotel), **Computer Networks** (Signal Point), **Databases** (the Great Library), **Compiler Design** (the Translator's Tower), **Theory of Computation** (the Robot Theatre), **Discrete Mathematics** (the Standing Stones), **Engineering Mathematics** (the Observatory) and **Digital Logic** (Lantern Town).
+Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (the Speedway), **Computer Organisation** (the Steamworks), **Operating Systems** (the Grand Hotel), **Computer Networks** (Signal Point), **Databases** (the Great Library), **Compiler Design** (the Translator's Tower), **Theory of Computation** (the Robot Theatre), **Discrete Mathematics** (the Standing Stones), **Engineering Mathematics** (the Observatory), **Digital Logic** (Lantern Town) and **General Aptitude** (the Bazaar), which is 15 marks in every paper.
 
-**Quick revision** (`#revise`) has 475 formula cards for all eleven subjects. You can flip them, fill the gap, race the clock, or see (and print) them all on one page. Cards you know rest for 1, 3, 7, 16 and then 35 days. Cards you miss come back sooner.
+**Quick revision** (`#revise`) has 498 formula cards for all twelve islands. You can flip them, fill the gap, race the clock, or see (and print) them all on one page. Cards you know rest for 1, 3, 7, 16 and then 35 days. Cards you miss come back sooner.
+
+**Mock test** (`#mock`) is a full paper like the real one: 65 questions (10 aptitude, 55 computer science) in 3 hours, or a half paper in 90 minutes. It has a question panel, mark for review, an on-screen calculator, and GATE's marking: a wrong choose-one answer loses a third of its marks (two thirds for a 2-mark question), the others lose nothing. Questions you have not seen come first.
+
+**Mistake book** (`#mistakes`) collects every question answered wrong, from lessons, exams and mock tests. Each comes back after 1, then 3, then 7 days. Three right in a row and it is beaten.
+
+**Study next** (`#focus`) ranks every topic by the marks it is worth in a paper and how well you know it (pages read, right on first try, open mistakes). The home page shows the top topic, the mistake book and the mock test as today's plan.
 
 The moon button in the top bar switches to night colours. Without a choice, the site follows the device.
 
@@ -52,10 +58,11 @@ The page promises that every gift passed on is listed there. So each time you ha
 
 - `js/config.js`: settings
 - `js/core.js`: saved progress, XP, study timer, sound, confetti, sync
-- `js/world.js`: the 11 subjects, their topics, marks per year, map art
+- `js/world.js`: the 12 subjects (11 computer science and General Aptitude), their topics, marks per year, map art
 - `js/lesson.js`: island page, topic page, quizzes, final exam, certificate
 - `js/revise.js`: quick revision. `js/cards-1.js` to `js/cards-3.js`: all the cards
 - `js/cards-ask.js`: for every card the full question on the front and the reason on the back
+- `js/plan.js`: mistake book and study next. `js/mock.js`: mock test and calculator
 - `js/exam.js`: the box "What GATE asks here" at the end of every lesson
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
 - `js/account.js`: sign-in and crew list. `js/lamp.js`: giving page and QR code

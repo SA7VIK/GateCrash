@@ -2,7 +2,7 @@
 window.GC = { subjects: [], content: {} };
 {
 const KEY = 'gatecrash.v1';
-const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mocks: [], revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -30,7 +30,7 @@ GC.qxp = (q, first) => Math.round((QXP[q.d] || 10) * (first ? 1 : .5));
 GC.allQ = () => GC._q || (GC._q = Object.values(GC.content).flatMap(c => [...c.topics.flatMap(t => t.qs), ...c.bossQs]));
 GC.xp = () => {
   let x = Object.keys(S.cards).length * 5 + Object.keys(S.solved).length * 10 + Object.keys(S.puzzles).length * 50
-    + Object.keys(S.cleared).length * 40 + Object.values(S.boss).filter(b => b.won).length * 300 + Object.keys(S.bottle).length * 15 + Object.values(S.rev).reduce((a, r) => a + (r.t || 0), 0) * 2;
+    + Object.keys(S.cleared).length * 40 + Object.values(S.boss).filter(b => b.won).length * 300 + Object.keys(S.bottle).length * 15 + Object.keys(S.beat).length * 15 + Object.values(S.rev).reduce((a, r) => a + (r.t || 0), 0) * 2;
   for (const q of GC.allQ()) { const r = S.q[q.id]; if (r && r.ok) x += GC.qxp(q, r.first); }
   return x;
 };
@@ -76,10 +76,24 @@ addEventListener('visibilitychange', () => { if (document.hidden) { GC.save(); p
 
 GC.answer = (q, ok) => {
   const seen = S.q[q.id];
-  today().q++;
+  today().q++; if (!ok) GC.missAdd(q.id);
   if (!seen) return GC.earn(s => s.q[q.id] = { ok, first: ok, n: 1 }, ok ? 'Right on the first try' : '');
   GC.earn(s => { const r = s.q[q.id]; r.n++; if (ok) r.ok = true; }, 'Got it this time');
 };
+
+/* ---- the mistake book: miss[id] = { b: right answers in a row 0-2, d: day it is due, a: day last seen }. Three in a row and it moves to beat ---- */
+GC.MREST = [1, 3, 7];
+GC.missAdd = id => { if (!GC.qById(id)) return; const n = GC.dayN(); S.miss[id] = { b: 0, d: n + 1, a: n }; delete S.beat[id]; };
+GC.missDue = (n = GC.dayN()) => Object.keys(S.miss).filter(id => S.miss[id].d <= n && GC.qById(id));
+/* answered inside the book: right moves it on (only when it was due), wrong starts it again tomorrow. Gives 'beat', 'next' or 'again' */
+GC.missTry = (id, ok) => { const n = GC.dayN(), r = S.miss[id]; if (!r) return ok ? 'next' : 'again';
+  if (!ok) { S.miss[id] = { b: 0, d: n + 1, a: n }; GC.save(); return 'again'; }
+  if (r.d > n) { r.a = n; GC.save(); return 'early'; }
+  if (r.b + 1 >= GC.MREST.length) { GC.earn(s => { delete s.miss[id]; s.beat[id] = n; }, 'Mistake beaten'); return 'beat'; }
+  r.b++; r.d = n + GC.MREST[r.b]; r.a = n; GC.save(); return 'next'; };
+GC.qById = id => (GC._qi || (GC._qi = Object.fromEntries(GC.allQ().map(q => [q.id, q]))))[id];
+/* the book starts with every question that went wrong on the first try before it existed */
+GC.missSeed = () => { if (S.missSeeded) return; const n = GC.dayN(); for (const [id, r] of Object.entries(S.q)) if (r.first === false && !S.miss[id] && !S.beat[id] && GC.qById(id)) S.miss[id] = { b: 0, d: n, a: n }; S.missSeeded = 1; GC.save(); };
 
 /* ---- revision cards: rev[id] = { b: box 0-5, d: day it is due, t: best box already paid in XP, a: day last seen } ---- */
 GC.dayN = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -145,6 +159,8 @@ const merge = (a, b) => {
   o.q = { ...a.q }; for (const [k, v] of Object.entries(b.q || {})) { const m = o.q[k]; o.q[k] = m ? { ok: m.ok || v.ok, first: v.first && m.first, n: Math.max(m.n, v.n) } : v; }
   o.boss = { ...a.boss }; for (const [k, v] of Object.entries(b.boss || {})) { const m = o.boss[k] || {}; o.boss[k] = { won: !!(m.won || v.won), best: Math.max(m.best ?? -99, v.best ?? -99), at: m.at || v.at }; }
   o.rev = { ...a.rev }; for (const [k, v] of Object.entries(b.rev || {})) { const m = o.rev[k]; o.rev[k] = m ? { ...(v.a > m.a || (v.a === m.a && v.b > m.b) ? v : m), t: Math.max(m.t, v.t) } : v; }
+  o.beat = { ...b.beat, ...a.beat }; o.miss = {}; for (const [k, v] of Object.entries({ ...b.miss, ...a.miss })) { const x = a.miss?.[k], y = b.miss?.[k], m = x && y ? (y.a > x.a ? y : x) : v; if (!o.beat[k]) o.miss[k] = m; }
+  const seen = new Set(); o.mocks = [...(a.mocks || []), ...(b.mocks || [])].filter(m => !seen.has(m.at) && seen.add(m.at)).sort((x, y) => x.at - y.at).slice(-30); o.missSeeded = a.missSeeded || b.missSeeded; o.mockRun = a.mockRun || b.mockRun;
   o.match = { ...b.match, ...a.match }; for (const [k, v] of Object.entries(b.match || {})) o.match[k] = Math.min(v, o.match[k]);
   o.name = a.name || b.name || ''; const t = (b.boardAt || 0) > (a.boardAt || 0) ? b : a; o.board = !!t.board; o.boardAt = t.boardAt || 0;
   if (!a.boardAt && !b.boardAt) o.board = !!(a.board || b.board);

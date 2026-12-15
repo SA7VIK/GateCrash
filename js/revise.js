@@ -2,7 +2,7 @@
    Every card climbs through five boxes. The higher the box, the longer it may rest before it comes back. */
 {
 const { $, $$, esc } = GC, S = () => GC.state();
-const COL = { pds: '#A84A06', algo: '#17613A', coa: '#5E2216', os: '#4A1430', cn: '#12456F', db: '#124B42', cd: '#4A2F66', toc: '#7A1F46', dm: '#3A5E1C', em: '#5E3F8D', dl: '#3B5AA8' };
+const COL = { pds: '#A84A06', algo: '#17613A', coa: '#5E2216', os: '#4A1430', cn: '#12456F', db: '#124B42', cd: '#4A2F66', toc: '#7A1F46', dm: '#3A5E1C', em: '#5E3F8D', dl: '#3B5AA8', ga: '#7E2468' };
 const NAMES = { mu: 'μ', sigma: 'σ', L: 'λ', alpha: 'α', Tc: 'T_{c}', Tm: 'T_{m}', Tt: 'T_{t}', Tp: 'T_{p}', m1: 'm_{1}', m2: 'm_{2}', clkQ: 'clock to Q' };
 
 /* every card as an object: { id, sid, topic, q, f, hook, wrong, live, say } */
@@ -116,7 +116,7 @@ GC.revisePage = (app, h) => { clearInterval(clock); keyOn = null; const r = h.sl
 GC.leaveRevise = () => { clearInterval(clock); keyOn = null; GC.revDone && GC.revDone('Cards learnt'); };
 
 /* ---- doors to this section from other pages ---- */
-GC.reviseStrip = () => `<section class="rv-strip"><div class="wrap"><div><h2>Two minutes? Revise.</h2><p>${Object.keys(ALL).length} formula cards for all eleven subjects. ${dayLine()}</p><div class="row"><a class="btn" href="#revise-today">Start today’s ten</a><a class="btn ghost" href="#revise">See all decks</a></div></div><div id="rv-one"></div></div></section>`;
+GC.reviseStrip = () => `<section class="rv-strip"><div class="wrap"><div><h2>Two minutes? Revise.</h2><p>${Object.keys(ALL).length} formula cards for all twelve islands. ${dayLine()}</p><div class="row"><a class="btn" href="#revise-today">Start today’s ten</a><a class="btn ghost" href="#revise">See all decks</a></div></div><div id="rv-one"></div></div></section>`;
 GC.reviseStripOn = () => { const el = $('#rv-one'); if (!el) return; const c = teaser(GC.shuffle(mix())), opts = GC.shuffle([gapOf(c), ...c.wrong]); let p = null;
   const draw = () => { const ok = opts[p] === gapOf(c); el.innerHTML = `<div class="revise rv-sheet ${p == null ? '' : ok ? 'ok' : 'no'}" style="--c:${COL[c.sid]}"><p class="rv-t">${esc(GC.sub(c.sid).name)}: do you still know this one?</p>${bigQ(c)}<p class="rv-f">${blank(c, p != null)}</p><div class="rv-opts">${opts.map((w, n) => `<button data-n="${n}" ${p != null ? 'disabled' : ''} class="${p == null ? '' : w === gapOf(c) ? 'ok' : n === p ? 'no' : ''}">${txt(w)}</button>`).join('')}</div><div aria-live="polite">${p == null ? '' : `<p class="rv-hook"><b>${ok ? 'Right!' : 'Not this one.'}</b> ${txt(c.hook)}</p>${why(c)}`}</div></div>`; };
   el.onclick = e => { const b = e.target.closest('button'); if (!b || p != null) return; p = +b.dataset.n; const ok = opts[p] === gapOf(c); GC.sfx(ok ? 'ok' : 'no'); GC.rev(c.id, ok); GC.revDone('Card learnt'); draw(); }; draw(); };
