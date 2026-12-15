@@ -580,6 +580,16 @@ body.kp-on{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.boss.just-won .two-even>div:first-child{animation:none}}
 @media(max-height:700px){.kp-pic{width:min(250px,60vw)}.kp-keys{margin:12px auto 16px}}
 
+/* Discrete Mathematics: the sheep that walks to the stones (js/dm-theme.js) */
+.slabs{position:relative}
+.walker{position:absolute;left:0;top:0;z-index:2;width:92px;pointer-events:none;transition-property:transform;transition-timing-function:cubic-bezier(.45,.05,.4,1)}
+.walker .w-flip{transition:transform .2s}.walker.left .w-flip{transform:scaleX(-1)}.walker svg{display:block;width:100%;overflow:visible}
+@media(prefers-reduced-motion:no-preference){.walker.walking svg{animation:hop .34s ease-in-out infinite}.walker:not(.walking) .nod{animation:graze 4.5s ease-in-out infinite;transform-origin:18px -40px}}
+@keyframes hop{50%{transform:translateY(-10px) rotate(-3deg)}}
+@media(prefers-reduced-motion:no-preference){.walker.walking.leap svg{animation:leap var(--ms) ease-in-out both}}
+@keyframes leap{0%{transform:none}45%{transform:translateY(-110px) rotate(-10deg)}100%{transform:none}}
+@media(max-width:620px){.walker{width:76px}}
+
 /* install the app */
 [data-install][hidden]{display:none}
 .get-app{gap:8px;margin-top:14px}
