@@ -578,3 +578,4 @@ html[data-theme=dark] :is(.cert,.prize,.stamped,.google,.artful){--ink:#14284B;-
 html[data-theme=dark] :is([style*="FFC72C"],[style*="255, 199, 44"]) :is(.aye,.nay){color:#14284B}
 html[data-theme=dark] .ga-paper [aria-pressed=true]::after{background:#FFC72C}
 html[data-theme=dark] :is(.fc-top,.mk-top){box-shadow:none}html[data-theme=dark] .fc-top{background:#123A5E;color:#E9EFFB}html[data-theme=dark] .mk-top{background:#55381A;color:#F6EBD9}
+html[data-theme=dark] .today{--ink:#E9EFFB;--soft:#1B2946;--line:#B4C3E2;background:#111C36;color:var(--ink)}html[data-theme=dark] .td-list li{border-color:#4A5F8C}html[data-theme=dark] .today .btn{--ink:#14284B}html[data-theme=dark] .td-head a{color:#E9EFFB}
