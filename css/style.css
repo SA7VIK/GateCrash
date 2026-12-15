@@ -45,7 +45,7 @@ p,ul,ol,dl{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}
 #map .rock{animation:rock 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}@keyframes rock{50%{transform:rotate(5deg) translateY(3px)}}
 .ripple{fill:none;stroke:#fff;stroke-width:4;animation:rip .9s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes rip{from{opacity:.9;transform:scale(.4) }to{opacity:0;transform:scale(2.4)}}
 .spray .spout{animation:spray .8s}@keyframes spray{0%{transform:scaleY(.2);transform-origin:0 -30px}50%{transform:scaleY(2);transform-origin:0 -30px}}
-@media(min-width:1200px){.title{position:absolute;z-index:2;max-width:560px;pointer-events:none;left:max(0px,calc((100vw - 1500px)/2))}.title .btn{pointer-events:auto}}
+@media(min-width:1200px){.title h1{font-size:clamp(50px,4.6vw,80px)}.title p{font-size:18px;margin:10px 0 16px}.title .small{margin-top:12px}.title{position:absolute;z-index:2;max-width:530px;pointer-events:none;left:max(0px,calc((100vw - 1500px)/2))}.title .btn{pointer-events:auto}}
 
 /* island card */
 #sheet.on{position:fixed;z-index:50;right:20px;bottom:20px;width:min(430px,calc(100vw - 24px))}

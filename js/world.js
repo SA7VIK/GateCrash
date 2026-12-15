@@ -73,11 +73,12 @@ const gateArt = keys => `
 /* ---- layout per width ---- */
 const order = GC.subjects.map(s => s.id);
 const lay = {
-  wide: { w: 1600, h: 935, f: 23, pos: [[235, 690], [470, 800], [690, 660], [905, 800], [1120, 690], [1400, 780], [1440, 520], [1170, 450], [905, 440], [680, 455], [700, 245], [1000, 190]], gate: [1330, 240], bottle: [560, 620], whale: [1530, 360], moon: [810, 92], k: 1 },
-  mid: { w: 1000, h: 1440, f: 25, pos: [[190, 190], [500, 220], [810, 190], [810, 450], [500, 480], [190, 450], [190, 730], [500, 760], [810, 730], [810, 1010], [500, 1040], [190, 1010]], gate: [500, 1300], bottle: [345, 330], whale: [655, 605], moon: [655, 72], k: 1.02 },
-  tall: { w: 720, h: 2150, f: 31, pos: [[190, 210], [530, 300], [190, 500], [530, 590], [190, 790], [530, 880], [190, 1080], [530, 1170], [190, 1370], [530, 1460], [190, 1660], [530, 1750]], gate: [210, 1990], bottle: [380, 130], whale: [360, 1010], moon: [610, 92], k: 1.12 }
+  /* wide: three tidy rows that snake to the Gate. Bottom row left to right, up the right side, middle row right to left, top row on to the Gate. The top-left corner stays free for the title */
+  wide: { w: 1600, h: 935, f: 24, pos: [[150, 792], [400, 792], [652, 792], [905, 792], [1160, 792], [1420, 780], [1430, 500], [1170, 500], [910, 500], [745, 235], [1000, 235], [1245, 235]], gate: [1470, 205], bottle: [690, 500], whale: [1090, 370], moon: [870, 74], k: 1.04 },
+  mid: { w: 1000, h: 1390, f: 26, pos: [[190, 185], [500, 185], [810, 185], [810, 455], [500, 455], [190, 455], [190, 725], [500, 725], [810, 725], [810, 995], [500, 995], [190, 995]], gate: [500, 1255], bottle: [345, 330], whale: [655, 600], moon: [655, 72], k: 1.02 },
+  tall: { w: 720, h: 2150, f: 31, pos: [[190, 210], [530, 300], [190, 500], [530, 590], [190, 790], [530, 880], [190, 1080], [530, 1170], [190, 1370], [530, 1460], [190, 1660], [530, 1750]], gate: [210, 1990], bottle: [380, 130], whale: [540, 1985], moon: [610, 92], k: 1.12 }
 };
-const radius = (s, k) => (40 + (s.size || s.avg) * 4.2) * k; /* size: a smaller island where many marks would crowd the map */
+const radius = (s, k) => (34 + (s.size || s.avg) * 3.9) * k; /* size: a smaller island where many marks would crowd the map */
 const blob = (r, seed) => {
   const n = 11, p = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, q = r * (1 + .11 * Math.sin(seed * 3.1 + i * 2.3) + .06 * Math.cos(seed * 1.7 + i * 4.1)); p.push([Math.cos(a) * q * 1.18, Math.sin(a) * q * .72]); }
   let d = ''; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; d += (i ? '' : `M${((p[n - 1][0] + p[0][0]) / 2).toFixed(1)} ${((p[n - 1][1] + p[0][1]) / 2).toFixed(1)}`) + `Q${a.map(v => v.toFixed(1)).join(' ')} ${m.map(v => v.toFixed(1)).join(' ')}`; }
@@ -90,13 +91,16 @@ const dock = i => { const [x, y] = M.pos[i], r = radius(GC.subjects[i], M.k); re
 
 GC.drawMap = (host, onPick) => {
   const W = host.clientWidth; M = W >= 1200 ? lay.wide : W >= 560 ? lay.mid : lay.tall; host.dataset.w = W >= 1200 ? 'wide' : 'flow';
+  /* a wide, short window: widen the sea instead of letting the map run below the fold, and keep the islands in the middle */
+  if (M === lay.wide) { const vw = Math.max(1600, Math.round(W * 935 / Math.max(560, innerHeight - 64))), dx = (vw - 1600) / 2, mv = ([x, y]) => [x + dx, y];
+    if (dx) M = { ...lay.wide, w: vw, dx, pos: lay.wide.pos.map(mv), gate: mv(lay.wide.gate), bottle: mv(lay.wide.bottle), whale: mv(lay.wide.whale), moon: mv(lay.wide.moon) }; }
   const S = GC.state(), keys = Object.values(S.boss).filter(b => b.won).length;
   at = Math.max(0, order.indexOf(S.pos));
   const pts = [...M.pos.map((_, i) => dock(i)), [M.gate[0], M.gate[1] + 70]];
   const route = pts.map((p, i) => (i ? 'L' : 'M') + p.map(v => v | 0).join(' ')).join('');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const [mx, my] = String(M.moon).split(/[ ,]+/).map(Number), busy = (x, y) => (M.w > 1200 && x > 30 && x < 530 && y > 40 && y < 620) || Math.hypot(x - mx, y - my) < 92; /* keep the title and the moon free */
-  const waves = Array.from({ length: M.w * M.h / 26000 | 0 }, () => { const x = rnd() * M.w | 0, y = rnd() * M.h | 0; return busy(x, y) || busy(x + 36, y) ? '' : `<path d="M${x} ${y}q9-8 18 0t18 0"/>`; }).join('');
+  const [mx, my] = String(M.moon).split(/[ ,]+/).map(Number), busy = (x, y) => (M.w > 1200 && x < 640 + (M.dx || 0) && y < 660) || Math.hypot(x - mx, y - my) < 92; /* keep the title and the moon free */
+  const waves = Array.from({ length: M.w * M.h / 40000 | 0 }, () => { const x = rnd() * M.w | 0, y = rnd() * M.h | 0; return busy(x, y) || busy(x + 36, y) ? '' : `<path d="M${x} ${y}q9-8 18 0t18 0"/>`; }).join('');
   host.innerHTML = `<svg id="map" viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="Sea map of ${NS} subject islands and the Gate">
     <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37C6CC"/><stop offset="1" stop-color="#159AAE"/></linearGradient></defs>
     <rect width="${M.w}" height="${M.h}" fill="url(#sea)" id="water"/>
@@ -107,12 +111,12 @@ GC.drawMap = (host, onPick) => {
     <g class="gate hit" tabindex="0" role="button" aria-label="The Gate: ${keys} of ${NS} keys found" transform="translate(${M.gate})"><g class="bob">${gateArt(keys)}</g><text y="82" font-size="${M.f + 5}" class="lab">The Gate</text><text y="${82 + M.f + 3}" font-size="${M.f - 3}" class="lab2">${keys} of ${NS} keys</text></g>
     ${GC.subjects.map((s, i) => { const [x, y] = M.pos[i], r = radius(s, M.k), b = blob(r, i + 2), won = S.boss[s.id]?.won, t = GC.content[s.id], done = t ? t.topics.filter(t => S.cleared[t.id]).length : 0;
       return `<g class="isle hit${s.open ? ' open' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.name)}, about ${Math.round(s.avg)} marks${won ? ', exam won' : done ? `, ${done} of ${t.topics.length} topics cleared` : ''}" transform="translate(${x} ${y})">
-        <path d="${b}" transform="scale(1.3)" fill="#7BE0DC" opacity=".5"/><path d="${b}" transform="scale(1.17)" fill="#A8EEE4" opacity=".75"/>
+        <path d="${b}" transform="scale(1.16)" fill="#A8EEE4" opacity=".55"/>
         <g class="bob"><path d="${b}" transform="translate(0 12)" fill="#C99A4B"/><path d="${b}" fill="#FFE1A0"/><path d="${b}" transform="translate(0 2) scale(.83)" fill="${shade(s.col, .72)}"/><path d="${b}" transform="translate(0 -5) scale(.83)" fill="${s.col}"/>
         <g transform="translate(0 ${r * .12}) scale(${r / 62})">${L[s.id]}</g>
         ${done && !won ? `<g transform="translate(${-r * .95} ${-r * .35})"><path d="M0 14v-44" stroke="${N}" stroke-width="4"/><path d="M0-30h66v24h-66z" fill="#FFC72C" stroke="${N}" stroke-width="3"/><text x="33" y="-12" font-size="17" text-anchor="middle" class="sign">${done}/${t.topics.length}</text></g>` : ''}
         ${won ? `<g transform="translate(${-r * .95} ${-r * .2})"><path d="M0 14v-60" stroke="${N}" stroke-width="4"/><path d="M0-46h46l-10 12 10 12h-46z" fill="#E23B1E" stroke="${N}" stroke-width="3"/></g>` : ''}</g>
-        <text y="${r * .78 + 34}" font-size="${M.f}" class="lab">${esc(s.short)}</text><text y="${r * .78 + 33 + M.f}" font-size="${M.f - 4}" class="lab2">about ${Math.round(s.avg)} marks</text></g>`; }).join('')}
+        <text y="${r * .72 + 38}" font-size="${M.f}" class="lab">${esc(s.short)}</text></g>`; }).join('')}
     <g class="bottle hit" tabindex="0" role="button" aria-label="Message in a bottle: today's quick question" transform="translate(${M.bottle})"><circle r="44" fill="transparent"/><g class="rock"><path d="M-30 4q-4-12 8-14l22-4 4-8 14-3 3 12-12 4q4 12-8 15l-18 5q-10 2-13-7z" fill="#5FBF8F" stroke="${N}" stroke-width="3"/><path d="M-20 2l22-6 3 8-21 6z" fill="#FFF6DF"/><path d="M15-24l10-2 3 10-10 3z" fill="#B9783F" stroke="${N}" stroke-width="2.500"/></g></g>
     <g class="whale hit" tabindex="0" role="button" aria-label="A whale with an exam tip" transform="translate(${M.whale})"><circle r="62" fill="transparent"/><g class="rock"><path d="M-60 8q4-38 50-38 46 0 60 30 6-22-6-34 14-2 20 10 8-14 20-12-4 20-22 24-2 34-48 34-50 2-74-14z" fill="#27517F"/><path d="M-58 12q30 10 56 8 34-2 48-14-6 20-40 22-42 2-64-16z" fill="#CFE6F2"/><circle cx="-34" cy="-4" r="4" fill="#fff"/><path class="spout" d="M-12-34q-2-16-16-18M-12-34q0-18 14-20M-12-32v-26" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><path d="M-72 22q18-8 36 0t36 0 36 0 36 0" stroke="#D8F6F2" stroke-width="5" fill="none" stroke-linecap="round"/></g>
     <g id="boat" pointer-events="none"><ellipse cy="20" rx="46" ry="9" fill="#0C6F80" opacity=".5"/><g class="rock" id="hull">${boats[GC.rank()]}</g></g></svg>`;
