@@ -52,7 +52,7 @@ const home = () => { const n = nextStep(), ex = GC.subjects.find(s => !(S().boss
   GC.drawMap($('#world'), pick); GC.reviseStripOn(); fillBoard(); GC.loadBoard && GC.loadBoard(); };
 
 let W = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - W) < 40) return; W = innerWidth; if ($('#world')) GC.drawMap($('#world'), pick); });
-const route = () => { const h = location.hash.slice(1); GC.leaveExam(); GC.leaveRevise(); GC.leaveMock && GC.leaveMock(); closeSheet(); app.onsubmit = app.onclick = app.onkeydown = null; GC.hud();
+const route = () => { const h = location.hash.slice(1); GC.leaveExam(); GC.leaveRevise(); GC.leaveMock && GC.leaveMock(); GC.leaveKeyMoment && GC.leaveKeyMoment(); closeSheet(); app.onsubmit = app.onclick = app.onkeydown = null; GC.hud();
   document.body.dataset.night = h === 'lamp' ? 1 : ''; const [sid] = h.split('-'), sub = GC.sub(sid), c = sub && GC.content[sid], t = c && c.topics.find(t => t.id === h); if (c) S().pos = sid; document.body.dataset.isle = c ? sid : ''; document.body.dataset.page = t ? 'topic' : c ? 'sub' : sid === 'revise' ? 'revise' : ['mistakes', 'focus', 'mock'].includes(sid) ? sid : 'home';
   if (t) GC.topicPage(app, sub, t); else if (c && h === sid + '-boss') GC.bossPage(app, sub); else if (c) GC.subjectPage(app, sub); else if (h === 'lamp') GC.lampPage(app); else if (sid === 'revise') GC.revisePage(app, h); else if (sid === 'mistakes') GC.mistakePage(app, h); else if (h === 'focus') GC.focusPage(app); else if (sid === 'mock' && GC.mockPage) GC.mockPage(app, h); else { home(); if (h === 'logbook') return $('#logbook').scrollIntoView(); } scrollTo(0, 0); };
 addEventListener('hashchange', route);

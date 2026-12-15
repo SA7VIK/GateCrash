@@ -542,6 +542,44 @@ dialog{scrollbar-width:thin;scrollbar-color:#ffffff80 transparent}#account>.key{
 @media(max-width:900px){.bazaar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.bazaar{grid-template-columns:minmax(0,1fr)}.stall{min-height:170px}.bunting{display:none}.bazaar{margin-top:30px}.ga-dice{grid-template-columns:20px repeat(6,minmax(0,1fr))}}
 
+/* the key moment after a won island exam (js/trophy.js) */
+body.kp-on{overflow:hidden}
+.kp{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px 16px;overflow:auto;background:radial-gradient(circle at 50% 30%,#23457A,#0A1225 72%);color:#F3F7FF;animation:kp-in .35s ease-out both}
+.kp-box{width:min(560px,100%);text-align:center}
+.kp-pic{display:block;width:min(330px,78vw);margin:0 auto;overflow:visible}
+.kp h2{font:800 clamp(30px,6vw,44px)/1.08 var(--disp);margin:6px 0 10px;animation:kp-up .5s 1.45s both}
+.kp-line{font-size:19px;line-height:1.45;margin:0 auto;max-width:42ch;animation:kp-up .5s 1.65s both}
+.kp-xp{display:inline-block;background:var(--yel);color:#14284B;border-radius:8px;padding:1px 10px;margin-left:4px;white-space:nowrap}
+.kp-keys{list-style:none;padding:0;margin:18px auto 24px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;max-width:340px;animation:kp-up .5s 1.85s both}
+.kp-keys li{width:50px;height:24px;opacity:.25;filter:grayscale(1) brightness(1.7)}.kp-keys li.got{opacity:1;filter:none}.kp-keys svg{display:block;width:100%;height:100%;overflow:visible}
+.kp-keys .new{animation:kp-pop .7s 2.25s both}
+.kp-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;animation:kp-up .5s 2.05s both}
+.kp-auto{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font-size:16px;color:#B4C3E2;visibility:hidden}.kp.counting:not(.no-auto) .kp-auto{visibility:visible}
+.kp-bar{width:90px;height:6px;border-radius:3px;background:#ffffff26;overflow:hidden}.kp-bar i{display:block;height:100%;background:var(--yel);transform-origin:left}.kp.counting .kp-bar i{animation:kp-bar 9s linear both}
+.kp-pic g,.kp-spark{transform-box:fill-box}
+.kp-chest{transform-origin:50% 100%;animation:kp-drop .6s cubic-bezier(.3,1.45,.5,1) both}
+.kp-lid{transform-origin:50% 100%;animation:kp-shut .2s .62s ease-in both}
+.kp-open{transform-origin:50% 100%;animation:kp-lift .35s .8s cubic-bezier(.3,1.6,.5,1) both}
+.kp-key{transform-origin:50% 50%;animation:kp-rise 1s .9s cubic-bezier(.2,1.2,.4,1) both}
+.kp-rays{transform-origin:50% 50%;animation:kp-show .5s .95s both,kp-spin 24s .95s linear infinite}.kp-glow{animation:kp-show .5s .95s both}
+.kp-spark{transform-origin:50% 50%;animation:kp-twinkle 1.8s infinite both}
+@keyframes kp-in{from{opacity:0}}
+@keyframes kp-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes kp-drop{from{transform:translateY(-190px)}}
+@keyframes kp-shut{to{transform:scaleY(0)}}
+@keyframes kp-lift{from{transform:scaleY(0)}}
+@keyframes kp-rise{0%{transform:translateY(64px) scale(.45);opacity:0}14%{opacity:1}68%{transform:translateY(-14px) scale(1.14)}100%{transform:none}}
+@keyframes kp-show{from{opacity:0}}
+@keyframes kp-spin{to{transform:rotate(360deg)}}
+@keyframes kp-twinkle{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1);opacity:1}}
+@keyframes kp-pop{0%{transform:scale(0) rotate(-50deg);opacity:0}60%{transform:scale(1.6) rotate(8deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes kp-bar{to{transform:scaleX(0)}}
+.kp.calm,.kp.calm *{animation:none!important}.kp.calm .kp-lid{display:none}
+.boss.just-won .two-even>div:first-child{animation:kp-boss .8s .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes kp-boss{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.boss.just-won .two-even>div:first-child{animation:none}}
+@media(max-height:700px){.kp-pic{width:min(250px,60vw)}.kp-keys{margin:12px auto 16px}}
+
 /* install the app */
 [data-install][hidden]{display:none}
 .get-app{gap:8px;margin-top:14px}

@@ -56,7 +56,9 @@ GC.earn = (change, label) => {
   const a = GC.xp(), ra = GC.rank(a); change(S); const b = GC.xp(), rb = GC.rank(b);
   GC.save();
   if (b > a) GC.toast('+' + (b - a) + ' XP', label);
-  if (rb > ra) setTimeout(() => {
+  /* a rank-up waits until the key of a won exam has landed, so the two never cover each other */
+  if (rb > ra) setTimeout(function up() {
+    const kp = document.querySelector('.kp'); if (kp && !kp.classList.contains('landed')) return setTimeout(up, 300);
     GC.sfx('win'); GC.confetti(120);
     GC.dialog(`<div class="prize">${GC.boat(rb, 220)}</div><h2>You are now ${/^A/.test(GC.ranks[rb].name) ? 'an' : 'a'} ${GC.ranks[rb].name}</h2><p>New ship unlocked: the ${GC.ranks[rb].ship}. It is already waiting for you on the map.</p>`, 'Take the wheel');
   }, 700);
