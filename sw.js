@@ -20,10 +20,11 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 /* the kept copy of a request; any page address gives the one page */
 const kept = req => caches.match(req, { ignoreSearch: true, cacheName: KEEP }).then(r => r || (req.mode === 'navigate' ? caches.match('./', { cacheName: KEEP }) : undefined));
 
-/* internet first, the kept copy if the internet fails or takes more than 4 seconds */
+/* internet first; the kept copy if the internet fails, the server has a hiccup (5xx) or it takes more than 4 seconds */
 const fresh = req => new Promise(give => {
   let done = false; const end = r => { if (!done && r) { done = true; give(r); } };
-  const net = fetch(req).then(r => { if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(KEEP).then(c => c.put(req.mode === 'navigate' ? './' : req, copy)); } return r; });
+  const net = fetch(req).then(r => { if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(KEEP).then(c => c.put(req.mode === 'navigate' ? './' : req, copy)); return r; }
+    return r.status >= 500 ? kept(req).then(k => k || r) : r; });
   const slow = setTimeout(() => kept(req).then(end), WAIT);
   net.then(end, () => { clearTimeout(slow); kept(req).then(r => { if (r) end(r); else if (!done) { done = true; give(Response.error()); } }); });
 });
