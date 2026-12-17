@@ -813,3 +813,6 @@ html{scrollbar-gutter:stable}
 html:has(dialog[open]),html:has(.kp){overflow:hidden}
 /* a scroll area that reaches its end stops there instead of handing the scroll on to the page */
 dialog,.pl-dbody,.sheet,.kp,.px-pdf,.calc{overscroll-behavior:contain}
+/* your own row on the leaderboard: a yellow marker, readable in day and night colours */
+.crew .me{background:#FFE9A0;color:#14284B;box-shadow:inset 5px 0 0 #FFC72C}
+html[data-theme=dark] .crew .me{background:#2B3C63;color:#fff;box-shadow:inset 5px 0 0 #FFC72C}
