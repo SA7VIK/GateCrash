@@ -65,9 +65,10 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/plan.js`: mistake book and study next. `js/mock.js`: mock test and calculator
 - `js/exam.js`: the box "What GATE asks here" at the end of every lesson
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
-- `js/account.js`: sign-in and crew list. `js/lamp.js`: giving page and QR code
+- `js/account.js`: sign-in and leaderboard. `js/lamp.js`: giving page and QR code
 - `js/app.js`: top bar, home page, page addresses
 - `js/install.js`, `sw.js`, `manifest.webmanifest`, `icons/`: the installable app and offline use. `sw.js` reads its file list from `index.html`, so a new script needs nothing extra
+- `tools/stamp.py`: adds `?v=<hash of the file>` to every script and stylesheet link in `index.html`, so a visitor never runs an old file next to a new one. Run `python3 tools/stamp.py` before each commit, or install the hook once with `cp tools/pre-commit .git/hooks/pre-commit` and it runs for you. Write new links without `?v=`; the script adds it
 
 Each island has three files:
 

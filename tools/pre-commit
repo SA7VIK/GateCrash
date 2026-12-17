@@ -1,0 +1,4 @@
+#!/bin/sh
+# Keeps the version stamps in index.html current. Install once with:
+#   cp tools/pre-commit .git/hooks/pre-commit
+python3 tools/stamp.py >/dev/null && git add index.html

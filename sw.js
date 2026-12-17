@@ -2,7 +2,7 @@
    Pages come from the internet first, so a new version shows up as soon as it is online.
    Every file it fetches is also kept, so the app still opens and works with no internet.
    Nothing to change when a lesson file is added: the list is read from index.html. */
-const KEEP = 'gatecrash-files', FONTS = 'gatecrash-fonts', WAIT = 4000;
+const KEEP = 'gatecrash-files-2', FONTS = 'gatecrash-fonts', WAIT = 4000;
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(KEEP), page = await fetch('index.html', { cache: 'no-cache' }), html = await page.clone().text();
@@ -17,17 +17,29 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-/* the kept copy of a request; any page address gives the one page */
-const kept = req => caches.match(req, { ignoreSearch: true, cacheName: KEEP }).then(r => r || (req.mode === 'navigate' ? caches.match('./', { cacheName: KEEP }) : undefined));
+/* the kept copy of a request; any page address gives the one page.
+   Files are linked with ?v=<hash of the file>, so an exact match is the very version the page asked for.
+   Only when there is no internet at all (loose) does an older version of the same file stand in. */
+const kept = async (req, loose) => { const c = await caches.open(KEEP);
+  if (req.mode === 'navigate') return c.match('./');
+  return (await c.match(req)) || (loose ? c.match(req, { ignoreSearch: true }) : undefined); };
 
-/* internet first; the kept copy if the internet fails, the server has a hiccup (5xx) or it takes more than 4 seconds */
+/* keep one copy of each file: the newest version replaces the older ones */
+const keep = async (req, r) => { const c = await caches.open(KEEP);
+  if (req.mode === 'navigate') return c.put('./', r);
+  const u = new URL(req.url);
+  for (const k of await c.keys()) { const ku = new URL(k.url); if (ku.pathname === u.pathname && ku.search !== u.search) await c.delete(k); }
+  await c.put(req, r); };
+
+/* internet first; the kept copy if the internet fails, the server has a hiccup (5xx),
+   or it takes more than 4 seconds and the kept copy is the same version */
 const fresh = req => new Promise(give => {
   let done = false; const end = r => { if (!done && r) { done = true; give(r); } };
-  /* always ask the server whether a file changed, so one visit never mixes old and new files */
-  const net = (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' })).then(r => { if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(KEEP).then(c => c.put(req.mode === 'navigate' ? './' : req, copy)); return r; }
-    return r.status >= 500 ? kept(req).then(k => k || r) : r; });
-  const slow = setTimeout(() => kept(req).then(end), WAIT);
-  net.then(end, () => { clearTimeout(slow); kept(req).then(r => { if (r) end(r); else if (!done) { done = true; give(Response.error()); } }); });
+  /* always ask the server whether a file changed */
+  const net = (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' })).then(r => { if (r.ok && r.type === 'basic') { keep(req, r.clone()); return r; }
+    return r.status >= 500 ? kept(req, true).then(k => k || r) : r; });
+  const slow = setTimeout(() => kept(req, false).then(end), WAIT);
+  net.then(end, () => { clearTimeout(slow); kept(req, true).then(r => { if (r) end(r); else if (!done) { done = true; give(Response.error()); } }); });
 });
 
 /* fonts and the sign-in code never change at the same address, so a kept copy is used first */
