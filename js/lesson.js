@@ -10,8 +10,9 @@ GC.film = (el, F) => { let i = 0; const N = F.s.length;
 
 /* the read mark of a lesson page. Pages added later carry their own name n, so the marks of the older pages stay where they were */
 GC.pageKey = (t, i) => `${t.id}:${t.cards[i].n || t.cards.slice(0, i).filter(c => !c.n).length}`;
+/* a cleared topic counts as fully done, even when its solved examples (not needed to clear it) are still open */
 GC.tp = t => { const s = S(), cards = t.cards.filter((_, i) => s.cards[GC.pageKey(t, i)]).length, worked = t.worked.filter((_, i) => s.solved[t.id + ':w' + i]).length, right = t.qs.filter(q => s.q[q.id]?.ok).length, puzzle = !!s.puzzles[t.id], need = Math.ceil(t.qs.length * .7);
-  return { cards, worked, right, puzzle, need, full: cards === t.cards.length && puzzle && right >= need, pct: Math.round((cards / t.cards.length + worked / t.worked.length + (puzzle ? 1 : 0) + Math.min(1, right / need)) / 4 * 100) }; };
+  return { cards, worked, right, puzzle, need, full: cards === t.cards.length && puzzle && right >= need, pct: s.cleared[t.id] ? 100 : Math.round((cards / t.cards.length + worked / t.worked.length + (puzzle ? 1 : 0) + Math.min(1, right / need)) / 4 * 100) }; };
 
 const checkClear = (t, sub) => { if (S().cleared[t.id] || !GC.tp(t).full) return; const c = GC.content[sub], n = c.topics.filter(x => S().cleared[x.id]).length + 1;
   setTimeout(() => { GC.earn(s => s.cleared[t.id] = Date.now(), 'Topic cleared'); GC.sfx('win'); GC.confetti(90);
