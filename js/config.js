@@ -19,6 +19,10 @@ GC.config = {
   },
   firebaseSdk: 'https://www.gstatic.com/firebasejs/13.4.0/',
 
+  /* Daily reminders (push messages). Needs sign-in above. Paste the PUBLIC key from tools/reminders/README.md step 1 here.
+     The private key never goes in this file: it is a GitHub secret. Leave it empty and reminders stay switched off. */
+  push: { vapidKey: '' },
+
   /* Light a lamp. Add a line to passedOn each time money is handed over, newest first:
      { date: '2027-03-14', place: 'Name of the home, city', amount: 1200, note: 'What it paid for' } */
   giving: { upi: 'sa7vik@indie', name: 'Gatecrash', passedOn: [] }

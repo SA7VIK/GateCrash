@@ -67,6 +67,7 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
 - `js/account.js`: sign-in and leaderboard. `js/lamp.js`: giving page and QR code
 - `js/practice.js`: the Practice overview (#practice) and the tabs shared by Study next, the mistake book, the exam hall and real papers
+- `js/remind.js`, `tools/reminders/`, `.github/workflows/reminders.yml`: the daily reminder. Switched off until you follow `tools/reminders/README.md`
 - `js/menu.js`: the profile menu (progress, plan, exam date, night colours, sound, install, account)
 - `js/app.js`: top bar and its sections (Map, Practice, Revise, Progress), home page, progress page, page addresses
 - `js/install.js`, `sw.js`, `manifest.webmanifest`, `icons/`: the installable app and offline use. `sw.js` reads its file list from `index.html`, so a new script needs nothing extra

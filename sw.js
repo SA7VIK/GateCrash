@@ -52,3 +52,16 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) return e.respondWith(fresh(req));
   if (u.hostname === 'fonts.gstatic.com' || u.hostname === 'fonts.googleapis.com' || (u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/'))) e.respondWith(once(req));
 });
+
+/* ---------- daily reminders: show the message, and open Gatecrash when it is tapped ---------- */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Time to study', { body: d.body || 'Your plan for today is ready.', icon: 'icons/icon-192.png', tag: d.tag || 'gatecrash-daily', data: { url: d.url || './' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async L => {
+    const w = L.find(c => c.url.startsWith(self.registration.scope));
+    if (w) { try { if (w.url !== url && w.navigate) await w.navigate(url); } catch (x) {} return w.focus(); }
+    return clients.openWindow(url); }));
+});

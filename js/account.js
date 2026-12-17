@@ -10,14 +10,17 @@ const load = () => F || (F = Promise.all(['app', 'auth', 'firestore-lite'].map(n
 const adapter = ({ s, db }, user) => { const mine = s.doc(db, 'progress', user.uid), crew = s.doc(db, 'crew', user.uid);
   return { kind: 'firebase', id: user.uid, every: 60000, load: async () => { const d = await s.getDoc(mine); return d.exists() ? d.data().json : null; },
     sync: f => s.runTransaction(db, async t => { const d = await t.get(mine); t.set(mine, { json: f(d.exists() ? d.data().json : null), at: Date.now() }); }),
-    post: r => s.setDoc(crew, r), leave: () => s.deleteDoc(crew), wipe: async () => { await s.deleteDoc(crew); await s.deleteDoc(mine); },
+    post: r => s.setDoc(crew, r), leave: () => s.deleteDoc(crew),
+    /* daily reminders: one record per device, named <uid>-<device> */
+    remind: (dev, r) => s.setDoc(s.doc(db, 'reminders', user.uid + '-' + dev), r, { merge: true }), unremind: dev => s.deleteDoc(s.doc(db, 'reminders', user.uid + '-' + dev)),
+    wipe: async () => { for (const d of (await s.getDocs(s.query(s.collection(db, 'reminders'), s.where('uid', '==', user.uid)))).docs) await s.deleteDoc(d.ref); await s.deleteDoc(crew); await s.deleteDoc(mine); },
     rows: async () => (await s.getDocs(s.query(s.collection(db, 'crew'), s.orderBy('xp', 'desc'), s.limit(20)))).docs.map(d => ({ id: d.id, ...d.data(), me: d.id === user.uid })) }; };
 
 GC.initAccount = async () => {
   if (A.state !== 'wait') return;
   try { const f = await load(); f.u.onAuthStateChanged(f.auth, async user => {
     A.user = user; if (!user) { A.state = 'out'; GC.cloud = null; return show(); }
-    try { await GC.connect(adapter(f, user)); A.state = 'in'; note = ''; if (box) { GC.toast('Welcome aboard', 'Your progress is saved to your account'); } }
+    try { await GC.connect(adapter(f, user)); A.state = 'in'; note = ''; GC.remindCheck && GC.remindCheck(); if (box) { GC.toast('Welcome aboard', 'Your progress is saved to your account'); } }
     catch (e) { A.state = 'in'; note = ''; GC.toast('Signed in, but not saving yet', 'Your progress is safe in this browser. Reload to try again'); }
     show(); }); }
   catch (e) { F = null; A.state = 'down'; show(); }
@@ -56,6 +59,6 @@ GC.accountDialog = () => { note = ''; sure = ''; mode = 'in'; const d = GC.dialo
     if ('g' in s) return run(f => f.u.signInWithPopup(f.auth, new f.u.GoogleAuthProvider()));
     if ('m' in s) { mode = s.m; note = ''; return draw(); }
     if ('sure' in s) { sure = s.sure; note = ''; return draw(); }
-    if ('out' in s) return run(async f => { GC.save(); if (sure !== 'out' && !(GC.cloud && await GC.pushCloud())) { sure = 'out'; note = GC.cloud ? 'Your last few minutes are not saved online yet. Check your connection and try again in a moment, or sign out and lose them.' : 'Your progress is not saved to your account. If you sign out now, what you did in this browser is lost. Reload the page and try again first.'; return; } GC.forget(true); await f.u.signOut(f.auth); location.reload(); });
-    if ('del' in s) return run(async f => { if (Date.now() - Date.parse(A.user.metadata.lastSignInTime) > 240000) throw { code: 'auth/requires-recent-login' }; const c = adapter(f, A.user); GC.cloud = null; await c.wipe(); await f.u.deleteUser(A.user); GC.forget(false); sure = ''; GC.state().board = false; note = 'Your account is gone. This browser still has its own copy of your progress.'; }); }; };
+    if ('out' in s) return run(async f => { GC.save(); if (sure !== 'out' && !(GC.cloud && await GC.pushCloud())) { sure = 'out'; note = GC.cloud ? 'Your last few minutes are not saved online yet. Check your connection and try again in a moment, or sign out and lose them.' : 'Your progress is not saved to your account. If you sign out now, what you did in this browser is lost. Reload the page and try again first.'; return; } await (GC.remindForget && GC.remindForget()); GC.forget(true); await f.u.signOut(f.auth); location.reload(); });
+    if ('del' in s) return run(async f => { if (Date.now() - Date.parse(A.user.metadata.lastSignInTime) > 240000) throw { code: 'auth/requires-recent-login' }; const c = adapter(f, A.user); GC.cloud = null; await c.wipe(); GC.remindForget && GC.remindForget(true); await f.u.deleteUser(A.user); GC.forget(false); sure = ''; GC.state().board = false; note = 'Your account is gone. This browser still has its own copy of your progress.'; }); }; };
 }

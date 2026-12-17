@@ -13,6 +13,24 @@ service cloud.firestore {
         && request.resource.data.at is int;
     }
 
+    // Daily reminders: one record per device, <uid>-<16 hex digits>. Only its owner reads or changes it.
+    // The sender (a GitHub Action with an admin key) reads them and writes sent / lsent; rules do not apply to it.
+    match /reminders/{id} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && id.matches(request.auth.uid + '-[0-9a-f]{16}');
+      allow create, update: if request.auth != null && id.matches(request.auth.uid + '-[0-9a-f]{16}')
+        && request.resource.data.keys().hasOnly(['uid', 'sub', 'at', 'slot', 'late', 'lslot', 'off', 't', 'sent', 'lsent'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.sub is map && request.resource.data.sub.keys().hasOnly(['endpoint', 'keys'])
+        && request.resource.data.sub.endpoint is string && request.resource.data.sub.endpoint.size() < 1000
+        && request.resource.data.sub.endpoint.matches('https://.+')
+        && request.resource.data.sub.keys is map && request.resource.data.sub.keys.keys().hasOnly(['p256dh', 'auth'])
+        && request.resource.data.at is string && request.resource.data.at.matches('[0-2][0-9]:[0-5][0-9]')
+        && request.resource.data.slot is int && request.resource.data.slot >= 0 && request.resource.data.slot < 1440
+        && request.resource.data.lslot is int && request.resource.data.lslot >= 0 && request.resource.data.lslot < 1440
+        && request.resource.data.late is bool && request.resource.data.off is int && request.resource.data.t is int;
+    }
+
     // The crew list: signed-in people can read it, and each person can write only their own line.
     match /crew/{uid} {
       allow read: if request.auth != null;

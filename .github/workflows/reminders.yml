@@ -1,0 +1,35 @@
+# Sends Gatecrash's daily reminders every 15 minutes. Setup steps: tools/reminders/README.md.
+# Nothing runs until the repository variable REMINDERS is set to "on".
+name: Daily reminders
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  send:
+    if: vars.REMINDERS == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/reminders
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: tools/reminders
+        run: npm install --no-audit --no-fund --omit=dev
+      - name: Send what is due
+        working-directory: tools/reminders
+        run: node send.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          DRY_RUN: ${{ vars.REMINDERS_DRY_RUN }}

@@ -963,3 +963,16 @@ html[data-theme=dark] .pr-chart li.real i,html[data-theme=dark] .pr-key .real i{
 .pg-top .lead{margin:4px 0 26px}
 .voyage-sec.pg-voy{padding-top:6px}
 .pg-voy .figures{margin-top:26px}
+
+/* the daily reminder window */
+#remind>*+*{margin-top:14px}
+.rm-form{display:grid;gap:14px}
+.rm-time{display:flex;align-items:center;gap:12px;font-weight:700}
+.rm-time input{height:50px;border:3px solid var(--ink);border-radius:12px;padding:0 12px;font:700 20px/1 var(--body);background:#fff;color:#14284B}
+.rm-eg{display:flex;flex-direction:column;gap:2px;padding:12px 14px 12px 52px;border-radius:14px;background:#14284b0f;position:relative;font-size:15px}
+.rm-eg::before{content:"";position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:7px;background:url(../icons/icon-192.png) center/cover}
+.rm-eg b{font-size:16px}
+.rm-steps{margin:0;padding-left:22px}
+#remind .note{background:#FFE9A8;color:#14284B;border-radius:10px;padding:12px 16px;font-weight:600}
+html[data-theme=dark] .rm-eg{background:#ffffff12}
+html[data-theme=dark] .rm-time input{background:#0F1A33;color:#E9EFFB;border-color:#B4C3E2;color-scheme:dark}

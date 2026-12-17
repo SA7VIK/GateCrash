@@ -1,0 +1,10 @@
+{
+  "name": "gatecrash-reminders",
+  "private": true,
+  "type": "module",
+  "description": "Sends Gatecrash's daily reminders. Run by .github/workflows/reminders.yml.",
+  "dependencies": {
+    "firebase-admin": "12.7.0",
+    "web-push": "3.6.7"
+  }
+}
