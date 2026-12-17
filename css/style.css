@@ -794,3 +794,17 @@ html[data-theme=dark] .vy-card .weeks i{background:#24345A}html[data-theme=dark]
 .vy-card .weeks .l1{background:#F9B35C}.vy-card .weeks .l2{background:#EC7324}.vy-card .weeks .l3{background:#A3290F}
 html[data-theme=dark] .vy-card .weeks i:last-child{outline-color:#E9EFFB}
 @media(max-width:1000px) and (min-width:621px){.voyage-sec .figures{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* phones: the rank with its XP under it, and the XP bar as a thin line along the bottom of the header */
+@media(max-width:620px){
+  #hud .xp{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;flex:0 1 auto}
+  #hud .xp b{font-size:16px;padding:0;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #hud .xp .meter{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0;background:#ffffff26}
+  #hud .xp .meter i{border-radius:0 3px 3px 0}
+}
+@media(max-width:620px){#hud .xp{margin-left:2px}}
+
+
+#h-sub{display:none}
+@media(max-width:620px){#hud .chips{display:none}#hud .bar>button:first-of-type{margin-left:auto}#hud #h-xp{display:none}
+  #hud #h-sub{display:block;font-size:12.5px;font-weight:600;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 236px)}
+  #hud .xp b{max-width:calc(100vw - 236px)}}
