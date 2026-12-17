@@ -30,7 +30,7 @@ GC.qxp = (q, first) => Math.round((QXP[q.d] || 10) * (first ? 1 : .5));
 GC.allQ = () => GC._q || (GC._q = Object.values(GC.content).flatMap(c => [...c.topics.flatMap(t => t.qs), ...c.bossQs]));
 GC.xp = () => {
   let x = Object.keys(S.cards).length * 5 + Object.keys(S.solved).length * 10 + Object.keys(S.puzzles).length * 50
-    + Object.keys(S.cleared).length * 40 + Object.values(S.boss).filter(b => b.won).length * 300 + Object.keys(S.bottle).length * 15 + Object.keys(S.beat).length * 15 + Object.values(S.rev).reduce((a, r) => a + (r.t || 0), 0) * 2 + (GC.starXP ? GC.starXP() : 0);
+    + Object.keys(S.cleared).length * 40 + Object.values(S.boss).filter(b => b.won).length * 300 + Object.keys(S.bottle).length * 15 + Object.keys(S.beat).length * 15 + Object.values(S.rev).reduce((a, r) => a + (r.t || 0), 0) * 2 + (GC.starXP ? GC.starXP() : 0) + new Set((S.pyqDone || []).map(d => d.id)).size * 100;
   for (const q of GC.allQ()) { const r = S.q[q.id]; if (r && r.ok) x += GC.qxp(q, r.first); }
   return x;
 };
@@ -169,6 +169,7 @@ const merge = (a, b) => {
   o.mastery = { ...a.mastery }; for (const [k, v] of Object.entries(b.mastery || {})) { const m = o.mastery[k] || {}, g = [m.gold, v.gold].filter(Boolean); o.mastery[k] = { gold: g.length ? Math.min(...g) : 0, best: Math.max(m.best ?? 0, v.best ?? 0), last: Math.max(m.last ?? -1, v.last ?? -1) }; if (o.mastery[k].last < 0) delete o.mastery[k].last; }
   { const x = a.plan || {}, y = b.plan || {}, w = (y.at || 0) > (x.at || 0) ? y : x; o.plan = { ...w, ticks: { ...y.ticks, ...x.ticks }, pass: [x.pass, y.pass].filter(Boolean).sort((p, q) => q.n - p.n || q.from - p.from)[0] }; if (!o.plan.pass) delete o.plan.pass; }
   { const seen = new Set(); o.examLog = [...(a.examLog || []), ...(b.examLog || [])].filter(e => !seen.has(e.id + e.at) && seen.add(e.id + e.at)).sort((p, q) => p.at - q.at).slice(-300); }
+  { const seen = new Set(); o.pyqDone = [...(a.pyqDone || []), ...(b.pyqDone || [])].filter(d => !seen.has(d.at) && seen.add(d.at)).sort((p, q) => p.at - q.at).slice(-60); o.pyqRun = a.pyqRun || b.pyqRun; if (!o.pyqRun) delete o.pyqRun; }
   o.exam = { ...b.exam, ...a.exam, ready: { ...b.exam?.ready, ...a.exam?.ready } };
   o.name = a.name || b.name || ''; const t = (b.boardAt || 0) > (a.boardAt || 0) ? b : a; o.board = !!t.board; o.boardAt = t.boardAt || 0;
   if (!a.boardAt && !b.boardAt) o.board = !!(a.board || b.board);

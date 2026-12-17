@@ -16,7 +16,7 @@ const subs = () => GC.subjects.filter(s => s.open && GC.content[s.id]);
 
 /* ---------- what has been done ---------- */
 const examsDone = id => Math.max((S().examLog || []).filter(e => e.id === id).length, S().boss[id]?.won ? 1 : 0);
-const papersDone = () => (S().mocks || []).filter(m => m.full).length;
+const papersDone = () => (S().mocks || []).filter(m => m.full).length + (GC.pyqCount ? GC.pyqCount() : 0);
 const cards = id => GC.formula ? GC.formula.by[id] || [] : [];
 const passOf = () => { const p = P(); return p.pass || (p.pass = { n: 0, from: GC.dayN() }); };
 const subPassed = id => { const L = cards(id), from = passOf().from; return L.length && L.filter(c => (S().rev[c.id]?.a ?? -1) >= from).length >= L.length * .8; };
@@ -83,7 +83,7 @@ const build = c => { const n = c.n, budget = c.f.mins, items = [], st = S(), add
   const idx = n - (P().start ?? n), due = GC.missDue().length, cardsDue = GC.dueCount ? GC.dueCount() : 0;
   const examPick = () => subs().filter(s => s.open && GC.content[s.id].topics.filter(t => st.cleared[t.id]).length >= 6 && examsDone(s.id) < c.o.exams).sort((a, b) => examsDone(a.id) - examsDone(b.id) || b.avg - a.avg)[0];
   const every = (left, days) => left > 0 && idx % Math.max(1, Math.floor(days / left)) === 0;
-  if (c.phase === 'end' && every(c.f.w.papers, c.f.endDays * .9)) { used += add({ k: 'paper', t: 'Full-length paper', d: 'Three hours like the real exam, then go through every mistake', m: PAPER, href: '#mock' });
+  if (c.phase === 'end' && every(c.f.w.papers, c.f.endDays * .9)) { used += add({ k: 'paper', t: 'Full-length paper', d: 'A real GATE paper, three hours, then go through every mistake', m: PAPER, href: '#pyq' });
     used += add({ k: 'cards', t: 'Revision cards', d: cardsDue ? `${Math.min(cardsDue, 20)} due today` : 'Today’s ten', m: 10, href: '#revise-today' }); return items; }
   if (due) used += add({ k: 'mist', t: 'Mistake book', d: `${Math.min(due, 8)} question${due === 1 ? '' : 's'} back for another try`, m: Math.max(5, Math.min(due, 8) * 2), href: '#mistakes-go' });
   used += add({ k: 'cards', t: 'Revision cards', d: cardsDue ? `${Math.min(cardsDue, 20)} due today` : 'Today’s ten', m: 10, href: '#revise-today' });
@@ -100,7 +100,7 @@ const auto = (it, n) => { const st = S(), [k, id] = it.k.split(':'), today = GC.
   if (k === 'topic') return !!st.cleared[id];
   if (k === 'exam') return (st.examLog || []).some(e => e.id === id && GC.day(new Date(e.at)) === today);
   if (k === 'trial') return st.mastery?.[id]?.last === n;
-  if (k === 'paper') return (st.mocks || []).some(m => GC.day(new Date(m.at)) === today);
+  if (k === 'paper') return (st.mocks || []).some(m => GC.day(new Date(m.at)) === today) || (GC.pyqToday && GC.pyqToday());
   if (k === 'pass') return subPassed(id);
   return false; };
 const today = c => { const p = P(), key = keyOf(c); if (!p.today || p.today.day !== c.n || p.today.key !== key) { p.today = { day: c.n, key, items: build(c) }; GC.save(); } return p.today.items; };
