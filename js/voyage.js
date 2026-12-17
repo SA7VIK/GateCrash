@@ -70,12 +70,15 @@ GC.voyageOn = (host, redraw) => { if (!host) return;
   host.addEventListener('change', e => { const k = e.target.dataset?.ready; if (!k) return; const r = ex().ready || (ex().ready = {}); if (e.target.checked) r[k] = 1; else delete r[k]; GC.save(); GC.sfx('tap'); });
   host.addEventListener('click', e => { const b = e.target.closest('[data-voy]'); if (!b) return; GC.sfx('tap');
     if (b.dataset.voy === 'hide') { ex().hide = !ex().hide; GC.save(); return redraw(); }
-    const E = GC.examDay(), conf = GC.nextExam();
-    const d = GC.dialog(`<h2>When is your paper?</h2><p>GATE runs over several days. Put in the day of your own paper from your admit card, and the countdown and the plan follow it.</p>
+    GC.askExamDate(redraw); }); };
+
+/* ---------- the date of your paper: asked from the countdown and from the menu ---------- */
+GC.askExamDate = redraw => { const E = GC.examDay(), conf = GC.nextExam();
+  const d = GC.dialog(`<h2>When is your paper?</h2><p>GATE runs over several days. Put in the day of your own paper from your admit card, and the countdown and the plan follow it.</p>
       <form id="voy-date" class="row"><label>Paper date <input type="date" name="d" required min="${iso(new Date())}" value="${E ? iso(E.day) : ''}"></label><button class="btn">Save the date</button></form>
       ${conf && ex().date ? `<p><button class="linky" data-reset>Go back to the first exam day, ${long(parse(conf.first))}</button></p>` : ''}${conf ? `<p class="small">Dates are on the <a href="${conf.site}" target="_blank" rel="noopener">official GATE site</a>.</p>` : ''}`, '');
     $('#voy-date', d).onsubmit = e => { e.preventDefault(); const v = e.target.d.value; if (!parse(v)) return; ex().date = v; GC.save(); d.close(); redraw(); };
-    $('[data-reset]', d)?.addEventListener('click', () => { delete ex().date; GC.save(); d.close(); redraw(); }); }); };
+    $('[data-reset]', d)?.addEventListener('click', () => { delete ex().date; GC.save(); d.close(); redraw(); }); };
 
 /* ---------- other pages ask what the phase is ---------- */
 GC.phase = () => { const v = GC.voyage(); return v ? v.phase : 'voyage'; };

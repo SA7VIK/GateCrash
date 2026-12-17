@@ -3,12 +3,12 @@
    pace once you have cleared a few topics. Missed days are simply spread over the days that are left. */
 {
 const { $, $$, esc } = GC, S = () => GC.state();
-const CALM = 2, UPKEEP = 15, EXAM = 25, PAPER = 270, CARD = 1 / 3, TOPIC = 45, CHIPS = [30, 60, 90, 120, 150, 180, 240];
+const CALM = 2, UPKEEP = 15, EXAM = 25, PAPER = 270, CARD = 1 / 3, TOPIC = 45, CHIPS = [30, 60, 90, 120, 180, 240], MAXMIN = 16 * 60;
 const P = () => S().plan || (S().plan = {});
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const up = (x, s) => Math.ceil(x / s) * s;
 GC.fmtMin = m => { m = Math.round(m); if (m < 60) return m + ' min'; const h = m / 60 | 0, r = m % 60; return h + ' h' + (r ? ' ' + r + ' min' : ''); };
-const level = m => m <= 45 ? 'Light' : m <= 90 ? 'Steady' : m <= 150 ? 'Serious' : 'Intense';
+const level = m => m <= 45 ? 'Light' : m <= 90 ? 'Steady' : m <= 150 ? 'Serious' : m <= 300 ? 'Intense' : 'Full-time';
 const long = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
 const dateOf = n => { const d = new Date(); d.setDate(d.getDate() + (n - GC.dayN())); return d; };
 const topics = () => GC.subjects.filter(s => s.open && GC.content[s.id]).flatMap(s => GC.content[s.id].topics.map(t => ({ s, t })));
@@ -36,7 +36,7 @@ const work = (o, pace) => { const T = o.syllabus ? topics().filter(x => !S().cle
     passes = Math.max(0, o.passes - passOf().n - (o.passes > passOf().n ? passFrac : 0));
   return { T, exams, papers, passes, passMin, learn: T * pace + exams * EXAM, end: papers * PAPER + passes * passMin }; };
 const fit = (o, E, pace) => { const usable = Math.max(0, E.days - CALM), study = o.rest ? usable - Math.floor(usable / 10) : usable, w = work(o, pace), need = w.learn + w.end + UPKEEP * study;
-  const recMins = clamp(up(need / Math.max(1, study), 15), 30, 360), mins = o.mins || recMins, cap = Math.max(10, mins - UPKEEP), cal = x => o.rest ? x * 10 / 9 : x;
+  const recMins = clamp(up(need / Math.max(1, study), 15), 30, 720), mins = o.mins || recMins, cap = Math.max(10, mins - UPKEEP), cal = x => o.rest ? x * 10 / 9 : x;
   const learnDays = cal(w.learn / cap), endDays = cal(w.end / cap), spare = usable - learnDays - endDays;
   return { usable, study, need, recMins, mins, w, learnDays, endDays, spare, short: spare < -.5 ? up((need - mins * study) / Math.max(1, study), 5) : 0 }; };
 
@@ -69,11 +69,16 @@ GC.planSummary = () => { const c = GC.planCalc(); return c ? `${timeline(c)}<div
 
 /* ---------- the settings: a drawer that slides in beside the plan ---------- */
 const step = (k, v, min, max, rec, note) => `<div class="pl-step"><span class="pl-lab">${{ exams: 'Island exams per subject', papers: 'Full-length papers', passes: 'Full revision passes' }[k]}<small>${note}</small></span><span class="pl-num"><button class="iconbtn" data-pl-step="${k}:-1" aria-label="One fewer" ${v <= min ? 'disabled' : ''}>−</button><b aria-live="polite">${v}</b><button class="iconbtn" data-pl-step="${k}:1" aria-label="One more" ${v >= max ? 'disabled' : ''}>+</button></span><span class="pl-rec">${v === rec ? 'Suggested' : `Suggested: ${rec}`}</span></div>`;
+/* any daily time from 30 minutes to 16 hours, in half hours: the chips are only quick picks */
+const own = (v, on) => `<div class="pl-own${on ? ' on' : ''}"><label for="pl-range">Your own time<small>Drag, or use the arrow keys. Up to ${MAXMIN / 60} hours a day</small></label>
+  <output for="pl-range" id="pl-out">${GC.fmtMin(v)} <small>${level(v)}</small></output>
+  <input type="range" id="pl-range" data-pl-range min="30" max="${MAXMIN}" step="30" value="${clamp(Math.round(v / 30) * 30, 30, MAXMIN)}" aria-valuetext="${GC.fmtMin(v)} a day"></div>`;
 const drawerHTML = c => { const o = c.o, w = c.f.w, r = o.rec, changed = Object.keys(P()).some(k => ['mins', 'exams', 'papers', 'passes', 'rest', 'syllabus'].includes(k));
   return `<div class="pl-dw"><header class="pl-dhead"><h2 id="pl-dh">Change my plan</h2><button class="iconbtn pl-x" type="button" data-pl="close" aria-label="Close">×</button></header>
     <div class="pl-dprev" aria-live="polite">${timeline(c)}${verdict(c)}</div>
     <div class="pl-dbody"><fieldset><legend>Time each day</legend><div class="pl-chips">
-      <button class="chip${o.mins ? '' : ' on'}" type="button" data-pl-mins="0" aria-pressed="${!o.mins}">Suggested: ${GC.fmtMin(c.f.recMins)}</button>${CHIPS.map(m => `<button class="chip${o.mins === m ? ' on' : ''}" type="button" data-pl-mins="${m}" aria-pressed="${o.mins === m}">${GC.fmtMin(m)} <small>${level(m)}</small></button>`).join('')}</div></fieldset>
+      <button class="chip${o.mins ? '' : ' on'}" type="button" data-pl-mins="0" aria-pressed="${!o.mins}">Suggested: ${GC.fmtMin(c.f.recMins)}</button>${CHIPS.map(m => `<button class="chip${o.mins === m ? ' on' : ''}" type="button" data-pl-mins="${m}" aria-pressed="${o.mins === m}">${GC.fmtMin(m)} <small>${level(m)}</small></button>`).join('')}</div>
+      ${own(o.mins || c.f.recMins, !!o.mins && !CHIPS.includes(o.mins))}</fieldset>
     <fieldset><legend>Goals before the exam</legend>
       <label class="pl-tog"><input type="checkbox" data-pl-tog="syllabus"${o.syllabus ? ' checked' : ''}> <span>Finish the syllabus<small>${w.T || 'No'} topic${w.T === 1 ? '' : 's'} left, about ${GC.fmtMin(c.pace.min)} each${c.pace.own ? ', your own pace' : ''}</small></span></label>
       ${step('exams', o.exams, 0, 4, r.exams, 'Each is 15 minutes, plus time to read the answers')}
@@ -101,6 +106,7 @@ const openDrawer = () => { if (!drawer) makeDrawer(); if (!drawer.isConnected) d
   paintDrawer(); drawer.showModal(); dState = 'opening'; $('.chip.on', drawer)?.focus({ preventScroll: true });
   dRaf = requestAnimationFrame(() => { dRaf = requestAnimationFrame(() => { drawer.classList.add('in'); dTimer = setTimeout(() => { if (dState === 'opening') dState = 'open'; }, SLIDE()); }); }); };
 GC.planDrawerState = () => dState;
+GC.planDrawerOpen = openDrawer;
 GC.planDrawerClose = closeDrawer;
 
 /* ---------- today ---------- */
@@ -135,7 +141,7 @@ const today = c => { const p = P(), key = keyOf(c); if (!p.today || p.today.day 
 const ring = (done, all) => { const r = 26, L = 2 * Math.PI * r, f = all ? Math.min(1, done / all) : 0;
   return `<svg class="pl-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="rg-base"/>${f > 0 ? `<circle cx="32" cy="32" r="${r}" class="rg-fill" stroke-dasharray="${(f * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 32 32)"/>` : ''}${f >= 1 ? '<path d="M22 33l7 7 13-14" class="rg-tick"/>' : ''}</svg>`; };
 const checkin = c => { const p = P(), n = c.n; if (!p.mins || n - (p.checkin ?? p.start ?? n) < 7) return '';
-  let s = 0; for (let i = 1; i <= 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); s += (S().days[GC.day(d)]?.s || 0); } const avg = Math.round(s / 7 / 60), near = CHIPS.reduce((a, m) => Math.abs(m - avg) < Math.abs(a - avg) ? m : a, CHIPS[0]), more = CHIPS.find(m => m > p.mins);
+  let s = 0; for (let i = 1; i <= 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); s += (S().days[GC.day(d)]?.s || 0); } const avg = Math.round(s / 7 / 60), near = clamp(Math.round(avg / 30) * 30, 30, MAXMIN), more = p.mins < MAXMIN ? Math.min(MAXMIN, CHIPS.find(m => m > p.mins) || p.mins + 60) : 0;
   const met = avg >= p.mins * .9;
   return `<div class="pl-check"><p><b>Your week at sea.</b> The last 7 days you studied about ${GC.fmtMin(avg)} a day, against a goal of ${GC.fmtMin(p.mins)}. ${met ? 'You kept your word.' : 'That is fine: the plan has already spread the rest over the days left.'}</p><div class="row"><button class="chip on" data-pl-check="${p.mins}">Keep ${GC.fmtMin(p.mins)}</button>${met ? (more ? `<button class="chip" data-pl-check="${more}">Step up to ${GC.fmtMin(more)}</button>` : '') : near !== p.mins && near > 0 ? `<button class="chip" data-pl-check="${Math.max(30, near)}">Set it to ${GC.fmtMin(Math.max(30, near))}</button>` : ''}</div></div>`; };
 
@@ -160,7 +166,10 @@ const bind = host => { const p = () => P(), touch = () => { const q = p(); q.at 
     if (d.plFix) { Object.assign(q, JSON.parse(d.plFix)); touch(); GC.sfx('ok'); return again('.pl-verdict'); }
     if (d.plCheck) { q.mins = +d.plCheck; q.checkin = GC.dayN(); touch(); GC.sfx('ok'); return again(); }
     if (d.plRest) { const n = GC.dayN(); q.restFrom = d.plRest === 'today' ? n - 9 : n - 8; touch(); GC.sfx('tap'); return again(); } });
+  /* the slider: the words follow while dragging, the plan redraws once it is let go */
+  host.addEventListener('input', e => { if (!('plRange' in e.target.dataset)) return; const v = +e.target.value, o = $('#pl-out', host); if (o) o.innerHTML = `${GC.fmtMin(v)} <small>${level(v)}</small>`; e.target.setAttribute('aria-valuetext', GC.fmtMin(v) + ' a day'); });
   host.addEventListener('change', e => { const x = e.target, d = x.dataset, q = p();
+    if ('plRange' in d) { q.mins = +x.value; q.checkin = GC.dayN(); touch(); GC.sfx('tap'); return again('#pl-range'); }
     if (d.plTog) { q[d.plTog] = x.checked; touch(); GC.sfx('tap'); return again(`[data-pl-tog="${d.plTog}"]`); }
     if (d.plTick) { const n = GC.dayN(), t = (q.ticks || (q.ticks = {})); for (const k of Object.keys(t)) if (+k < n - 14) delete t[k]; const m = t[n] || (t[n] = {}); if (x.checked) m[d.plTick] = 1; else delete m[d.plTick]; q.at = Date.now(); GC.save(); GC.sfx(x.checked ? 'ok' : 'tap');
       const was = $('#today .pl-today')?.classList.contains('fin'); again(`[data-pl-tick="${CSS.escape(d.plTick)}"]`); if (!was && $('#today .pl-today.fin')) GC.confetti(60); } }); };
