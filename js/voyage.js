@@ -19,8 +19,9 @@ const topics = () => GC.subjects.filter(s => s.open && GC.content[s.id]).flatMap
 
 GC.voyage = () => { const E = GC.examDay(); if (!E) return null; const st = S(), T = topics(), total = T.length, left = T.filter(x => !st.cleared[x.t.id]),
     done = total - left.length, today = GC.day(), doneToday = Object.values(st.cleared).filter(v => typeof v === 'number' && GC.day(new Date(v)) === today).length;
-  const phase = E.days === 0 ? 'day' : E.days <= CALM ? 'calm' : E.days <= SHARPEN ? 'sharpen' : 'voyage';
-  const sharpen = plus(E.day, -SHARPEN), runway = Math.max(1, E.days - SHARPEN);
+  const SH = (GC.planSharpen && GC.planSharpen()) || SHARPEN; /* your plan decides when the last weeks begin */
+  const phase = E.days === 0 ? 'day' : E.days <= CALM ? 'calm' : E.days <= SH ? 'sharpen' : 'voyage';
+  const sharpen = plus(E.day, -SH), runway = Math.max(1, E.days - SH);
   /* the pace is measured from where the person stood when the clock first showed, or when they changed the date */
   const e = ex(), n = GC.dayN(), key = iso(E.day); if (!e.from || e.from.key !== key) { e.from = { key, n, done }; GC.save(); }
   const endN = n + runway, span = Math.max(1, endN - e.from.n), expected = Math.min(total, e.from.done + (total - e.from.done) * Math.min(1, Math.max(0, (n - e.from.n) / span)));
@@ -53,9 +54,9 @@ GC.voyageBand = () => { const v = GC.voyage(); if (!v) return ''; const T = topi
   if (v.phase === 'day') return `<div class="voy voy-day"><h3>Good luck today. You’ve sailed this far.</h3><p>Read every question twice. Number and MSQ questions have no negative marks, so never leave one blank. Then go home and rest: the voyage is done.</p>${tools(v).replace(/<button class="linky" data-voy="hide">.*?<\/button>/, '')}</div>`;
   if (v.phase === 'calm') return calm(v);
   if (v.hide) return `<div class="voy voy-off">${wins()}${tools(v)}</div>`;
-  const body = v.phase === 'sharpen'
-    ? `<p class="voy-pace">Time to sharpen. No new islands now: revision cards, your mistake book and full mock tests win the most marks in the last weeks.${v.left ? ` If a topic GATE asks often is still unread, read just its cards.` : ''}</p>`
-    : `<p class="voy-pace">${paceLine(v)}</p>${todayLine(v)}`;
+  const plan = GC.planSummary ? GC.planSummary() : '', body = v.phase === 'sharpen'
+    ? `<p class="voy-pace">Time to sharpen. No new islands now: revision cards, your mistake book and full papers win the most marks in the last weeks.</p>${plan}`
+    : plan || `<p class="voy-pace">${paceLine(v)}</p>${todayLine(v)}`;
   return `<div class="voy"><div class="voy-clock">${head(v)}${body}${tools(v)}</div><div class="voy-done">${wins() || `<p class="voy-start">Nothing cleared yet. Your first topic is one click away.</p>`}<div class="voy-bar" role="img" aria-label="${v.done} of ${T.length} topics cleared"><i style="width:${pct}%"></i></div></div></div>`; };
 
 /* ---------- calm seas: the last two days ---------- */

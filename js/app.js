@@ -52,7 +52,10 @@ const home = () => { const n = nextStep(), ex = GC.subjects.find(s => !(S().boss
   ${GC.lampStrip()}
   <footer><div class="wrap"><p><b>Gatecrash</b></p><p>Topics follow the official <a href="${GC.config.syllabus.link}" target="_blank" rel="noopener">GATE CS syllabus</a>, last checked against ${GC.config.syllabus.checked}. Previous-year questions are reworded, with their year shown. This is a study game and is not connected to GATE or the IITs.</p><p><a href="#revise">Quick revision</a> &nbsp; <a href="#mistakes">Mistake book</a> &nbsp; <a href="#focus">Study next</a> &nbsp; <a href="#mock">Mock test</a> &nbsp; <a href="#lamp">Light a lamp for someone</a> &nbsp; ${GC.installButton('linky')}</p></div></footer>`;
   GC.drawMap($('#world'), pick); GC.reviseStripOn(); fillBoard(); GC.loadBoard && GC.loadBoard();
-  GC.voyageOn($('#today'), () => { const y = scrollY; home(); scrollTo(0, y); $('#today [data-voy]')?.focus({ preventScroll: true }); }); };
+  bindToday(); };
+/* the plan for today redraws on its own, so a click there never rebuilds the map */
+const bindToday = () => { const t = $('#today'); if (!t) return; const redraw = () => { const y = scrollY; $('#today').outerHTML = GC.todayPanel(); bindToday(); scrollTo(0, y); };
+  GC.voyageOn(t, () => { redraw(); $('#today [data-voy]')?.focus({ preventScroll: true }); }); GC.planOn && GC.planOn(t, redraw); };
 
 let W = innerWidth, H = innerHeight; addEventListener('resize', () => { if (Math.abs(innerWidth - W) < 40 && (innerWidth < 1200 || Math.abs(innerHeight - H) < 80)) return; W = innerWidth; H = innerHeight; if ($('#world')) GC.drawMap($('#world'), pick); });
 const route = () => { const h = location.hash.slice(1); GC.leaveExam(); GC.leaveRevise(); GC.leaveMock && GC.leaveMock(); GC.leaveKeyMoment && GC.leaveKeyMoment(); closeSheet(); app.onsubmit = app.onclick = app.onkeydown = null; GC.hud();
