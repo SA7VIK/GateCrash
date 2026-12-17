@@ -56,25 +56,39 @@ const fixText = t => Object.entries(t).map(([k, v]) => k === 'papers' ? `${v} fu
 const verdict = c => { const f = c.f; if (!f.w.learn && !f.w.end) return `<p class="pl-verdict ok">Everything in your plan is done. Keep the cards and mistakes ticking over until the exam.</p>`;
   if (!f.short) return `<p class="pl-verdict ok">${GC.fmtMin(f.mins)} a day fits${f.spare >= 1 ? `, with ${Math.floor(f.spare)} day${Math.floor(f.spare) === 1 ? '' : 's'} to spare` : ', just'}.${c.o.mins ? '' : ' This is the suggested time for your goals.'}</p>`;
   return `<p class="pl-verdict">This needs about ${GC.fmtMin(f.short)} more a day.${c.fixes.length ? ' Or keep your time and change one thing:' : ' Study next already puts the topics worth the most marks first, so the ones left over at the end are the cheapest to miss.'}</p><p class="pl-fixes">${c.fixes.map(t => `<button class="chip" data-pl-fix='${JSON.stringify(t)}'>${fixText(t)}</button>`).join('')}${c.o.mins ? `<button class="chip" data-pl-mins="0">Use the time that fits: ${GC.fmtMin(f.recMins)}</button>` : ''}</p>`; };
-const timeline = c => { const f = c.f, total = Math.max(f.usable + CALM, f.learnDays + f.endDays + CALM), pc = x => (x / total * 100).toFixed(2), d0 = c.n;
-  const seg = (cls, len, label, end) => len > .2 ? `<li class="${cls}" style="width:${pc(len)}%" title="${label}${end ? ', until ' + long(dateOf(d0 + Math.ceil(end))) : ''}"><b>${label}</b>${end ? `<span>until ${long(dateOf(d0 + Math.ceil(end)))}</span>` : ''}</li>` : '';
+const timeline = c => { const f = c.f, d0 = c.n, until = end => `until ${long(dateOf(d0 + Math.ceil(end)))}`, days = n => `${n} day${n === 1 ? '' : 's'}`;
   const over = Math.max(0, f.learnDays + f.endDays - f.usable), slack = Math.max(0, f.usable - f.learnDays - f.endDays);
-  return `<div class="pl-time"><ol class="pl-bar">${seg('learn', f.learnDays, 'Learn', f.learnDays)}${seg('end', f.endDays, c.o.papers ? 'Papers and revision' : 'Revision', f.learnDays + f.endDays)}${seg('slack', slack, 'Spare')}${over ? '' : seg('calm', CALM, 'Calm')}${over ? seg('over', over + CALM, 'Past the exam') : ''}</ol><p class="pl-ends"><span>Today</span><span>${esc(c.E.name)}, ${long(c.E.day)}</span></p></div>`; };
-GC.planSummary = () => { const c = GC.planCalc(); return c ? `${verdict(c)}${timeline(c)}` : ''; };
+  const segs = [['learn', f.learnDays, 'Learn', until(f.learnDays)], ['end', f.endDays, c.o.papers ? 'Papers and revision' : 'Revision', until(f.learnDays + f.endDays)],
+    ['slack', slack, 'Spare', days(Math.floor(slack))], over ? ['over', over, 'Past the exam', `by ${days(Math.ceil(over))}`] : ['calm', CALM, 'Calm', `the last ${days(CALM)}`]].filter(x => x[1] > .2 && !(x[0] === 'slack' && Math.floor(slack) < 1));
+  /* the bar only shows proportions; the words sit in a key below it, so nothing is ever cut off */
+  return `<div class="pl-time"><div class="pl-bar" role="img" aria-label="${segs.map(x => `${x[2]} ${x[3]}`).join('; ')}">${segs.map(([k, n]) => `<i class="${k}" style="flex-grow:${n.toFixed(2)}"></i>`).join('')}</div><p class="pl-ends"><span>Today</span><span>${esc(c.E.name)}, ${long(c.E.day)}</span></p>
+    <ul class="pl-key">${segs.map(([k, , t, d]) => `<li><i class="${k}" aria-hidden="true"></i><span><b>${t}</b> ${d}</span></li>`).join('')}</ul></div>`; };
+const SLIDERS = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="9" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+GC.planButton = () => GC.planCalc() ? `<button class="btn sm ghost pl-edit" type="button" data-pl="open" aria-haspopup="dialog">${SLIDERS}Change my plan</button>` : '';
+GC.planSummary = () => { const c = GC.planCalc(); return c ? `${timeline(c)}<div class="pl-sum"><div>${verdict(c)}</div>${GC.planButton()}</div>` : ''; };
 
-/* ---------- the settings ---------- */
-let open = false;
+/* ---------- the settings: a drawer that slides in beside the plan ---------- */
 const step = (k, v, min, max, rec, note) => `<div class="pl-step"><span class="pl-lab">${{ exams: 'Island exams per subject', papers: 'Full-length papers', passes: 'Full revision passes' }[k]}<small>${note}</small></span><span class="pl-num"><button class="iconbtn" data-pl-step="${k}:-1" aria-label="One fewer" ${v <= min ? 'disabled' : ''}>−</button><b aria-live="polite">${v}</b><button class="iconbtn" data-pl-step="${k}:1" aria-label="One more" ${v >= max ? 'disabled' : ''}>+</button></span><span class="pl-rec">${v === rec ? 'Suggested' : `Suggested: ${rec}`}</span></div>`;
-const editor = c => { const o = c.o, w = c.f.w, r = o.rec;
-  return `<div class="pl-set" id="pl-set"${open ? '' : ' hidden'}><fieldset><legend>Time each day</legend><div class="pl-chips">
-    <button class="chip${o.mins ? '' : ' on'}" data-pl-mins="0" aria-pressed="${!o.mins}">Suggested: ${GC.fmtMin(c.f.recMins)}</button>${CHIPS.map(m => `<button class="chip${o.mins === m ? ' on' : ''}" data-pl-mins="${m}" aria-pressed="${o.mins === m}">${GC.fmtMin(m)} <small>${level(m)}</small></button>`).join('')}</div></fieldset>
+const drawerHTML = c => { const o = c.o, w = c.f.w, r = o.rec, changed = Object.keys(P()).some(k => ['mins', 'exams', 'papers', 'passes', 'rest', 'syllabus'].includes(k));
+  return `<div class="pl-dw"><header class="pl-dhead"><h2 id="pl-dh">Change my plan</h2><button class="iconbtn pl-x" type="button" data-pl="close" aria-label="Close">×</button></header>
+    <div class="pl-dprev" aria-live="polite">${timeline(c)}${verdict(c)}</div>
+    <div class="pl-dbody"><fieldset><legend>Time each day</legend><div class="pl-chips">
+      <button class="chip${o.mins ? '' : ' on'}" type="button" data-pl-mins="0" aria-pressed="${!o.mins}">Suggested: ${GC.fmtMin(c.f.recMins)}</button>${CHIPS.map(m => `<button class="chip${o.mins === m ? ' on' : ''}" type="button" data-pl-mins="${m}" aria-pressed="${o.mins === m}">${GC.fmtMin(m)} <small>${level(m)}</small></button>`).join('')}</div></fieldset>
     <fieldset><legend>Goals before the exam</legend>
       <label class="pl-tog"><input type="checkbox" data-pl-tog="syllabus"${o.syllabus ? ' checked' : ''}> <span>Finish the syllabus<small>${w.T || 'No'} topic${w.T === 1 ? '' : 's'} left, about ${GC.fmtMin(c.pace.min)} each${c.pace.own ? ', your own pace' : ''}</small></span></label>
       ${step('exams', o.exams, 0, 4, r.exams, 'Each is 15 minutes, plus time to read the answers')}
       ${step('papers', o.papers, 0, 15, r.papers, `${papersDone()} done so far. Each is 3 hours, plus time to go through it`)}
       ${step('passes', o.passes, 0, 3, r.passes, 'Every card of every island, once, in the last weeks')}
-      <label class="pl-tog"><input type="checkbox" data-pl-tog="rest"${o.rest ? ' checked' : ''}> <span>A rest day every 10 days<small>Rest is part of the plan, not a break from it</small></span></label></fieldset>
-    <div class="pl-live" aria-live="polite">${verdict(c)}</div><div class="row"><button class="btn sm" data-pl="open">Done</button>${Object.keys(P()).some(k => ['mins', 'exams', 'papers', 'passes', 'rest', 'syllabus'].includes(k)) ? '<button class="linky" data-pl="reset">Go back to the suggested plan</button>' : ''}</div></div>`; };
+      <label class="pl-tog"><input type="checkbox" data-pl-tog="rest"${o.rest ? ' checked' : ''}> <span>A rest day every 10 days<small>Rest is part of the plan, not a break from it</small></span></label></fieldset></div>
+    <footer class="pl-dfoot"><button class="btn" type="button" data-pl="close">Done</button>${changed ? '<button class="linky" type="button" data-pl="reset">Back to the suggested plan</button>' : '<span class="small">Changes save as you make them.</span>'}</footer></div>`; };
+let drawer = null, pageRedraw = () => {};
+const paintDrawer = sel => { const c = GC.planCalc(); if (!drawer || !c) return; const y = $('.pl-dbody', drawer)?.scrollTop || 0; drawer.innerHTML = drawerHTML(c); $('.pl-dbody', drawer).scrollTop = y; if (sel) $(sel, drawer)?.focus({ preventScroll: true }); };
+const closeDrawer = () => { if (!drawer || !drawer.open || drawer.classList.contains('out')) return; drawer.classList.remove('in'); drawer.classList.add('out');
+  setTimeout(() => { drawer.classList.remove('out'); drawer.close(); $('#today [data-pl="open"]')?.focus({ preventScroll: true }); }, GC.calm ? 0 : 260); };
+const openDrawer = () => { if (!drawer) { drawer = document.createElement('dialog'); drawer.className = 'pl-drawer'; drawer.setAttribute('aria-labelledby', 'pl-dh'); document.body.append(drawer); bind(drawer);
+    drawer.addEventListener('cancel', e => { e.preventDefault(); closeDrawer(); }); drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); }); addEventListener('hashchange', () => drawer.open && drawer.close()); }
+  paintDrawer(); drawer.showModal(); $('.chip.on', drawer)?.focus({ preventScroll: true }); requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.add('in'))); };
+GC.planDrawerClose = closeDrawer;
 
 /* ---------- today ---------- */
 const keyOf = c => [c.o.mins, c.o.syllabus, c.o.exams, c.o.papers, c.o.passes, c.o.rest, c.phase, isRest(c.n)].join('|');
@@ -119,21 +133,23 @@ GC.planToday = () => { const c = GC.planCalc(); if (!c) return null; const n = c
     <ul class="pl-list">${rows.map(r => `<li class="${r.done ? 'done' : ''}"><label class="pl-box"><input type="checkbox" data-pl-tick="${esc(r.k)}"${r.done ? ' checked' : ''}${r.auto ? ' disabled' : ''} aria-label="${r.auto ? 'Done' : 'Mark as done'}: ${esc(r.t)}"></label><div><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div><em>${GC.fmtMin(r.m)}</em><a class="btn sm${r.done ? ' ghost' : ''}" href="${r.href}">${r.done ? 'Again' : 'Go'}</a></li>`).join('')}</ul>
     <p class="pl-foot">${c.pace.own ? `Times use your own pace: a topic takes you about ${GC.fmtMin(c.pace.min)}.` : `Times are a first guess. After three cleared topics they follow your own pace.`} <button class="linky" data-pl-rest="today">Make today my rest day</button></p></div>`; };
 
-GC.planBlock = () => { const c = GC.planCalc(); if (!c) return ''; return `${editor(c)}${checkin(c)}`; };
+GC.planBlock = () => { const c = GC.planCalc(); if (!c) return ''; return checkin(c); };
 
 /* ---------- every button of the plan ---------- */
-GC.planOn = (host, redraw) => { if (!host) return; const p = P(), touch = () => { p.at = Date.now(); delete p.today; GC.save(); };
-  const again = sel => { redraw(); if (sel) $(sel)?.focus({ preventScroll: true }); };
-  host.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.pl === 'open') { open = !open; GC.sfx('tap'); return again(open ? '#pl-set .chip.on' : '[data-pl="open"]'); }
-    if (d.pl === 'reset') { for (const k of ['mins', 'exams', 'papers', 'passes', 'rest', 'syllabus']) delete p[k]; touch(); GC.sfx('tap'); return again('#pl-set .chip.on'); }
-    if (d.plMins != null) { p.mins = +d.plMins || null; if (!p.mins) delete p.mins; p.checkin = GC.dayN(); touch(); GC.sfx('tap'); return again(`[data-pl-mins="${d.plMins}"]`); }
-    if (d.plStep) { const [k, x] = d.plStep.split(':'), E = GC.examDay(), cur = settings(E)[k]; p[k] = Math.max(0, cur + +x); touch(); GC.sfx('tap'); return again(`[data-pl-step="${d.plStep}"]:not([disabled])`) ; }
-    if (d.plFix) { Object.assign(p, JSON.parse(d.plFix)); touch(); GC.sfx('ok'); return again('.pl-verdict'); }
-    if (d.plCheck) { p.mins = +d.plCheck; p.checkin = GC.dayN(); touch(); GC.sfx('ok'); return again(); }
-    if (d.plRest) { const n = GC.dayN(); p.restFrom = d.plRest === 'today' ? n - 9 : n - 8; touch(); GC.sfx('tap'); return again(); } });
-  host.addEventListener('change', e => { const x = e.target, d = x.dataset;
-    if (d.plTog) { p[d.plTog] = x.checked; touch(); GC.sfx('tap'); return again(`[data-pl-tog="${d.plTog}"]`); }
-    if (d.plTick) { const n = GC.dayN(), t = (p.ticks || (p.ticks = {})); for (const k of Object.keys(t)) if (+k < n - 14) delete t[k]; const m = t[n] || (t[n] = {}); if (x.checked) m[d.plTick] = 1; else delete m[d.plTick]; p.at = Date.now(); GC.save(); GC.sfx(x.checked ? 'ok' : 'tap');
-      const was = $('.pl-today', host)?.classList.contains('fin'); again(`[data-pl-tick="${CSS.escape(d.plTick)}"]`); if (!was && $('.pl-today.fin')) GC.confetti(60); } }); };
+const again = sel => { pageRedraw(); if (drawer && drawer.open) paintDrawer(sel); else if (sel) $(sel)?.focus({ preventScroll: true }); };
+const bind = host => { const p = () => P(), touch = () => { const q = p(); q.at = Date.now(); delete q.today; GC.save(); };
+  host.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset, q = p();
+    if (d.pl === 'open') { GC.sfx('tap'); return openDrawer(); }
+    if (d.pl === 'close') { GC.sfx('tap'); return closeDrawer(); }
+    if (d.pl === 'reset') { for (const k of ['mins', 'exams', 'papers', 'passes', 'rest', 'syllabus']) delete q[k]; touch(); GC.sfx('tap'); return again('.chip.on'); }
+    if (d.plMins != null) { q.mins = +d.plMins || null; if (!q.mins) delete q.mins; q.checkin = GC.dayN(); touch(); GC.sfx('tap'); return again(`[data-pl-mins="${d.plMins}"]`); }
+    if (d.plStep) { const [k, x] = d.plStep.split(':'), E = GC.examDay(), cur = settings(E)[k]; q[k] = Math.max(0, cur + +x); touch(); GC.sfx('tap'); return again(`[data-pl-step="${d.plStep}"]:not([disabled])`); }
+    if (d.plFix) { Object.assign(q, JSON.parse(d.plFix)); touch(); GC.sfx('ok'); return again('.pl-verdict'); }
+    if (d.plCheck) { q.mins = +d.plCheck; q.checkin = GC.dayN(); touch(); GC.sfx('ok'); return again(); }
+    if (d.plRest) { const n = GC.dayN(); q.restFrom = d.plRest === 'today' ? n - 9 : n - 8; touch(); GC.sfx('tap'); return again(); } });
+  host.addEventListener('change', e => { const x = e.target, d = x.dataset, q = p();
+    if (d.plTog) { q[d.plTog] = x.checked; touch(); GC.sfx('tap'); return again(`[data-pl-tog="${d.plTog}"]`); }
+    if (d.plTick) { const n = GC.dayN(), t = (q.ticks || (q.ticks = {})); for (const k of Object.keys(t)) if (+k < n - 14) delete t[k]; const m = t[n] || (t[n] = {}); if (x.checked) m[d.plTick] = 1; else delete m[d.plTick]; q.at = Date.now(); GC.save(); GC.sfx(x.checked ? 'ok' : 'tap');
+      const was = $('#today .pl-today')?.classList.contains('fin'); again(`[data-pl-tick="${CSS.escape(d.plTick)}"]`); if (!was && $('#today .pl-today.fin')) GC.confetti(60); } }); };
+GC.planOn = (host, redraw) => { if (!host) return; pageRedraw = redraw; bind(host); };
 }

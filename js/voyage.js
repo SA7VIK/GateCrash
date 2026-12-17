@@ -43,8 +43,8 @@ const paceLine = v => {
 const todayLine = v => { if (!v.left && !v.doneToday) return ''; const goal = v.perDay || 1, got = v.doneToday;
   const pips = Array.from({ length: Math.max(goal, Math.min(got, 6)) }, (_, i) => `<i class="${i < got ? 'on' : ''}"></i>`).join('');
   return `<p class="voy-today"><span class="voy-pips" aria-hidden="true">${pips}</span>${got >= goal ? `Today’s ${goal === 1 ? 'topic is' : word(goal) + ' are'} done.${got > goal ? ' The rest is a head start.' : ' Anything more is a head start.'}` : `Today: ${got} of ${goal} cleared.`}</p>`; };
-const wins = () => { const st = S(), T = topics(), done = T.filter(x => st.cleared[x.t.id]).length, solved = Object.values(st.q).filter(r => r.ok).length, beat = Object.keys(st.beat).length;
-  const f = [[done, `topic${done === 1 ? '' : 's'} cleared`, `of ${T.length}`], [solved, `question${solved === 1 ? '' : 's'} solved`], [beat, `mistake${beat === 1 ? '' : 's'} beaten`, 'right three times in a row']].filter(x => x[0]);
+const wins = all => { const st = S(), T = topics(), done = T.filter(x => st.cleared[x.t.id]).length, solved = Object.values(st.q).filter(r => r.ok).length, beat = Object.keys(st.beat).length;
+  const f = [[done, `topic${done === 1 ? '' : 's'} cleared`, `of ${T.length}`], [solved, `question${solved === 1 ? '' : 's'} solved`], [beat, `mistake${beat === 1 ? '' : 's'} beaten`, 'right three times in a row']].filter((x, i) => x[0] || (all && i === 0));
   return f.length ? `<div class="voy-wins">${f.map(([n, a, b]) => `<p><b>${n}</b><span>${a}</span>${b ? `<small>${b}</small>` : ''}</p>`).join('')}</div>` : ''; };
 const head = v => { const d = v.E.days, when = `${long(v.E.day)}${v.E.own ? ', your paper' : ''}`;
   return `<h3 class="voy-days"><b>${d}</b> day${d === 1 ? '' : 's'} to ${esc(v.E.name)}</h3><p class="voy-when">${when}</p>`; };
@@ -53,11 +53,11 @@ const tools = v => `<p class="voy-tools"><button class="linky" data-voy="date">C
 GC.voyageBand = () => { const v = GC.voyage(); if (!v) return ''; const T = topics(), pct = v.total ? v.done / v.total * 100 : 0;
   if (v.phase === 'day') return `<div class="voy voy-day"><h3>Good luck today. You’ve sailed this far.</h3><p>Read every question twice. Number and MSQ questions have no negative marks, so never leave one blank. Then go home and rest: the voyage is done.</p>${tools(v).replace(/<button class="linky" data-voy="hide">.*?<\/button>/, '')}</div>`;
   if (v.phase === 'calm') return calm(v);
-  if (v.hide) return `<div class="voy voy-off">${wins()}${tools(v)}</div>`;
+  if (v.hide) return `<div class="voy voy-off">${wins(true)}<div class="voy-offr">${tools(v)}${GC.planButton ? GC.planButton() : ''}</div></div>`;
   const plan = GC.planSummary ? GC.planSummary() : '', body = v.phase === 'sharpen'
     ? `<p class="voy-pace">Time to sharpen. No new islands now: revision cards, your mistake book and full papers win the most marks in the last weeks.</p>${plan}`
     : plan || `<p class="voy-pace">${paceLine(v)}</p>${todayLine(v)}`;
-  return `<div class="voy"><div class="voy-clock">${head(v)}${body}${tools(v)}</div><div class="voy-done">${wins() || `<p class="voy-start">Nothing cleared yet. Your first topic is one click away.</p>`}<div class="voy-bar" role="img" aria-label="${v.done} of ${T.length} topics cleared"><i style="width:${pct}%"></i></div></div></div>`; };
+  return `<div class="voy"><div class="voy-row"><div class="voy-clock">${head(v)}${tools(v)}</div><div class="voy-done">${wins(true)}<div class="voy-bar" role="img" aria-label="${v.done} of ${T.length} topics cleared"><i style="width:${pct}%"></i></div>${v.done ? '' : '<p class="voy-start">Nothing cleared yet. Your first topic is one click away.</p>'}</div></div><div class="voy-plan">${body}</div></div>`; };
 
 /* ---------- calm seas: the last two days ---------- */
 const READY = [['admit', 'Admit card downloaded and printed'], ['id', 'Original photo ID: the same one you gave on your form'], ['route', 'Route to the centre, and the time you will leave'], ['calc', 'Tried the on-screen calculator GATE gives you'], ['sleep', 'An early night: seven to eight hours of sleep']];
