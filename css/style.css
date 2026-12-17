@@ -766,3 +766,31 @@ html[data-theme=dark] .px-year{background:#16233F;border-color:#4A5F8C;color:#E9
 /* buttons are yellow or white in both themes, so their text and edge stay dark ink everywhere */
 html[data-theme=dark] .btn{--ink:#14284B}
 html[data-theme=dark] body .boss{background:#1A2742;color:#E9EFFB}
+/* Your voyage: the logbook, your ship, the leaderboard and your crew in one section */
+.voyage-sec{background:var(--sand);padding-block:clamp(44px,6vw,84px)}
+.voyage-sec .figures{margin:22px 0 30px}
+.vy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.vy-card{background:#FFFBF0;border:2px solid #14284B2e;border-radius:18px;padding:20px 22px;min-width:0}
+.vy-card h3{font-size:22px;margin:0 0 14px}
+.vy-card .weeks{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:340px}
+.vy-boat{display:flex;align-items:center;gap:14px;margin-bottom:14px}.vy-boat svg{flex:none;width:120px;height:auto}
+.vy-boat p{display:flex;flex-direction:column}.vy-boat b{font:800 24px/1.1 var(--disp)}.vy-boat span{font-weight:600;opacity:.75}
+.vy-ship .voy-bar{background:#14284B1f}.vy-to{margin-top:8px;font-size:16px}
+.vy-all{margin-top:14px;border-top:2px solid #14284B1a;padding-top:10px}.vy-all summary{cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:4px;width:max-content}
+.vy-all .ships{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;margin-top:14px}.vy-all .ships b{font-size:13px}.vy-all .ships span{font-size:12px;opacity:.8}.vy-all .ships svg{border-bottom-width:4px}
+.vy-crew{grid-column:1/-1}
+.vy-crewhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px}.vy-crewhead h3{margin:0}.vy-crewhead h3 span{font:600 16px var(--body);opacity:.75;margin-left:10px}
+.vy-crew .honours{margin:0;gap:10px 26px}.vy-crew .honours b{font-size:16px}.vy-crew .honours span{font-size:13px}
+.vy-lead{margin-top:6px;font-size:16px;max-width:70ch}
+.vy-crew .crew-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px;margin-top:18px}.vy-crew .crew-grid b{font-size:14px}.vy-crew .crew-grid span{font-size:12.5px}
+@media(max-width:1000px){.vy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vy-grid>.vy-card:nth-child(3){grid-column:1/-1}}
+@media(max-width:620px){.vy-grid{grid-template-columns:minmax(0,1fr)}.voyage-sec .figures{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.voyage-sec .figures b{font-size:30px}.voyage-sec .figures span{font-size:14px;line-height:1.3}
+  .vy-crew .crew-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.vy-card{padding:18px 16px}}
+html[data-theme=dark] .voyage-sec{background:#111C36;color:#E9EFFB}html[data-theme=dark] .vy-card{background:#16233F;border-color:#4A5F8C}
+html[data-theme=dark] .vy-all{border-top-color:#4A5F8C}html[data-theme=dark] .vy-ship .voy-bar{background:#2C3D66}html[data-theme=dark] .voyage-sec a{color:#FFE27A}html[data-theme=dark] .voyage-sec .btn{color:#14284B}
+.vy-crew .crew-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.vy-card .weeks i{background:#F2E3BD}
+@media(max-width:1000px){.vy-crew .crew-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:620px){.vy-crew .crew-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html[data-theme=dark] .vy-card .weeks i{background:#24345A}html[data-theme=dark] .vy-card .weeks .l1{background:#7A4B1C}html[data-theme=dark] .vy-card .weeks .l2{background:#C9661F}html[data-theme=dark] .vy-card .weeks .l3{background:#FFB547}
+.vy-card .weeks .l1{background:#F9B35C}.vy-card .weeks .l2{background:#EC7324}.vy-card .weeks .l3{background:#A3290F}
+html[data-theme=dark] .vy-card .weeks i:last-child{outline-color:#E9EFFB}
+@media(max-width:1000px) and (min-width:621px){.voyage-sec .figures{grid-template-columns:repeat(3,minmax(0,1fr))}}

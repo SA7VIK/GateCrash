@@ -71,7 +71,7 @@ GC.trialPage = (app, sub) => { const c = GC.content[sub.id], st = GC.trialState(
     app.innerHTML = top(win ? 'Gold star!' : practice ? 'Practice done' : 'Not this time', `<p class="mk-count">${right} of ${LEN} right${practice ? '' : `. You needed ${PASS}.`}</p>`) +
       `<section class="quest"><div class="wrap trial-end">${win ? `<div class="trial-pic">${GC.crewPic(sub.id, 170)}</div><div><h2>${esc(mate.name)} the ${mate.kind} joins your crew</h2><p>${esc(mate.name)} ${mate.job}. Look for ${esc(mate.name)} on your boat and in your logbook.</p>${h1 !== h0 ? `<p class="big">You are now <b>${esc(h1)}</b>.</p>` : ''}`
         : `<div><p>${practice ? 'Your gold star stays, whatever the score.' : `The questions you missed are in your mistake book. The trial opens again ${when(n + AGAIN)}, with new questions.`}</p>`}
-        <div class="row"><a class="btn" href="#${sub.id}">Back to ${esc(sub.place)}</a><a class="btn ghost" href="#logbook">See my crew</a></div></div></div></section>`;
+        <div class="row"><a class="btn" href="#${sub.id}">Back to ${esc(sub.place)}</a><a class="btn ghost" href="#crew">See my crew</a></div></div></div></section>`;
     if (win) { GC.sfx('win'); GC.confetti(150); } scrollTo(0, 0); };
   const draw = focus => { if (i >= qs.length) return end(); const q = qs[i];
     app.innerHTML = top(`${practice ? 'Practice trial' : 'Mastery trial'}: ${esc(sub.place)}`, `<p class="mk-count">Question ${i + 1} of ${LEN}. Right so far: ${right}. ${practice ? '' : `${PASS} wins the gold star.`}</p><div class="trial-pips" aria-hidden="true">${qs.map((_, k) => `<i class="${k < i || (k === i && done) ? (k === i ? (ok ? 'ok' : 'no') : (got[k] ? 'ok' : 'no')) : k === i ? 'now' : ''}"></i>`).join('')}</div>`) +
@@ -84,10 +84,10 @@ GC.trialPage = (app, sub) => { const c = GC.content[sub.id], st = GC.trialState(
   draw(); };
 
 /* ---------- the crew in the logbook ---------- */
-GC.crewSection = () => { const g = GC.golds(), ids = GC.subjects.filter(s => GC.crew[s.id]);
+GC.crewPanel = () => { const g = GC.golds(), ids = GC.subjects.filter(s => GC.crew[s.id]);
   const next = GC.honours.find(h => g < h.n);
-  return `<section class="crew-sec" id="crew"><div class="wrap"><h2>Your crew</h2><p class="lead">Every island sends one sailor, once you earn its gold star in a mastery trial. ${g ? `${g} of ${ids.length} aboard.` : 'Nobody has joined yet.'} ${next ? `${next.n} gold stars make you <b>${next.name}</b>.` : 'You hold every honour on the sea.'}</p>
+  return `<div class="vy-card vy-crew" id="crew"><div class="vy-crewhead"><h3>Your crew <span>${g} of ${ids.length} aboard</span></h3><ol class="honours">${GC.honours.map(h => `<li class="${g >= h.n ? 'got' : ''}"><svg viewBox="-20 -20 40 40" width="32" aria-hidden="true"><path d="M0-17l5 10 11 1.600-8 7.800 2 11-10-5.300-10 5.300 2-11-8-7.800 11-1.600z" fill="${g >= h.n ? '#FFC72C' : 'none'}" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>${h.name}</b><span>${g >= h.n ? 'Yours' : `${h.n} gold stars`}</span></li>`).join('')}</ol></div>
+    <p class="vy-lead">Every island sends one sailor once you earn its gold star in a mastery trial.${next ? ` ${next.n} gold stars make you <b>${next.name}</b>.` : ' You hold every honour on the sea.'}</p>
     <ul class="crew-grid">${ids.map(s => { const on = GC.gold(s.id), st = GC.trialState(s.id), c = GC.crew[s.id];
-      return `<li class="${on ? 'on' : ''}">${GC.crewPic(s.id, 96, on)}<b>${on ? `${esc(c.name)} the ${c.kind}` : esc(s.place)}</b><span>${on ? esc(c.job) : st.k === 'open' ? `<a href="#${s.id}-trial">Trial open now</a>` : st.k === 'wait' ? `Trial opens ${when(st.from)}` : 'Win its exam first'}</span></li>`; }).join('')}</ul>
-    <ol class="honours">${GC.honours.map(h => `<li class="${g >= h.n ? 'got' : ''}"><svg viewBox="-20 -20 40 40" width="40" aria-hidden="true"><path d="M0-17l5 10 11 1.600-8 7.800 2 11-10-5.300-10 5.300 2-11-8-7.800 11-1.600z" fill="${g >= h.n ? '#FFC72C' : 'none'}" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>${h.name}</b><span>${g >= h.n ? 'Yours' : `${h.n} gold stars, you have ${g}`}</span></li>`).join('')}</ol></div></section>`; };
+      return `<li class="${on ? 'on' : ''}">${GC.crewPic(s.id, 64, on)}<b>${on ? `${esc(c.name)} the ${c.kind}` : esc(s.place)}</b><span>${on ? esc(c.job) : st.k === 'open' ? `<a href="#${s.id}-trial">Trial open now</a>` : st.k === 'wait' ? `Trial opens ${when(st.from)}` : 'Win its exam first'}</span></li>`; }).join('')}</ul></div>`; };
 }
