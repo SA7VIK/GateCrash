@@ -47,7 +47,9 @@ GC.stats = () => {
   let streak = 0; const d = new Date(), live = k => S.days[k] && (S.days[k].s >= 60 || S.days[k].q > 0);
   if (!live(GC.day(d))) d.setDate(d.getDate() - 1);
   while (live(GC.day(d))) { streak++; d.setDate(d.getDate() - 1); }
-  return { secs, todaySecs: (S.days[GC.day()] || { s: 0 }).s, solved: ok, tried: q.length, acc: q.length ? Math.round(first / q.length * 100) : null, streak,
+  /* a forgiving count: study days in the last seven, today included. One missed day never wipes it */
+  let week = 0; const w = new Date(); for (let i = 0; i < 7; i++) { if (live(GC.day(w))) week++; w.setDate(w.getDate() - 1); }
+  return { secs, todaySecs: (S.days[GC.day()] || { s: 0 }).s, solved: ok, tried: q.length, acc: q.length ? Math.round(first / q.length * 100) : null, streak, week,
     cards: Object.keys(S.cards).length, puzzles: Object.keys(S.puzzles).length, cleared: Object.keys(S.cleared).length };
 };
 
@@ -164,6 +166,7 @@ const merge = (a, b) => {
   o.beat = { ...b.beat, ...a.beat }; o.miss = {}; for (const [k, v] of Object.entries({ ...b.miss, ...a.miss })) { const x = a.miss?.[k], y = b.miss?.[k], m = x && y ? (y.a > x.a ? y : x) : v; if (!o.beat[k]) o.miss[k] = m; }
   const seen = new Set(); o.mocks = [...(a.mocks || []), ...(b.mocks || [])].filter(m => !seen.has(m.at) && seen.add(m.at)).sort((x, y) => x.at - y.at).slice(-30); o.missSeeded = a.missSeeded || b.missSeeded; o.mockRun = a.mockRun || b.mockRun;
   o.match = { ...b.match, ...a.match }; for (const [k, v] of Object.entries(b.match || {})) o.match[k] = Math.min(v, o.match[k]);
+  o.exam = { ...b.exam, ...a.exam, ready: { ...b.exam?.ready, ...a.exam?.ready } };
   o.name = a.name || b.name || ''; const t = (b.boardAt || 0) > (a.boardAt || 0) ? b : a; o.board = !!t.board; o.boardAt = t.boardAt || 0;
   if (!a.boardAt && !b.boardAt) o.board = !!(a.board || b.board);
   return o;

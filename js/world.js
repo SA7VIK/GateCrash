@@ -86,6 +86,21 @@ const blob = (r, seed) => {
 };
 const shade = (hex, f) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, '0')).join('');
 
+/* the daily bottle: sealed with a note inside, or, once today's question is solved, opened with its cork floating beside it */
+const bottleArt = open => `<title>${open ? 'Today’s bottle is opened. A new one floats in tomorrow.' : 'Message in a bottle: today’s quick question'}</title><circle r="44" fill="transparent"/><g class="rock">${open
+  ? `<path d="M-30 4q-4-12 8-14l22-4 4-8 14-3 3 12-12 4q4 12-8 15l-18 5q-10 2-13-7z" fill="#A9DEC4" stroke="${N}" stroke-width="3"/><path d="M-24-2q10-4 20-5" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><g class="cork"><path d="M36 2l10-2 3 9-10 3z" fill="#B9783F" stroke="${N}" stroke-width="2.500"/></g><g transform="translate(-2 -36) rotate(-10)"><path d="M-17-10h34v20h-34z" fill="#FFF6DF" stroke="${N}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-17-10q-5 10 0 20M17-10q5 10 0 20" fill="#F2DDB4" stroke="${N}" stroke-width="2.500"/><path d="M-7 0l5 5 9-9" stroke="#12805C" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`
+  : `<path d="M-30 4q-4-12 8-14l22-4 4-8 14-3 3 12-12 4q4 12-8 15l-18 5q-10 2-13-7z" fill="#5FBF8F" stroke="${N}" stroke-width="3"/><path d="M-20 2l22-6 3 8-21 6z" fill="#FFF6DF"/><path d="M15-24l10-2 3 10-10 3z" fill="#B9783F" stroke="${N}" stroke-width="2.500"/>`}</g>`;
+const bottleLabel = open => open ? 'Message in a bottle, opened today. A new question floats in tomorrow' : 'Message in a bottle: today’s quick question';
+GC.openBottle = () => { const g = $('#map .bottle'); if (!g) return; g.innerHTML = bottleArt(true); g.setAttribute('aria-label', bottleLabel(true)); g.classList.add('just-opened'); };
+
+/* the gold wake: how much of the syllabus is cleared, drawn along the route to the Gate, and a buoy where a steady pace would be today */
+const wake = host => { const p = $('#wake', host); if (!p) return; const V = GC.voyage && GC.voyage(), st = GC.state(), all = GC.subjects.filter(s => s.open && GC.content[s.id]).flatMap(s => GC.content[s.id].topics), done = all.filter(t => st.cleared[t.id]).length;
+  const f = all.length ? done / all.length : 0, L = p.getTotalLength(); p.style.strokeDasharray = `${(f * L).toFixed(1)} ${L.toFixed(1)}`; p.style.display = done ? '' : 'none';
+  const b = $('#buoy', host); if (!V || V.hide || V.phase !== 'voyage' || !V.left) { b.style.display = 'none'; return; }
+  const e = Math.min(1, V.expected / all.length), at = p.getPointAtLength(e * L), ahead = done + .5 >= V.expected;
+  b.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${M.k})`); b.classList.toggle('passed', ahead); b.style.display = '';
+  $('title', b).textContent = ahead ? 'The steady-pace buoy. You are on course.' : `The steady-pace buoy. About ${V.perDay} topic${V.perDay === 1 ? '' : 's'} a day reaches it.`; };
+
 let M, at, sailing = false, raf;
 const dock = i => { const [x, y] = M.pos[i], r = radius(GC.subjects[i], M.k); return [x + r * 1.02, y + r * .62]; };
 
@@ -107,6 +122,8 @@ GC.drawMap = (host, onPick) => {
     <g class="nightsky" pointer-events="none"><g transform="translate(${M.moon})"><circle r="66" fill="#FFE9A8" opacity=".12"/><circle r="50" fill="#FFE9A8" opacity=".16"/><path d="M16-34A36 36 0 1 0 34 16 29 29 0 0 1 16-34z" fill="#FFE9A8"/></g>${Array.from({ length: M.w * M.h / 42000 | 0 }, (_, i) => { const x = (i * 397 + 120) % M.w, y = (i * 613 + 60) % M.h, r = 3 + i % 3; return busy(x, y) ? '' : `<path d="M${x} ${y - r * 1.6}q${r * .3} ${r * 1.3} ${r * 1.6} ${r * 1.6}-${r * 1.3} ${r * .3}-${r * 1.6} ${r * 1.6}-${r * .3}-${r * 1.3}-${r * 1.6}-${r * 1.6} ${r * 1.3}-${r * .3} ${r * 1.6}-${r * 1.6}z" fill="#FFF3CF" opacity="${.35 + i % 4 * .15}"/>`; }).join('')}</g>
     <g stroke="#fff" stroke-opacity=".38" stroke-width="3" fill="none" stroke-linecap="round" pointer-events="none">${waves}</g>
     <path d="${route}" fill="none" stroke="#FFF6DF" stroke-width="5" stroke-dasharray="2 15" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+    <path id="wake" d="${route}" fill="none" stroke="#FFC72C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" style="display:none"/>
+    <g id="buoy" style="display:none"><title></title><ellipse cy="14" rx="16" ry="5" fill="#0C6F80" opacity=".45"/><g class="rock"><path d="M-12 10q12 8 24 0l-4-18h-16z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/><path d="M-10.500 1h21l-1.500-6h-18z" fill="#E23B1E"/><path d="M0-8v-22" stroke="${N}" stroke-width="3"/><path class="flag" d="M1-30h16l-4 5 4 5h-16z" fill="#FFF6DF" stroke="${N}" stroke-width="2.500"/></g></g>
     <g id="rip" pointer-events="none"></g>
     <g class="gate hit" tabindex="0" role="button" aria-label="The Gate: ${keys} of ${NS} keys found" transform="translate(${M.gate})"><g class="bob">${gateArt(keys)}</g><text y="82" font-size="${M.f + 5}" class="lab">The Gate</text><text y="${82 + M.f + 3}" font-size="${M.f - 3}" class="lab2">${keys} of ${NS} keys</text></g>
     ${GC.subjects.map((s, i) => { const [x, y] = M.pos[i], r = radius(s, M.k), b = blob(r, i + 2), won = S.boss[s.id]?.won, t = GC.content[s.id], done = t ? t.topics.filter(t => S.cleared[t.id]).length : 0;
@@ -117,9 +134,10 @@ GC.drawMap = (host, onPick) => {
         ${done && !won ? `<g transform="translate(${-r * .95} ${-r * .35})"><path d="M0 14v-44" stroke="${N}" stroke-width="4"/><path d="M0-30h66v24h-66z" fill="#FFC72C" stroke="${N}" stroke-width="3"/><text x="33" y="-12" font-size="17" text-anchor="middle" class="sign">${done}/${t.topics.length}</text></g>` : ''}
         ${won ? `<g transform="translate(${-r * .95} ${-r * .2})"><path d="M0 14v-60" stroke="${N}" stroke-width="4"/><path d="M0-46h46l-10 12 10 12h-46z" fill="#E23B1E" stroke="${N}" stroke-width="3"/></g>` : ''}</g>
         <text y="${r * .72 + 38}" font-size="${M.f}" class="lab">${esc(s.short)}</text></g>`; }).join('')}
-    <g class="bottle hit" tabindex="0" role="button" aria-label="Message in a bottle: today's quick question" transform="translate(${M.bottle})"><circle r="44" fill="transparent"/><g class="rock"><path d="M-30 4q-4-12 8-14l22-4 4-8 14-3 3 12-12 4q4 12-8 15l-18 5q-10 2-13-7z" fill="#5FBF8F" stroke="${N}" stroke-width="3"/><path d="M-20 2l22-6 3 8-21 6z" fill="#FFF6DF"/><path d="M15-24l10-2 3 10-10 3z" fill="#B9783F" stroke="${N}" stroke-width="2.500"/></g></g>
+    <g class="bottle hit" tabindex="0" role="button" transform="translate(${M.bottle})">${bottleArt(!!S.bottle[GC.day()])}</g>
     <g class="whale hit" tabindex="0" role="button" aria-label="A whale with an exam tip" transform="translate(${M.whale})"><circle r="62" fill="transparent"/><g class="rock"><path d="M-60 8q4-38 50-38 46 0 60 30 6-22-6-34 14-2 20 10 8-14 20-12-4 20-22 24-2 34-48 34-50 2-74-14z" fill="#27517F"/><path d="M-58 12q30 10 56 8 34-2 48-14-6 20-40 22-42 2-64-16z" fill="#CFE6F2"/><circle cx="-34" cy="-4" r="4" fill="#fff"/><path class="spout" d="M-12-34q-2-16-16-18M-12-34q0-18 14-20M-12-32v-26" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><path d="M-72 22q18-8 36 0t36 0 36 0 36 0" stroke="#D8F6F2" stroke-width="5" fill="none" stroke-linecap="round"/></g>
     <g id="boat" pointer-events="none"><ellipse cy="20" rx="46" ry="9" fill="#0C6F80" opacity=".5"/><g class="rock" id="hull">${boats[GC.rank()]}</g></g></svg>`;
+  const bt = $('.bottle', host); bt.setAttribute('aria-label', bottleLabel(!!S.bottle[GC.day()])); wake(host);
   const boat = $('#boat', host), put = ([x, y]) => boat.setAttribute('transform', `translate(${x} ${y}) scale(${M.k})`);
   put(dock(at));
   const ripple = (x, y, big) => { if (GC.calm) return; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', big ? 26 : 12); c.setAttribute('class', 'ripple'); $('#rip', host).append(c); setTimeout(() => c.remove(), 900); };
