@@ -146,8 +146,9 @@ GC.toast = (big, small) => {
   GC.$('#toasts').append(t); setTimeout(() => t.remove(), 2600);
 };
 GC.dialog = (html, btn = 'Close', then) => {
-  GC.$('dialog')?.remove();
-  const d = document.createElement('dialog'); d.innerHTML = `<div class="dlg">${html}${btn ? `<button class="btn" data-x>${btn}</button>` : ''}<button class="x" data-x aria-label="Close">&times;</button></div>`;
+  /* only replace an earlier one of these; never other dialogs such as the plan drawer */
+  GC.$('dialog.gc-dlg')?.remove();
+  const d = document.createElement('dialog'); d.className = 'gc-dlg'; d.innerHTML = `<div class="dlg">${html}${btn ? `<button class="btn" data-x>${btn}</button>` : ''}<button class="x" data-x aria-label="Close">&times;</button></div>`;
   document.body.append(d); d.showModal();
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
   d.addEventListener('close', () => { d.remove(); then && then(); });

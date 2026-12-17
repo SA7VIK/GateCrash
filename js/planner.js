@@ -83,11 +83,24 @@ const drawerHTML = c => { const o = c.o, w = c.f.w, r = o.rec, changed = Object.
     <footer class="pl-dfoot"><button class="btn" type="button" data-pl="close">Done</button>${changed ? '<button class="linky" type="button" data-pl="reset">Back to the suggested plan</button>' : '<span class="small">Changes save as you make them.</span>'}</footer></div>`; };
 let drawer = null, pageRedraw = () => {};
 const paintDrawer = sel => { const c = GC.planCalc(); if (!drawer || !c) return; const y = $('.pl-dbody', drawer)?.scrollTop || 0; drawer.innerHTML = drawerHTML(c); $('.pl-dbody', drawer).scrollTop = y; if (sel) $(sel, drawer)?.focus({ preventScroll: true }); };
-const closeDrawer = () => { if (!drawer || !drawer.open || drawer.classList.contains('out')) return; drawer.classList.remove('in'); drawer.classList.add('out');
-  setTimeout(() => { drawer.classList.remove('out'); drawer.close(); $('#today [data-pl="open"]')?.focus({ preventScroll: true }); }, GC.calm ? 0 : 260); };
-const openDrawer = () => { if (!drawer) { drawer = document.createElement('dialog'); drawer.className = 'pl-drawer'; drawer.setAttribute('aria-labelledby', 'pl-dh'); document.body.append(drawer); bind(drawer);
-    drawer.addEventListener('cancel', e => { e.preventDefault(); closeDrawer(); }); drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); }); addEventListener('hashchange', () => drawer.open && drawer.close()); }
-  paintDrawer(); drawer.showModal(); $('.chip.on', drawer)?.focus({ preventScroll: true }); requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.add('in'))); };
+/* the drawer has one state at a time: closed, opening, open or closing. Every way in or out goes through here */
+let dState = 'closed', dTimer = 0, dRaf = 0;
+const SLIDE = () => GC.calm ? 0 : 260;
+const settle = () => { clearTimeout(dTimer); cancelAnimationFrame(dRaf); };
+const finishClose = (refocus = true) => { settle(); dState = 'closed'; if (!drawer) return; drawer.classList.remove('in'); if (drawer.open) drawer.close(); if (refocus) $('#today [data-pl="open"]')?.focus({ preventScroll: true }); };
+const closeDrawer = () => { if (dState === 'closed' || dState === 'closing') return; settle(); dState = 'closing'; drawer.classList.remove('in'); dTimer = setTimeout(finishClose, SLIDE()); };
+const makeDrawer = () => { drawer = document.createElement('dialog'); drawer.className = 'pl-drawer'; drawer.setAttribute('aria-labelledby', 'pl-dh'); bind(drawer);
+  drawer.addEventListener('cancel', e => { e.preventDefault(); closeDrawer(); });
+  drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); });
+  /* closed some other way (the browser, or leaving the page): keep the state honest */
+  drawer.addEventListener('close', () => { if (dState !== 'closed') finishClose(false); });
+  addEventListener('hashchange', () => { if (dState !== 'closed') finishClose(false); }); };
+const openDrawer = () => { if (!drawer) makeDrawer(); if (!drawer.isConnected) document.body.append(drawer);
+  if (dState === 'open' || dState === 'opening') return;
+  if (dState === 'closing') { settle(); dState = 'open'; drawer.classList.add('in'); return; }
+  paintDrawer(); drawer.showModal(); dState = 'opening'; $('.chip.on', drawer)?.focus({ preventScroll: true });
+  dRaf = requestAnimationFrame(() => { dRaf = requestAnimationFrame(() => { drawer.classList.add('in'); dTimer = setTimeout(() => { if (dState === 'opening') dState = 'open'; }, SLIDE()); }); }); };
+GC.planDrawerState = () => dState;
 GC.planDrawerClose = closeDrawer;
 
 /* ---------- today ---------- */

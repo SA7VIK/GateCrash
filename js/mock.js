@@ -65,7 +65,7 @@ const paper = app => { const st = S(), R = st.mockRun, Q = R.ids.map(GC.qById), 
   draw(); scrollTo(0, 0); };
 
 /* ---- marking ---- */
-const finish = (app, late) => { const st = S(), R = st.mockRun; if (!R) return; GC.leaveMock(); GC.$('dialog')?.close();
+const finish = (app, late) => { const st = S(), R = st.mockRun; if (!R) return; GC.leaveMock(); GC.$('dialog.gc-dlg')?.close();
   const Q = R.ids.map(GC.qById), P = GC.qParts(), K = KIND[R.k]; let sc = 0, tot = 0, neg = 0, right = 0, wrong = 0; const by = {};
   const rows = Q.map(q => { const v = R.V[q.id], ok = v != null && GC.isRight(q, v), m = v == null ? 0 : ok ? q.m : q.t === 'mcq' ? -q.m / 3 : 0, w = GC.qHome(q.id), s = w ? w.s : null;
     sc += m; tot += q.m; if (m < 0) neg += m; if (v != null) ok ? right++ : wrong++; if (s) { const b = by[s.id] || (by[s.id] = [0, 0, 0, 0]); b[0] += m; b[1] += q.m; b[2] += ok ? 1 : 0; b[3]++; } return { q, v, ok, m, w }; });
