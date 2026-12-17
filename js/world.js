@@ -73,9 +73,10 @@ const gateArt = keys => `
 /* ---- layout per width ---- */
 const order = GC.subjects.map(s => s.id);
 const lay = {
-  /* wide: three tidy rows that snake to the Gate. Bottom row left to right, up the right side, middle row right to left, top row on to the Gate. The top-left corner stays free for the title */
-  wide: { w: 1600, h: 935, f: 24, pos: [[150, 792], [400, 792], [652, 792], [905, 792], [1160, 792], [1420, 780], [1430, 500], [1170, 500], [910, 500], [745, 235], [1000, 235], [1245, 235]], gate: [1470, 205], bottle: [690, 500], whale: [1090, 370], moon: [870, 74], k: 1.04 },
-  mid: { w: 1000, h: 1390, f: 26, pos: [[190, 185], [500, 185], [810, 185], [810, 455], [500, 455], [190, 455], [190, 725], [500, 725], [810, 725], [810, 995], [500, 995], [190, 995]], gate: [500, 1255], bottle: [345, 330], whale: [655, 600], moon: [655, 72], k: 1.02 },
+  /* wide: a winding lane, bottom row left to right, up the right side, middle row back to the left, then up and on to the Gate.
+     Islands step up and down inside each row so the lane has to twist; the top-left corner stays free for the title */
+  wide: { w: 1600, h: 935, f: 24, pos: [[150, 800], [385, 735], [615, 805], [850, 730], [1085, 805], [1335, 740], [1460, 520], [1215, 470], [975, 540], [745, 470], [880, 225], [1140, 185]], gate: [1450, 190], bottle: [640, 668], whale: [1040, 372], moon: [960, 70], k: 1.02 },
+  mid: { w: 1000, h: 1420, f: 26, pos: [[180, 170], [500, 225], [815, 165], [815, 475], [500, 420], [180, 480], [180, 760], [500, 705], [815, 765], [815, 1045], [500, 990], [180, 1050]], gate: [500, 1290], bottle: [345, 335], whale: [660, 600], moon: [660, 64], k: 1.02 },
   tall: { w: 720, h: 2150, f: 31, pos: [[190, 210], [530, 300], [190, 500], [530, 590], [190, 790], [530, 880], [190, 1080], [530, 1170], [190, 1370], [530, 1460], [190, 1660], [530, 1750]], gate: [210, 1990], bottle: [380, 130], whale: [540, 1985], moon: [610, 92], k: 1.12 }
 };
 const radius = (s, k) => (34 + (s.size || s.avg) * 3.9) * k; /* size: a smaller island where many marks would crowd the map */
@@ -101,7 +102,11 @@ const wake = host => { const p = $('#wake', host); if (!p) return; const V = GC.
   b.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${M.k})`); b.classList.toggle('passed', ahead); b.style.display = '';
   $('title', b).textContent = ahead ? 'The steady-pace buoy. You are on course.' : `The steady-pace buoy. About ${V.perDay} topic${V.perDay === 1 ? '' : 's'} a day reaches it.`; };
 
-let M, at, sailing = false, raf;
+let M, at, sailing = false, raf, stops = [];
+/* one smooth lane through every stop: a Catmull-Rom curve written as cubic Béziers, so turns swing wide like a ship rounding a headland */
+const f = v => v.toFixed(1);
+const lane = P => P.slice(0, -1).map((b, k) => { const a = P[k - 1] || b, c = P[k + 1], d = P[k + 2] || c, t = 1 / 5;
+  return `C${f(b[0] + (c[0] - a[0]) * t)} ${f(b[1] + (c[1] - a[1]) * t)} ${f(c[0] - (d[0] - b[0]) * t)} ${f(c[1] - (d[1] - b[1]) * t)} ${f(c[0])} ${f(c[1])}`; });
 const dock = i => { const [x, y] = M.pos[i], r = radius(GC.subjects[i], M.k); return [x + r * 1.02, y + r * .62]; };
 
 GC.drawMap = (host, onPick) => {
@@ -111,8 +116,7 @@ GC.drawMap = (host, onPick) => {
     if (dx) M = { ...lay.wide, w: vw, dx, pos: lay.wide.pos.map(mv), gate: mv(lay.wide.gate), bottle: mv(lay.wide.bottle), whale: mv(lay.wide.whale), moon: mv(lay.wide.moon) }; }
   const S = GC.state(), keys = Object.values(S.boss).filter(b => b.won).length;
   at = Math.max(0, order.indexOf(S.pos));
-  const pts = [...M.pos.map((_, i) => dock(i)), [M.gate[0], M.gate[1] + 70]];
-  const route = pts.map((p, i) => (i ? 'L' : 'M') + p.map(v => v | 0).join(' ')).join('');
+  const pts = [...M.pos.map((_, i) => dock(i)), [M.gate[0], M.gate[1] + 70]], segs = lane(pts), route = 'M' + pts[0].map(f).join(' ') + segs.join('');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const [mx, my] = String(M.moon).split(/[ ,]+/).map(Number), busy = (x, y) => (M.w > 1200 && x < 640 + (M.dx || 0) && y < 660) || Math.hypot(x - mx, y - my) < 92; /* keep the title and the moon free */
   const waves = Array.from({ length: M.w * M.h / 40000 | 0 }, () => { const x = rnd() * M.w | 0, y = rnd() * M.h | 0; return busy(x, y) || busy(x + 36, y) ? '' : `<path d="M${x} ${y}q9-8 18 0t18 0"/>`; }).join('');
@@ -121,7 +125,7 @@ GC.drawMap = (host, onPick) => {
     <rect width="${M.w}" height="${M.h}" fill="url(#sea)" id="water"/>
     <g class="nightsky" pointer-events="none"><g transform="translate(${M.moon})"><circle r="66" fill="#FFE9A8" opacity=".12"/><circle r="50" fill="#FFE9A8" opacity=".16"/><path d="M16-34A36 36 0 1 0 34 16 29 29 0 0 1 16-34z" fill="#FFE9A8"/></g>${Array.from({ length: M.w * M.h / 42000 | 0 }, (_, i) => { const x = (i * 397 + 120) % M.w, y = (i * 613 + 60) % M.h, r = 3 + i % 3; return busy(x, y) ? '' : `<path d="M${x} ${y - r * 1.6}q${r * .3} ${r * 1.3} ${r * 1.6} ${r * 1.6}-${r * 1.3} ${r * .3}-${r * 1.6} ${r * 1.6}-${r * .3}-${r * 1.3}-${r * 1.6}-${r * 1.6} ${r * 1.3}-${r * .3} ${r * 1.6}-${r * 1.6}z" fill="#FFF3CF" opacity="${.35 + i % 4 * .15}"/>`; }).join('')}</g>
     <g stroke="#fff" stroke-opacity=".38" stroke-width="3" fill="none" stroke-linecap="round" pointer-events="none">${waves}</g>
-    <path d="${route}" fill="none" stroke="#FFF6DF" stroke-width="5" stroke-dasharray="2 15" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+    <path id="lane" d="${route}" fill="none" stroke="#FFF6DF" stroke-width="5" stroke-dasharray="2 15" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
     <path id="wake" d="${route}" fill="none" stroke="#FFC72C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" style="display:none"/>
     <g id="buoy" style="display:none"><title></title><ellipse cy="14" rx="16" ry="5" fill="#0C6F80" opacity=".45"/><g class="rock"><path d="M-12 10q12 8 24 0l-4-18h-16z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/><path d="M-10.500 1h21l-1.500-6h-18z" fill="#E23B1E"/><path d="M0-8v-22" stroke="${N}" stroke-width="3"/><path class="flag" d="M1-30h16l-4 5 4 5h-16z" fill="#FFF6DF" stroke="${N}" stroke-width="2.500"/></g></g>
     <g id="rip" pointer-events="none"></g>
@@ -141,15 +145,17 @@ GC.drawMap = (host, onPick) => {
   const boat = $('#boat', host), put = ([x, y]) => boat.setAttribute('transform', `translate(${x} ${y}) scale(${M.k})`);
   put(dock(at));
   const ripple = (x, y, big) => { if (GC.calm) return; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', big ? 26 : 12); c.setAttribute('class', 'ripple'); $('#rip', host).append(c); setTimeout(() => c.remove(), 900); };
+  /* where each stop sits along the lane, so the boat can sail the same curve the map draws */
+  { const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); $('defs', host).append(tmp); let acc = 0; stops = [0];
+    segs.forEach((c, k) => { tmp.setAttribute('d', `M${pts[k].map(f).join(' ')}${c}`); acc += tmp.getTotalLength(); stops.push(acc); }); tmp.remove(); }
   const sail = (i, then) => {
     cancelAnimationFrame(raf); if (i === at || GC.calm) { at = i; put(dock(i)); return then(); }
-    const p = [dock(at)], dir = i > at ? 1 : -1; for (let k = at; k !== i; k += dir) p.push(dock(k + dir));
-    const len = p.slice(1).map((q, k) => Math.hypot(q[0] - p[k][0], q[1] - p[k][1])), tot = len.reduce((a, b) => a + b, 0), T = Math.min(1900, 500 + tot * .9), t0 = performance.now(); let last = 0;
+    const lp = $('#lane', host), from = stops[at], to = stops[i], tot = Math.abs(to - from), T = Math.min(2200, 500 + tot * .8), t0 = performance.now(); let last = 0, px = null;
     GC.sfx('splash'); at = i; then();
     const go = now => {
-      let t = Math.min(1, (now - t0) / T); t = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; let d = t * tot, k = 0; while (k < len.length - 1 && d > len[k]) d -= len[k++];
-      const f = len[k] ? d / len[k] : 1, x = p[k][0] + (p[k + 1][0] - p[k][0]) * f, y = p[k][1] + (p[k + 1][1] - p[k][1]) * f; put([x, y]);
-      $('#hull', host).setAttribute('transform', p[k + 1][0] < p[k][0] ? 'scale(-1 1)' : ''); if (now - last > 110) { last = now; ripple(x, y + 18); }
+      let t = Math.min(1, (now - t0) / T); t = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; const q = lp.getPointAtLength(from + (to - from) * t); put([q.x, q.y]);
+      if (px != null && Math.abs(q.x - px) > .3) $('#hull', host).setAttribute('transform', q.x < px ? 'scale(-1 1)' : ''); px = q.x;
+      if (now - last > 110) { last = now; ripple(q.x, q.y + 18); }
       if (t < 1) raf = requestAnimationFrame(go);
     }; raf = requestAnimationFrame(go);
   };
