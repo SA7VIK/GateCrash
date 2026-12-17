@@ -748,3 +748,21 @@ html[data-theme=dark] .px-panel{color:#E9EFFB}html[data-theme=dark] .px-panel :i
 html[data-theme=dark] .voy-plan{border-top-color:#4A5F8C}html[data-theme=dark] .pl-bar{background:#111C36;border-color:#B4C3E2}html[data-theme=dark] .pl-key i{border-color:#B4C3E2}
 html[data-theme=dark] .pl-drawer{background:#16233F;color:#E9EFFB;border-color:#4A5F8C;--ink:#E9EFFB}html[data-theme=dark] .pl-drawer .btn{--ink:#14284B}html[data-theme=dark] .pl-dprev{background:#1B2946;border-color:#4A5F8C}html[data-theme=dark] .pl-dfoot{background:#16233F;border-top-color:#4A5F8C}
 html[data-theme=dark] .pl-drawer .chip:not(.on){background:transparent;color:#E9EFFB;border-color:#B4C3E2}html[data-theme=dark] .pl-drawer .pl-step,html[data-theme=dark] .pl-drawer .pl-tog{border-top-color:#4A5F8C}
+/* exam hall: practice papers and the real ones side by side */
+.mx-kinds{max-width:none;grid-template-columns:repeat(3,minmax(0,1fr))}.mx-realcard{background:#FFF6DF!important}.mx-real{display:none}
+@media(max-width:1000px){.mx-kinds{grid-template-columns:minmax(0,1fr)}}
+html[data-theme=dark] .mx-realcard{background:#2A2A1E!important}
+/* real papers, grouped by year */
+.px-years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.px-year{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:18px 20px 12px}.px-year h2{font-size:34px;line-height:1}.px-org{font-size:15px;opacity:.75;margin-top:4px}
+.px-year ul{list-style:none;padding:0;margin:12px 0 0}.px-year li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:2px solid #14284B1a}
+.px-year li div{display:flex;flex-direction:column}.px-year li b{font-size:17px}.px-year li span{font-size:14px;opacity:.75}.px-year .btn{flex:none}
+@media(max-width:1000px){.px-years{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.px-years{grid-template-columns:minmax(0,1fr)}}
+html[data-theme=dark] .px-year{background:#16233F;border-color:#4A5F8C;color:#E9EFFB}html[data-theme=dark] .px-year li{border-top-color:#4A5F8C}
+/* phones: the crew and the ships take less scrolling */
+@media(max-width:620px){.crew-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}.crew-grid .crewpic{width:64px;height:64px}.crew-grid b{font-size:14px}.crew-grid span{font-size:12.5px}
+  .ships{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 8px}}
+.pl-list li.next{border-color:var(--ink);box-shadow:0 3px 0 #14284B26}html[data-theme=dark] .pl-list li.next{border-color:#B4C3E2}
+/* buttons are yellow or white in both themes, so their text and edge stay dark ink everywhere */
+html[data-theme=dark] .btn{--ink:#14284B}
+html[data-theme=dark] body .boss{background:#1A2742;color:#E9EFFB}

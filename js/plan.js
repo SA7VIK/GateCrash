@@ -20,7 +20,7 @@ GC.focus = () => { const st = S(), out = [], V = GC.voyage && GC.voyage(), late 
       out.push({ s, t, p, tried: tried.length, first, acc, miss, know, worth, gain: worth * (1 - know) * sink * tri, fresh }); } }
   return out.sort((a, b) => b.gain - a.gain); };
 const m1 = x => x < .95 ? 'about ' + (Math.round(x * 10) / 10).toString() : 'about ' + Math.round(x);
-const reason = f => { const w = `worth ${m1(f.worth)} mark${f.worth >= 1.05 ? 's' : ''} in a paper`;
+const reason = f => { const mv = m1(f.worth), w = `worth ${mv} mark${mv === 'about 1' ? '' : 's'} in a paper`;
   if (f.fresh) return `Not started yet, and ${w}${f.t.hot ? '. GATE asks it often' : ''}.`;
   if (f.acc != null && f.acc < .6) return `${f.first} of ${f.tried} right on the first try. It is ${w}.`;
   if (f.miss) return `${per(f.miss)} from here wait in your mistake book. It is ${w}.`;
