@@ -1,0 +1,93 @@
+/* Mastery: a week after an island's exam is won, a trial of ten questions from memory opens. Eight right earns the island's gold star,
+   200 XP, and one sailor from that island joins your crew. Gold stars, not XP, lead to the two honours past the last ship. */
+{
+const { $, esc } = GC, S = () => GC.state(), K = '#14284B', W = '#fff';
+const WAIT = 7, AGAIN = 3, PASS = 8, LEN = 10, STARXP = 200;
+const F = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const eye = (x, y, r = 4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${W}" ${F}/><circle cx="${x + r * .25}" cy="${y + r * .1}" r="${r * .45}" fill="${K}"/>`;
+const smile = (x, y, w = 6) => `<path d="M${x - w} ${y}q${w} ${w * .8} ${w * 2} 0" fill="none" ${F}/>`;
+
+/* one sailor per island, drawn as a head in a -40..40 box, facing the viewer */
+GC.crew = {
+  pds: { name: 'Pinch', kind: 'crab', job: 'rigs the sails and never drops a crate', art: `<path d="M-30-8q-10-10-2-18l6 6 4-8q10 8-2 20z" fill="#E23B1E" ${F}/><path d="M30-8q10-10 2-18l-6 6-4-8q-10 8 2 20z" fill="#E23B1E" ${F}/><path d="M-20 18l-10 8M-16 22l-6 10M20 18l10 8M16 22l6 10" ${F}/><ellipse cy="10" rx="22" ry="15" fill="#E23B1E" ${F}/><path d="M-6-2l-3-14M6-2l3-14" ${F}/>${eye(-9, -18, 5)}${eye(9, -18, 5)}${smile(0, 12, 6)}<path d="M-14 4h4M10 4h4" stroke="#FF8A6B" stroke-width="4" stroke-linecap="round"/>` },
+  algo: { name: 'Dash', kind: 'hare', job: 'keeps the lookout and knows the shortest way', art: `<path d="M-14-4q-10-30-2-36 8 4 6 34zM14-4q10-30 2-36-8 4-6 34z" fill="#F2E6D8" ${F}/><path d="M-11-10q-5-18-1-24M11-10q5-18 1-24" stroke="#F3A6B5" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cy="12" rx="19" ry="18" fill="#F2E6D8" ${F}/><path d="M-19 4h38" stroke="#E23B1E" stroke-width="7"/>${eye(-8, 4, 6)}${eye(8, 4, 6)}<path d="M-3 16l3 3 3-3z" fill="#F3A6B5" ${F}/>${smile(0, 22, 5)}` },
+  dm: { name: 'Woolly', kind: 'sheep', job: 'counts everything twice, just to be sure', art: `<path d="M-24-2q-10-8-2-16-4-12 10-14 6-10 16-4 10-6 16 4 14 2 10 14 8 8-2 16z" fill="${W}" ${F}/><path d="M-20 2l-12-4 4 10zM20 2l12-4-4 10z" fill="${K}" ${F}/><path d="M-14 0q-2 30 14 30t14-30q-2-6-14-6t-14 6z" fill="${K}"/><path d="M-10-14q10-8 20 0" fill="none" stroke="#E8E8EE" stroke-width="3"/><circle cx="-6" cy="8" r="3.6" fill="${W}"/><circle cx="6" cy="8" r="3.6" fill="${W}"/><circle cx="-5.400" cy="8.500" r="1.600" fill="${K}"/><circle cx="6.600" cy="8.500" r="1.600" fill="${K}"/><path d="M-4 19q4 3 8 0" fill="none" stroke="${W}" stroke-width="2.4" stroke-linecap="round"/>` },
+  toc: { name: 'Beep', kind: 'robot', job: 'answers only yes or no, and is always right', art: `<path d="M0-16v-12" ${F}/><circle cy="-30" r="5" fill="#E23B1E" ${F}/><rect x="-22" y="-16" width="44" height="36" rx="9" fill="#FFD98A" ${F}/><path d="M14-16h1q7 0 7 9v18q0 9-7 9h-1z" fill="#E0A63C"/><rect x="-22" y="-16" width="44" height="36" rx="9" fill="none" ${F}/>${eye(-9, 0, 6)}${eye(9, 0, 6)}<rect x="-8" y="12" width="16" height="4" rx="2" fill="${K}"/><path d="M-12 20v8h24v-8" fill="#E8B04A" ${F}/>` },
+  cd: { name: 'Ember', kind: 'dragon', job: 'translates every shout into a quiet word', art: `<path d="M-14-14l-6-14 12 8zM14-14l6-14-12 8z" fill="#FFC72C" ${F}/><ellipse cy="2" rx="20" ry="18" fill="#5FAF5A" ${F}/><ellipse cy="12" rx="13" ry="8" fill="#9AD27E" ${F}/><circle cx="-4" cy="11" r="1.600" fill="${K}"/><circle cx="4" cy="11" r="1.600" fill="${K}"/>${eye(-8, -4, 5)}${eye(8, -4, 5)}<path d="M-24 20l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6v12h-48z" fill="${W}" ${F}/>` },
+  dl: { name: 'Wick', kind: 'cat', job: 'lights the lanterns when the sun goes down', art: `<circle cx="27" cy="12" r="12" fill="#FFE27A" opacity=".55"/><path d="M-18-6l-4-22 14 10zM18-6l4-22-14 10z" fill="#F0A04B" ${F}/><ellipse cy="6" rx="20" ry="18" fill="#F0A04B" ${F}/><path d="M-4-12v6M4-12v6M0-12v8" stroke="#C26A1F" stroke-width="3" stroke-linecap="round"/>${eye(-8, 2, 5)}${eye(8, 2, 5)}<path d="M-2 11h4l-2 3z" fill="#E23B1E" ${F}/><path d="M-6 16q6 4 12 0M-24 10h-10M-24 15l-9 3M24 10h3" fill="none" ${F}/><rect x="22" y="6" width="10" height="13" rx="2" fill="#FFE27A" ${F}/><path d="M21 6h12M27 6v-5" ${F}/>` },
+  coa: { name: 'Cog', kind: 'beaver', job: 'keeps the engine room running on time', art: `<circle cx="-16" cy="-6" r="6" fill="#8A5A34" ${F}/><circle cx="16" cy="-6" r="6" fill="#8A5A34" ${F}/><ellipse cy="8" rx="20" ry="19" fill="#A66A3C" ${F}/><path d="M-20-6q0-20 20-20t20 20z" fill="#FFC72C" ${F}/><path d="M-26-6h52" ${F}/><ellipse cy="15" rx="11" ry="8" fill="#D9A066" ${F}/>${eye(-8, 2, 4.500)}${eye(8, 2, 4.500)}<ellipse cy="11" rx="4" ry="3" fill="${K}"/><path d="M-4 18h8v7h-8z" fill="${W}" ${F}/><path d="M0 18v7" stroke="${K}" stroke-width="2"/>` },
+  os: { name: 'Pip', kind: 'penguin', job: 'finds every guest a cabin, and nobody waits forever', art: `<ellipse cy="8" rx="21" ry="22" fill="#1E2A4A" ${F}/><path d="M-14 12q0-14 14-14t14 14q0 16-14 16t-14-16z" fill="${W}"/>${eye(-7, 6, 4.500)}${eye(7, 6, 4.500)}<path d="M-5 13l5 6 5-6z" fill="#F58A1F" ${F}/><path d="M-12-12l2-12h20l2 12z" fill="#E23B1E" ${F}/><path d="M-11-17h22" stroke="#FFC72C" stroke-width="4"/>` },
+  db: { name: 'Inky', kind: 'bookworm', job: 'knows which shelf every book belongs on', art: `<path d="M-30 30h36l2-12h-36z" fill="#2E9C86" ${F}/><path d="M-26 22h30" stroke="#FFF6DF" stroke-width="3"/><circle cx="-14" cy="14" r="8" fill="#8CC152" ${F}/><circle cx="-2" cy="8" r="9" fill="#8CC152" ${F}/><circle cx="8" cy="-4" r="16" fill="#9CD15F" ${F}/><circle cx="2" cy="-6" r="6" fill="${W}" ${F}/><circle cx="16" cy="-6" r="6" fill="${W}" ${F}/><path d="M8-6h2" ${F}/><circle cx="3" cy="-6" r="2.200" fill="${K}"/><circle cx="17" cy="-6" r="2.200" fill="${K}"/>${smile(9, 4, 4)}<path d="M4-20l-4-8M12-20l4-8" ${F}/>` },
+  ga: { name: 'Haggle', kind: 'parrot', job: 'checks every sum before you pay', art: `<path d="M-20-10q0-22 20-22t20 22q-10 6-20 6t-20-6z" fill="#B8409C" ${F}/><circle cy="-22" r="4" fill="#FFC72C" ${F}/><ellipse cy="8" rx="18" ry="18" fill="#E23B1E" ${F}/>${eye(-7, 2, 4.500)}${eye(7, 2, 4.500)}<path d="M-6 10q6-4 12 0q2 10-6 16q-2-8-6-16z" fill="#FFC72C" ${F}/><path d="M-16 10q-12 8-6 22 10-4 10-18zM16 10q12 8 6 22-10-4-10-18z" fill="#12805C" ${F}/>` },
+  cn: { name: 'Gulp', kind: 'pelican', job: 'carries the post and sends it again if it gets lost', art: `<path d="M-22 32q-4-24 8-34 14 4 14 34z" fill="${W}" ${F}/><circle cx="-10" cy="-12" r="15" fill="${W}" ${F}/>${eye(-12, -16, 4.500)}<path d="M2-12q16 22 32-2-6 26-22 22q-8-2-10-20z" fill="#FFC072" ${F}/><path d="M0-18l34 6-34 6z" fill="#F58A1F" ${F}/><rect x="11" y="-1" width="13" height="9" rx="1" fill="#FFF6DF" ${F}/><path d="M11-1l6.500 5 6.500-5" fill="none" stroke="${K}" stroke-width="2"/>` },
+  em: { name: 'Hoot', kind: 'owl', job: 'reads the stars and the odds', art: `<path d="M-18-12l-4-16 12 8zM18-12l4-16-12 8z" fill="#7A57AE" ${F}/><ellipse cy="6" rx="22" ry="22" fill="#9A78C9" ${F}/><ellipse cy="16" rx="12" ry="10" fill="#EDE4F7"/><circle cx="-9" cy="0" r="9" fill="#FFE27A" ${F}/><circle cx="9" cy="0" r="9" fill="#FFE27A" ${F}/><circle cx="-8" cy="1" r="4" fill="${K}"/><circle cx="10" cy="1" r="4" fill="${K}"/><circle cx="-7" cy="-1" r="1.400" fill="${W}"/><circle cx="11" cy="-1" r="1.400" fill="${W}"/><path d="M-3 8l3 6 3-6z" fill="#F58A1F" ${F}/><path d="M26-24l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" fill="#FFC72C"/>` }
+};
+const tint = (hex, a = .28) => { const n = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return '#' + n.map(v => Math.round(255 - (255 - v) * a).toString(16).padStart(2, '0')).join(''); };
+/* a round portrait. on: recruited, otherwise a dark shape waiting */
+GC.crewPic = (id, size = 84, on = true) => { const c = GC.crew[id], s = GC.sub(id); if (!c || !s) return '';
+  return `<svg class="crewpic${on ? '' : ' off'}" viewBox="-42 -42 84 84" width="${size}" height="${size}" ${on ? `role="img" aria-label="${c.name} the ${c.kind}"` : 'aria-hidden="true"'}><circle r="39" fill="${on ? tint(s.col) : '#C9D3DE'}" stroke="${K}" stroke-width="3"/><g transform="translate(0 4) scale(.88)"${on ? '' : ' class="shade"'}>${c.art}</g></svg>`; };
+/* just the head, for standing on the deck of the boat */
+GC.crewHead = (id, x, y, k) => GC.crew[id] ? `<g transform="translate(${x} ${y}) scale(${k})">${GC.crew[id].art}</g>` : '';
+
+/* ---------- the rules ---------- */
+const dn = ts => { const d = new Date(ts); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
+const when = n => { const d = new Date(); d.setDate(d.getDate() + (n - GC.dayN())); return n - GC.dayN() === 1 ? 'tomorrow' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }); };
+const M = () => S().mastery || (S().mastery = {});
+GC.gold = id => !!(S().mastery?.[id]?.gold);
+GC.golds = () => GC.subjects.filter(s => GC.gold(s.id)).length;
+GC.crewIds = () => GC.subjects.filter(s => GC.gold(s.id)).map(s => s.id).sort((a, b) => M()[a].gold - M()[b].gold);
+/* state: none (exam not won), wait (opens on a day), open, gold */
+GC.trialState = id => { const b = S().boss[id], m = M()[id] || {}; if (m.gold) return { k: 'gold', m }; if (!b?.won) return { k: 'none', m };
+  const from = Math.max(b.at ? dn(b.at) + WAIT : 0, m.last != null ? m.last + AGAIN : 0); return from > GC.dayN() ? { k: 'wait', from, m } : { k: 'open', m }; };
+GC.trialsOpen = () => GC.subjects.filter(s => GC.content[s.id] && GC.trialState(s.id).k === 'open');
+GC.starXP = () => GC.golds() * STARXP;
+
+/* honours past the last ship, counted in gold stars */
+GC.honours = [{ n: 6, name: 'Admiral of the Fleet' }, { n: 12, name: 'Gatekeeper' }];
+GC.title = () => { const g = GC.golds(); let t = null; for (const h of GC.honours) if (g >= h.n) t = h.name; return t || GC.ranks[GC.rank()].name; };
+
+/* ---------- the block on each island page ---------- */
+GC.trialBlock = sub => { const c = GC.crew[sub.id], st = GC.trialState(sub.id), m = st.m;
+  if (!c || st.k === 'none') return '';
+  const pic = GC.crewPic(sub.id, 150, st.k === 'gold');
+  const body = st.k === 'gold' ? `<h2>Gold star</h2><p>You knew it a week later, from memory. ${esc(c.name)} the ${c.kind} sails with you now, and ${c.job}.</p><p class="small">Best trial: ${m.best} of ${LEN}.</p><a class="btn ghost" href="#${sub.id}-trial">Practise the trial again</a>`
+    : st.k === 'wait' ? `<h2>Mastery trial</h2><p>Ten questions from all over ${esc(sub.place)}, answered from memory. Get ${PASS} right for the gold star, ${STARXP} XP, and ${esc(c.name)} the ${c.kind} joins your crew.</p><p class="lockline">${m.best != null ? `Best so far: <b>${m.best} of ${LEN}</b>. ` : ''}It opens <b>${when(st.from)}</b>. ${m.best != null ? 'Read your mistake book until then.' : 'A week’s gap is the point: it checks what stays.'}</p>`
+    : `<h2>Mastery trial</h2><p>Ten questions from all over ${esc(sub.place)}, answered from memory. Get ${PASS} right for the gold star, ${STARXP} XP, and ${esc(c.name)} the ${c.kind} joins your crew.</p>${m.best != null ? `<p class="small">Best so far: ${m.best} of ${LEN}.</p>` : ''}<a class="btn" href="#${sub.id}-trial">Start the mastery trial</a><p class="small">Once you check your first answer, the try counts. A missed trial opens again ${AGAIN} days later.</p>`;
+  return `<section class="trial ${st.k}"><div class="wrap trial-in"><div class="trial-pic">${pic}</div><div>${body}</div></div></section>`; };
+
+/* ---------- the trial ---------- */
+GC.trialPage = (app, sub) => { const c = GC.content[sub.id], st = GC.trialState(sub.id), practice = st.k === 'gold', mate = GC.crew[sub.id];
+  if (!(st.k === 'open' || practice)) { location.hash = sub.id; return; }
+  const hard = t => { const h = t.qs.filter(q => q.d !== 'easy'); return h.length ? h : t.qs; };
+  let qs = GC.shuffle(c.topics).slice(0, 7).map(t => GC.shuffle(hard(t))[0]).filter(Boolean); qs = [...qs, ...GC.shuffle(c.bossQs).slice(0, LEN - qs.length)];
+  if (qs.length < LEN) qs = [...qs, ...GC.shuffle(c.topics.flatMap(t => t.qs).filter(q => !qs.includes(q))).slice(0, LEN - qs.length)];
+  qs = GC.shuffle(qs).slice(0, LEN);
+  const P = GC.qParts(); let i = 0, right = 0, done = false, v = null, ok = null, counted = false; const got = [];
+  const top = (h, sub2) => `<section class="quest-top trial-top"><div class="wrap"><a class="back" href="#${sub.id}">Back to ${esc(sub.place)}</a><h1>${h}</h1>${sub2}</div></section>`;
+  const end = () => { const n = GC.dayN(), was = GC.gold(sub.id), win = right >= PASS && !practice, h0 = GC.title();
+    if (!practice) GC.earn(s => { const x = (s.mastery || (s.mastery = {}))[sub.id] || {}; x.best = Math.max(x.best ?? 0, right); x.last = n; if (win && !x.gold) x.gold = Date.now(); s.mastery[sub.id] = x; }, win ? 'Gold star' : '');
+    else { const x = M()[sub.id]; x.best = Math.max(x.best ?? 0, right); GC.save(); }
+    const h1 = GC.title();
+    app.innerHTML = top(win ? 'Gold star!' : practice ? 'Practice done' : 'Not this time', `<p class="mk-count">${right} of ${LEN} right${practice ? '' : `. You needed ${PASS}.`}</p>`) +
+      `<section class="quest"><div class="wrap trial-end">${win ? `<div class="trial-pic">${GC.crewPic(sub.id, 170)}</div><div><h2>${esc(mate.name)} the ${mate.kind} joins your crew</h2><p>${esc(mate.name)} ${mate.job}. Look for ${esc(mate.name)} on your boat and in your logbook.</p>${h1 !== h0 ? `<p class="big">You are now <b>${esc(h1)}</b>.</p>` : ''}`
+        : `<div><p>${practice ? 'Your gold star stays, whatever the score.' : `The questions you missed are in your mistake book. The trial opens again ${when(n + AGAIN)}, with new questions.`}</p>`}
+        <div class="row"><a class="btn" href="#${sub.id}">Back to ${esc(sub.place)}</a><a class="btn ghost" href="#logbook">See my crew</a></div></div></div></section>`;
+    if (win) { GC.sfx('win'); GC.confetti(150); } scrollTo(0, 0); };
+  const draw = focus => { if (i >= qs.length) return end(); const q = qs[i];
+    app.innerHTML = top(`${practice ? 'Practice trial' : 'Mastery trial'}: ${esc(sub.place)}`, `<p class="mk-count">Question ${i + 1} of ${LEN}. Right so far: ${right}. ${practice ? '' : `${PASS} wins the gold star.`}</p><div class="trial-pips" aria-hidden="true">${qs.map((_, k) => `<i class="${k < i || (k === i && done) ? (k === i ? (ok ? 'ok' : 'no') : (got[k] ? 'ok' : 'no')) : k === i ? 'now' : ''}"></i>`).join('')}</div>`) +
+      `<section class="quest"><div class="wrap"><form class="sheet-q ${done ? (ok ? 'ok' : 'no') : ''}">${P.qBody(q, v, done, 't-' + q.id)}<div class="res" aria-live="polite">${done ? (ok ? `<h3>Right</h3><p>${q.e}</p>` : `<h3>The answer is ${P.rich(P.ansText(q))}</h3><p>${q.e}</p><p class="small">It goes into your mistake book.</p>`) : ''}</div><div class="row">${done ? `<button class="btn" type="button" data-n>${i === LEN - 1 ? 'See my result' : 'Next question'}</button>` : '<button class="btn">Check my answer</button>'}</div></form></div></section>`;
+    if (focus) $('.row .btn', app)?.focus({ preventScroll: true }); };
+  app.onsubmit = e => { e.preventDefault(); if (done) return; const q = qs[i], x = P.readV(q, app); if (x == null) { $('.res', app).innerHTML = `<p class="nudge">${q.t === 'nat' ? 'Type a number first.' : 'Choose an option first.'}</p>`; return; }
+    if (!counted && !practice) { counted = true; const m = M()[sub.id] || (M()[sub.id] = {}); m.last = GC.dayN(); GC.save(); }
+    v = x; ok = GC.isRight(q, x); got[i] = ok; if (ok) right++; done = true; GC.answer(q, ok); GC.sfx(ok ? 'ok' : 'no'); draw(true); };
+  app.onclick = e => { if (e.target.closest('[data-n]')) { i++; done = false; v = null; ok = null; GC.sfx('tap'); draw(); scrollTo(0, 0); } };
+  draw(); };
+
+/* ---------- the crew in the logbook ---------- */
+GC.crewSection = () => { const g = GC.golds(), ids = GC.subjects.filter(s => GC.crew[s.id]);
+  const next = GC.honours.find(h => g < h.n);
+  return `<section class="crew-sec" id="crew"><div class="wrap"><h2>Your crew</h2><p class="lead">Every island sends one sailor, once you earn its gold star in a mastery trial. ${g ? `${g} of ${ids.length} aboard.` : 'Nobody has joined yet.'} ${next ? `${next.n} gold stars make you <b>${next.name}</b>.` : 'You hold every honour on the sea.'}</p>
+    <ul class="crew-grid">${ids.map(s => { const on = GC.gold(s.id), st = GC.trialState(s.id), c = GC.crew[s.id];
+      return `<li class="${on ? 'on' : ''}">${GC.crewPic(s.id, 96, on)}<b>${on ? `${esc(c.name)} the ${c.kind}` : esc(s.place)}</b><span>${on ? esc(c.job) : st.k === 'open' ? `<a href="#${s.id}-trial">Trial open now</a>` : st.k === 'wait' ? `Trial opens ${when(st.from)}` : 'Win its exam first'}</span></li>`; }).join('')}</ul>
+    <ol class="honours">${GC.honours.map(h => `<li class="${g >= h.n ? 'got' : ''}"><svg viewBox="-20 -20 40 40" width="40" aria-hidden="true"><path d="M0-17l5 10 11 1.600-8 7.800 2 11-10-5.300-10 5.300 2-11-8-7.800 11-1.600z" fill="${g >= h.n ? '#FFC72C' : 'none'}" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>${h.name}</b><span>${g >= h.n ? 'Yours' : `${h.n} gold stars, you have ${g}`}</span></li>`).join('')}</ol></div></section>`; };
+}

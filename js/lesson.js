@@ -27,6 +27,7 @@ GC.subjectPage = (app, sub) => {
   ${GC.reviseLine(sub)}
   <section class="boss ${cleared >= 6 ? 'ready' : ''}"><div class="wrap two-even"><div>${th.bossPic(won)}</div><div><h2>${th.exam}</h2><p>Ten mixed questions in fifteen minutes, marked exactly like GATE. Wrong MCQs lose a third of their marks. Score 60% to win the golden key, 300 XP and your certificate.</p>
     ${cleared >= 6 || won ? `<a class="btn" href="#${sub.id}-boss">${won ? 'Take it again' : 'Start the exam'}</a>${s.boss[sub.id] ? `<p class="small">Best score so far: ${s.boss[sub.id].best}%</p>` : ''}${won ? `<button class="btn ghost" id="cert">See my certificate</button>` : ''}` : `<p class="lockline"><b>${6 - cleared} more</b> cleared topic${6 - cleared > 1 ? 's' : ''} and ${th.unlock}.</p>`}</div></div></section>`;
+  app.insertAdjacentHTML('beforeend', GC.trialBlock(sub));
   th.after && th.after(app);
   $('#cert', app)?.addEventListener('click', () => certificate(sub));
   /* straight after a won exam: show the boss, now beaten, and let the picture pop once */
