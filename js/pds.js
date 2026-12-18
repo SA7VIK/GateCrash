@@ -3,7 +3,7 @@
 const K = { red: '#E5432F', blue: '#1F5FBF', teal: '#0F7F86', yel: '#FFC72C', org: '#F58A1F', navy: '#14284B', pale: '#DDE7EF', wood: '#B9783F' };
 const C = GC.C = K;
 const esc = GC.esc;
-const code = GC.code = s => `<pre class="code"><code>${esc(s.trim()).replace(/(\/\/[^\n]*)|(&quot;.*?&quot;)|\b(int|char|void|return|if|else|while|for|static|struct|unsigned|NULL|node)\b|\b(\d+)\b/g, (m, c, q, k, n) => c ? `<i>${c}</i>` : q ? `<s>${q}</s>` : k ? `<b>${k}</b>` : `<u>${n}</u>`)}</code></pre>`;
+const code = GC.code = s => `<pre class="code"><code>${esc(s.trim()).replace(/(\/\/[^\n]*)|(&quot;.*?&quot;)|\b(int|char|void|return|if|else|while|for|static|struct|unsigned|NULL|node)\b|(?<!&#)\b(\d+)\b/g, (m, c, q, k, n) => c ? `<i>${c}</i>` : q ? `<s>${q}</s>` : k ? `<b>${k}</b>` : `<u>${n}</u>`)}</code></pre>`;
 /* drawing kit: a shipping container, an arrow, a word */
 const T = GC.T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s || 18}" text-anchor="${o.a || 'middle'}" fill="${o.f || K.navy}" font-weight="${o.w || 700}">${esc(s)}</text>`;
 const crate = GC.crate = (x, y, w, h, label, f = K.blue, o = {}) => { const r = []; for (let i = x + 9; i < x + w - 4; i += 11) r.push(`M${i} ${y + 5}v${h - 10}`);
