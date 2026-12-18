@@ -22,7 +22,7 @@ const checkClear = (t, sub) => { if (S().cleared[t.id] || !GC.tp(t).full) return
 GC.subjectPage = (app, sub) => {
   const c = GC.content[sub.id], th = c.theme, s = S(), cleared = c.topics.filter(t => s.cleared[t.id]).length, won = s.boss[sub.id]?.won, next = c.topics.find(t => !s.cleared[t.id]);
   app.innerHTML = `<section class="yard"><div class="wrap">
-    <div class="yard-top"><div><a class="back" href="#">Back to the map</a><h1>${sub.place}</h1><p class="lead">${sub.name}. ${sub.line}</p></div>
+    <div class="yard-top"><div><h1>${sub.place}</h1><p class="lead">${sub.name}. ${sub.line}</p></div>
       <dl class="plate"><div><dt>Worth about</dt><dd>${Math.round(sub.avg)} marks</dd></div><div><dt>Cleared</dt><dd>${cleared} of ${c.topics.length}</dd></div></dl></div>
     ${th.scene(c.topics.map((t, i) => ({ t, i, p: GC.tp(t), done: !!s.cleared[t.id], next: t === next })))}</div></section>
   ${GC.reviseLine(sub)}

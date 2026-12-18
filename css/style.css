@@ -976,3 +976,6 @@ html[data-theme=dark] .pr-chart li.real i,html[data-theme=dark] .pr-key .real i{
 #remind .note{background:#FFE9A8;color:#14284B;border-radius:10px;padding:12px 16px;font-weight:600}
 html[data-theme=dark] .rm-eg{background:#ffffff12}
 html[data-theme=dark] .rm-time input{background:#0F1A33;color:#E9EFFB;border-color:#B4C3E2;color-scheme:dark}
+/* the one link back to the page above: the same arrow everywhere */
+.back::before{content:"←";margin-right:8px;text-decoration:none;display:inline-block}
+.rv-head .wrap>h1:first-child{margin-top:22px}

@@ -46,7 +46,7 @@ GC.lampPage = app => {
   let rs = 11, own = false; const AM = [1, 11, 51, 101], phone = matchMedia('(pointer:coarse)').matches, inr = n => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
   const size = () => .95 + Math.min(1, Math.log10(Math.max(1, rs)) / 3) * .75;
   app.innerHTML = `<section class="lamps"><div class="lampscene"><svg viewBox="0 0 1400 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A river at dusk with small oil lamps floating on it">${river(1400, 520, [[.28, .56, .3], [.42, .6, .36], [.62, .55, .28], [.7, .66, .42], [.34, .74, .5], [.86, .6, .34]])}<g id="mine"></g></svg></div>
-  <div class="wrap lampgrid"><div class="lampwords"><a class="back" href="#">Back to the map</a><h1>Light a lamp for someone</h1>
+  <div class="wrap lampgrid"><div class="lampwords"><h1>Light a lamp for someone</h1>
     <p class="lead">Tonight a child somewhere will fall asleep without a mother or father nearby. Somewhere else, an old woman will look at the door, though nobody is coming.</p><p class="lead">You cannot fix all of it. But you can send one small light. Even one rupee is a lamp.</p>
     <fieldset><legend>How bright should your lamp be?</legend><div class="row">${AM.map(a => `<button type="button" class="chip big" data-r="${a}">₹${a}</button>`).join('')}<label class="num">or ₹ <input id="own" type="text" inputmode="decimal" autocomplete="off" maxlength="8" placeholder="any" aria-label="Your own amount in rupees"></label></div></fieldset>
     <p class="note" id="lampnote" role="status"></p></div>
