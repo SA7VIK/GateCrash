@@ -1096,3 +1096,118 @@ html[data-theme=dark] .mx-kinds li.mx-realcard{background:#2E2A18!important}
 .px-year li{border-top:1px solid #14284b17}
 html[data-theme=dark] .px-year{background:#16233F}
 html[data-theme=dark] .px-year li{border-top-color:#ffffff1a}
+
+/* ================= compact plan: one line to read, the rest folded ================= */
+.voy-v3 .voy-act,.voy-v3 .voy-warn{margin-top:22px;padding-top:20px;border-top:1px solid #ffffff26}
+.voy-v3 .voy-act{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px}
+.voy-line{margin:0;font:700 19px/1.35 var(--body)}
+.voy-v3 .voy-warn .pl-verdict{margin-top:0}
+.voy-v3 .voy-warn .pl-edit{margin-top:12px}
+.voy-more{margin-top:14px}
+.voy-more>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;list-style:none;text-decoration:underline;text-underline-offset:4px;opacity:.9}
+.voy-more>summary::-webkit-details-marker{display:none}
+.voy-more>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.voy-more[open]>summary::after{transform:rotate(-135deg) translate(-2px,0)}
+.voy-more .pl-time{margin-top:8px}
+.voy-more .voy-tools{margin-top:16px}
+.today .voy-v3 .pl-edit{flex:none}
+/* finished rows fold into one line */
+.pl-fold{padding:0!important;background:none!important}
+.pl-fold details>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;cursor:pointer;list-style:none;font-weight:600;color:var(--ok)}
+.pl-fold details>summary::-webkit-details-marker{display:none}
+.pl-fold details>summary::before{content:"✓";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;font-size:14px}
+.pl-fold details>summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pl-fold details[open]>summary::after{transform:rotate(-135deg)}
+.pl-fold .pl-list{margin:0}
+.today .pl-list li.done b::after{content:none}
+.today .pl-list li div span{line-height:1.35}
+@media(prefers-reduced-motion:reduce){.voy-more>summary::after{transition:none}}
+
+/* phones: smaller type, one line per fact */
+@media(max-width:700px){
+  .today{padding-block:26px 30px}
+  .today .td-head{align-items:center}
+  .today .td-head h2{font-size:26px}
+  .today .voy:not(.voy-day):not(.voy-calm){padding:20px 20px 16px;border-radius:22px;margin-top:14px}
+  .today .voy-v3 .voy-row{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .today .voy-days{font-size:20px;line-height:1.15}
+  .today .voy-days b{display:inline;font-size:62px;letter-spacing:-1px;margin:0 6px 0 0;vertical-align:-6px}
+  .today .voy-when{font-size:14px;margin-top:2px}
+  .today .voy-wins{display:flex;gap:4px 16px}
+  .today .voy-wins p{flex-direction:row;align-items:baseline;gap:6px}
+  .today .voy-wins b{font-size:24px}
+  .today .voy-wins span{font-size:15px}
+  .today .voy-wins small{font-size:13px}
+  .today .voy .voy-bar{height:8px}
+  .today .voy-done{gap:8px}
+  .voy-v3 .voy-act,.voy-v3 .voy-warn{margin-top:16px;padding-top:14px}
+  .voy-line{font-size:16px}
+  .voy-v3 .voy-act .pl-edit{width:100%;justify-content:center}
+  .voy-more{margin-top:6px}
+  .today .pl-today{margin-top:16px;padding:18px 14px 14px;border-radius:22px}
+  .today .pl-top{gap:12px}
+  .today .pl-top svg{width:48px;height:48px}
+  .today .pl-top h3{font-size:22px}
+  .today .pl-top p{font-size:14px}
+  .today .pl-list{margin-top:12px}
+  .today .pl-list li{grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:10px 8px}
+  .today .pl-list li b{font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .today .pl-list li div span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .today .pl-list li .btn.sm{min-height:40px;padding-inline:14px;font-size:15px}
+  .today .pl-foot{font-size:13.5px}
+}
+.today .voy-v3 .voy-wins{display:flex;gap:4px 18px}
+.today .voy-v3 .voy-wins p{flex-direction:row;align-items:baseline;gap:6px}
+.today .voy-v3 .voy-wins b{font-size:clamp(26px,2.4vw,32px)}
+
+/* ================= phones: shorter home page ================= */
+@media(max-width:700px){
+  /* hero: the two main buttons side by side; installing lives in the profile menu */
+  .sea .title .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sea .title .row .btn.big{min-height:52px;padding-inline:10px;font-size:17px;justify-content:center;text-align:center}
+  .sea .title .get-app{display:none}
+  .sea .title .small{font-size:14px;margin-top:10px}
+  /* revise strip */
+  .rv-strip{padding-block:28px 30px}
+  .rv-strip h2{font-size:26px}
+  .rv-strip>.wrap{gap:18px}
+  .rv-strip>.wrap>div>p{margin:8px 0 14px;font-size:16px}
+  .rv-strip .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rv-strip .row .btn{justify-content:center;text-align:center;padding-inline:8px;font-size:16px}
+  /* where the marks are: one line a subject */
+  .marks{padding-block:34px 30px}
+  .marks .lead{font-size:16px}
+  .bars{margin-top:14px}
+  .bars li{grid-template-columns:minmax(0,1fr) 40px;gap:2px 10px;padding:4px 0;font-size:14.5px}
+  .bars .track{height:12px}
+  .bars b{font-size:17px}
+  .marks .small{font-size:13.5px}
+}
+
+/* ================= Study next on phones: swipe through the top three ================= */
+@media(max-width:700px){
+  .fc-podium{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--pad,16px));padding:4px var(--pad,16px) 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .fc-podium::-webkit-scrollbar{display:none}
+  .fc-podium li{flex:0 0 84%;scroll-snap-align:start;scroll-margin-left:var(--pad,16px)}
+  .fc-podium a{min-height:230px;padding:20px 20px 18px;box-shadow:5px 5px 0 color-mix(in srgb,var(--c) 62%,#000),10px 10px 0 color-mix(in srgb,var(--c) 38%,#000)}
+  .fc-podium .fc-t{font-size:24px}
+  .fc-podium .fc-why{font-size:15px;max-width:100%}
+  .fc-rank{font-size:130px;bottom:-26px}
+  .fc-v2 .fc-h{font-size:24px;margin:30px 0 12px}
+  .fc-v2 .fc-first{margin-top:0}
+  .fc-rest a{padding:12px 4px;gap:4px 12px}
+  .fc-rest .fc-name b{font-size:16.5px}
+  .fc-rest .fc-name span{font-size:13.5px}
+  .fc-rest a::before{font-size:22px}
+}
+/* chips on the navy slab read as outlines, day and night */
+.today .voy .chip{background:transparent;color:#fff;border-color:#ffffff99;box-shadow:none}
+.today .voy .chip:hover{background:#ffffff14}
+/* straight dividers: a 1px line painted at the top, not a shadow that follows the rounded corners */
+.today .pl-list li+li,.fc-rest li+li a{box-shadow:none;background:linear-gradient(#14284b17,#14284b17) top/100% 1px no-repeat}
+.today .pl-list li.next{background:#FFF0B8;box-shadow:inset 6px 0 0 var(--yel)}
+.today .pl-list li.next+li{background:none}
+html[data-theme=dark] .today .pl-list li+li:not(.next),html[data-theme=dark] .fc-rest li+li a{box-shadow:none;background:linear-gradient(#ffffff1a,#ffffff1a) top/100% 1px no-repeat}
+html[data-theme=dark] .today .pl-list li.next+li{background:none}
+.fc-rest li+li a:hover{background:#14284b0a}
+html[data-theme=dark] .fc-rest a:hover{background:#ffffff0d}
