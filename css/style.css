@@ -1242,3 +1242,4 @@ html[data-theme=dark] .fb-why .chip[aria-pressed=true]{background:#E9EFFB;color:
 html[data-theme=dark] .qsets button{background:#ffffff12}
 html[data-theme=dark] .qsets [aria-selected=true]{background:#E9EFFB;color:#14284B}
 @media(max-width:700px){.qsets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.qsets button{padding:8px 10px;border-radius:12px}.qsets b{font-size:13.5px;line-height:1.2}.qsets span{font-size:12.5px}}
+.pick{margin:18px 0 6px;font-size:17px}
