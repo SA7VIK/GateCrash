@@ -69,7 +69,7 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/practice.js`: the Practice overview (#practice) and the tabs shared by Study next, the mistake book, the exam hall and real papers
 - `js/remind.js`, `tools/reminders/`, `.github/workflows/reminders.yml`: the daily reminder. Switched off until you follow `tools/reminders/README.md`
 - `js/feedback.js`: the "Did this help?" buttons under lesson pages, solved examples and puzzles. Votes of signed-in students go to `feedback/<uid>`; run the **Feedback tally** workflow (Actions tab) to see them counted, worst first. It reads them with the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders, and the rules in `firestore.rules` must be published again for votes to be saved
-- `js/<id>-sets.js` (pds, algo, toc, cd, dl so far): extra lesson pages and practice sets 2 and 3 for that subject
+- `js/<id>-sets.js` (pds, algo, toc, cd, dl, coa so far): extra lesson pages and practice sets 2 and 3 for that subject
 - `js/menu.js`: the profile menu (progress, plan, exam date, night colours, sound, install, account)
 - `js/app.js`: top bar and its sections (Map, Practice, Revise, Progress), home page, progress page, page addresses
 - `js/install.js`, `sw.js`, `manifest.webmanifest`, `icons/`: the installable app and offline use. `sw.js` reads its file list from `index.html`, so a new script needs nothing extra
