@@ -68,6 +68,8 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/account.js`: sign-in and leaderboard. `js/lamp.js`: giving page and QR code
 - `js/practice.js`: the Practice overview (#practice) and the tabs shared by Study next, the mistake book, the exam hall and real papers
 - `js/remind.js`, `tools/reminders/`, `.github/workflows/reminders.yml`: the daily reminder. Switched off until you follow `tools/reminders/README.md`
+- `js/feedback.js`: the "Did this help?" buttons under lesson pages, solved examples and puzzles. Votes of signed-in students go to `feedback/<uid>`; run the **Feedback tally** workflow (Actions tab) to see them counted, worst first. It reads them with the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders, and the rules in `firestore.rules` must be published again for votes to be saved
+- `js/pds-sets.js`: extra lesson pages and practice sets 2 and 3 for Programming & Data Structures
 - `js/menu.js`: the profile menu (progress, plan, exam date, night colours, sound, install, account)
 - `js/app.js`: top bar and its sections (Map, Practice, Revise, Progress), home page, progress page, page addresses
 - `js/install.js`, `sw.js`, `manifest.webmanifest`, `icons/`: the installable app and offline use. `sw.js` reads its file list from `index.html`, so a new script needs nothing extra
@@ -83,7 +85,11 @@ Each island has three files:
 
 Write those three files, set `open: true` for the subject in `js/world.js`, add the scripts to `index.html`, and put its colours in `css/style.css` under `[data-isle=<id>]`.
 
-Question and topic ids must be unique across all islands and must never change, because saved progress uses them. New CSS class names must not clash with the ones already there.
+Question and topic ids must be unique across all islands and must never change, because saved progress uses them.
+
+## Add a practice set
+
+A topic can carry `sets: [{ h, sub, note, qs }]` next to its `qs`. Set 1 is always `qs` and decides whether the topic is cleared; extra sets only add XP and fill the mistake book. Put a subject's extra pages and sets in `<id>-sets.js`, loaded right after `<id>.js`, like `js/pds-sets.js`. New CSS class names must not clash with the ones already there.
 
 ## Add a revision card
 

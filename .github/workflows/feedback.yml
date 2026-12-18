@@ -1,0 +1,24 @@
+# Counts the helpful / not helpful votes on lessons, examples and puzzles.
+# Run it by hand from the Actions tab; the table appears on the run's summary page.
+# It uses the FIREBASE_SERVICE_ACCOUNT secret that the daily reminders use (tools/reminders/README.md, step 2).
+name: Feedback tally
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tally:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: tools/feedback
+        run: npm install --no-audit --no-fund --omit=dev
+      - name: Count the votes
+        run: node tools/feedback/tally.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

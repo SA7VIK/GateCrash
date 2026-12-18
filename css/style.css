@@ -1211,3 +1211,34 @@ html[data-theme=dark] .today .pl-list li+li:not(.next),html[data-theme=dark] .fc
 html[data-theme=dark] .today .pl-list li.next+li{background:none}
 .fc-rest li+li a:hover{background:#14284b0a}
 html[data-theme=dark] .fc-rest a:hover{background:#ffffff0d}
+
+/* ---- feedback: did this help? ---- */
+.fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 0;font-size:15px}
+.fb-q{font-weight:600;opacity:.8;margin-right:4px}
+.fb-b{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:0;border-radius:999px;background:#14284b0f;color:inherit;font:600 15px var(--body);cursor:pointer}
+.fb-b:hover{background:#14284b1c}
+.fb-b[aria-pressed=true][data-v=u]{background:#D6F0E4;color:#0B5F44}
+.fb-b[aria-pressed=true][data-v=d]{background:#FBE0D8;color:#9A2A12}
+.fb-b:focus-visible,.fb .chip:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.fb-why{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.fb-why .chip{min-height:36px;font-size:14px}
+.fb-why .chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.ex .fb{margin-top:10px}
+html[data-theme=dark] .fb-b{background:#ffffff14}
+html[data-theme=dark] .fb-b:hover{background:#ffffff24}
+html[data-theme=dark] .fb-b[aria-pressed=true][data-v=u]{background:#164A38;color:#BFF0DA}
+html[data-theme=dark] .fb-b[aria-pressed=true][data-v=d]{background:#5A2418;color:#FFD5C8}
+html[data-theme=dark] .fb-why .chip[aria-pressed=true]{background:#E9EFFB;color:#14284B}
+
+/* ---- question sets on a topic ---- */
+.qsets{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.qsets button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 16px;border:0;border-radius:14px;background:#14284b0d;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.qsets button:hover{background:#14284b17}
+.qsets b{font:700 16px/1.25 var(--body)}
+.qsets span{font-size:14px;opacity:.75}
+.qsets [aria-selected=true]{background:#14284B;color:#fff}
+.qsets button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+@media(max-width:700px){.qsets{display:grid;grid-template-columns:1fr;gap:8px}.qsets button{min-height:48px;padding:8px 14px}}
+html[data-theme=dark] .qsets button{background:#ffffff12}
+html[data-theme=dark] .qsets [aria-selected=true]{background:#E9EFFB;color:#14284B}
+@media(max-width:700px){.qsets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.qsets button{padding:8px 10px;border-radius:12px}.qsets b{font-size:13.5px;line-height:1.2}.qsets span{font-size:12.5px}}

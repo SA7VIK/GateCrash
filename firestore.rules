@@ -31,6 +31,16 @@ service cloud.firestore {
         && request.resource.data.late is bool && request.resource.data.off is int && request.resource.data.t is int;
     }
 
+    // Feedback on lessons: one record per person, a map of item -> vote. Only its owner can write it;
+    // the site's owner reads all of them in the Firebase console or with tools/feedback.
+    match /feedback/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['v', 'at'])
+        && request.resource.data.v is map && request.resource.data.v.size() < 5000
+        && request.resource.data.at is int;
+    }
+
     // The crew list: signed-in people can read it, and each person can write only their own line.
     match /crew/{uid} {
       allow read: if request.auth != null;

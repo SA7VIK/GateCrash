@@ -12,8 +12,9 @@ const adapter = ({ s, db }, user) => { const mine = s.doc(db, 'progress', user.u
     sync: f => s.runTransaction(db, async t => { const d = await t.get(mine); t.set(mine, { json: f(d.exists() ? d.data().json : null), at: Date.now() }); }),
     post: r => s.setDoc(crew, r), leave: () => s.deleteDoc(crew),
     /* daily reminders: one record per device, named <uid>-<device> */
+    feedback: v => s.setDoc(s.doc(db, 'feedback', user.uid), { v, at: Date.now() }),
     remind: (dev, r) => s.setDoc(s.doc(db, 'reminders', user.uid + '-' + dev), r, { merge: true }), unremind: dev => s.deleteDoc(s.doc(db, 'reminders', user.uid + '-' + dev)),
-    wipe: async () => { for (const d of (await s.getDocs(s.query(s.collection(db, 'reminders'), s.where('uid', '==', user.uid)))).docs) await s.deleteDoc(d.ref); await s.deleteDoc(crew); await s.deleteDoc(mine); },
+    wipe: async () => { for (const d of (await s.getDocs(s.query(s.collection(db, 'reminders'), s.where('uid', '==', user.uid)))).docs) await s.deleteDoc(d.ref); await s.deleteDoc(crew); await s.deleteDoc(s.doc(db, 'feedback', user.uid)); await s.deleteDoc(mine); },
     rows: async () => (await s.getDocs(s.query(s.collection(db, 'crew'), s.orderBy('xp', 'desc'), s.limit(20)))).docs.map(d => ({ id: d.id, ...d.data(), me: d.id === user.uid })) }; };
 
 GC.initAccount = async () => {

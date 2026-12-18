@@ -1,0 +1,9 @@
+{
+  "name": "gatecrash-feedback-tally",
+  "private": true,
+  "type": "module",
+  "description": "Counts the students' helpful / not helpful votes on lessons, examples and puzzles.",
+  "dependencies": {
+    "firebase-admin": "12.7.0"
+  }
+}

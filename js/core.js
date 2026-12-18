@@ -2,7 +2,7 @@
 window.GC = { subjects: [], content: {} };
 {
 const KEY = 'gatecrash.v1';
-const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, examLog: [], mocks: [], revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, examLog: [], mocks: [], fb: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -27,7 +27,9 @@ const today = () => S.days[GC.day()] || (S.days[GC.day()] = { s: 0, q: 0 });
 /* ---- XP is always worked out from what was done, so it can never drift ---- */
 const QXP = { easy: 10, hard: 20, pyq: 25 };
 GC.qxp = (q, first) => Math.round((QXP[q.d] || 10) * (first ? 1 : .5));
-GC.allQ = () => GC._q || (GC._q = Object.values(GC.content).flatMap(c => [...c.topics.flatMap(t => t.qs), ...c.bossQs]));
+/* a topic's questions: set 1 (clears the topic) and any extra practice sets */
+GC.topicQs = t => t.sets ? [...t.qs, ...t.sets.flatMap(s => s.qs)] : t.qs;
+GC.allQ = () => GC._q || (GC._q = Object.values(GC.content).flatMap(c => [...c.topics.flatMap(GC.topicQs), ...c.bossQs]));
 GC.xp = () => {
   let x = Object.keys(S.cards).length * 5 + Object.keys(S.solved).length * 10 + Object.keys(S.puzzles).length * 50
     + Object.keys(S.cleared).length * 40 + Object.values(S.boss).filter(b => b.won).length * 300 + Object.keys(S.bottle).length * 15 + Object.keys(S.beat).length * 15 + Object.values(S.rev).reduce((a, r) => a + (r.t || 0), 0) * 2 + (GC.starXP ? GC.starXP() : 0) + new Set((S.pyqDone || []).map(d => d.id)).size * 100;
@@ -166,6 +168,7 @@ const merge = (a, b) => {
   o.rev = { ...a.rev }; for (const [k, v] of Object.entries(b.rev || {})) { const m = o.rev[k]; o.rev[k] = m ? { ...(v.a > m.a || (v.a === m.a && v.b > m.b) ? v : m), t: Math.max(m.t, v.t) } : v; }
   o.beat = { ...b.beat, ...a.beat }; o.miss = {}; for (const [k, v] of Object.entries({ ...b.miss, ...a.miss })) { const x = a.miss?.[k], y = b.miss?.[k], m = x && y ? (y.a > x.a ? y : x) : v; if (!o.beat[k]) o.miss[k] = m; }
   const seen = new Set(); o.mocks = [...(a.mocks || []), ...(b.mocks || [])].filter(m => !seen.has(m.at) && seen.add(m.at)).sort((x, y) => x.at - y.at).slice(-30); o.missSeeded = a.missSeeded || b.missSeeded; o.mockRun = a.mockRun || b.mockRun;
+  o.fb = { ...b.fb, ...a.fb };
   o.match = { ...b.match, ...a.match }; for (const [k, v] of Object.entries(b.match || {})) o.match[k] = Math.min(v, o.match[k]);
   o.mastery = { ...a.mastery }; for (const [k, v] of Object.entries(b.mastery || {})) { const m = o.mastery[k] || {}, g = [m.gold, v.gold].filter(Boolean); o.mastery[k] = { gold: g.length ? Math.min(...g) : 0, best: Math.max(m.best ?? 0, v.best ?? 0), last: Math.max(m.last ?? -1, v.last ?? -1) }; if (o.mastery[k].last < 0) delete o.mastery[k].last; }
   { const x = a.plan || {}, y = b.plan || {}, w = (y.at || 0) > (x.at || 0) ? y : x; o.plan = { ...w, ticks: { ...y.ticks, ...x.ticks }, pass: [x.pass, y.pass].filter(Boolean).sort((p, q) => q.n - p.n || q.from - p.from)[0] }; if (!o.plan.pass) delete o.plan.pass; }
@@ -197,7 +200,7 @@ GC.connect = async c => {
   const old = await c.load(), owner = localStorage.getItem(OWNER);
   if (owner && owner !== c.id) S = blank();
   if (old) S = merge(S, JSON.parse(old));
-  localStorage.setItem(OWNER, c.id); c.ready = true; GC.cloud = c; GC.save(); pushCloud(); GC.hud && GC.hud(); GC.onCloud && GC.onCloud();
+  localStorage.setItem(OWNER, c.id); c.ready = true; GC.cloud = c; GC.save(); pushCloud(); if (Object.keys(S.fb || {}).length && GC.fbSend) GC.fbSend(); GC.hud && GC.hud(); GC.onCloud && GC.onCloud();
 };
 GC.forget = wipe => { GC.cloud = null; localStorage.removeItem(OWNER); if (wipe) { S = blank(); localStorage.removeItem(KEY); } };
 GC.setBoard = on => { S.board = on; S.boardAt = Date.now(); GC.save(); return on ? pushCloud() : GC.cloud.leave(); };

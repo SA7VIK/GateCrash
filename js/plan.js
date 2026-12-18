@@ -5,7 +5,7 @@ const { $, $$, esc } = GC, S = () => GC.state();
 
 /* where a question lives: { s: subject, t: topic or null for exam-only questions } */
 let QI;
-GC.qHome = id => { if (!QI) { QI = {}; for (const s of GC.subjects) { const c = GC.content[s.id]; if (!c) continue; for (const t of c.topics) for (const q of t.qs) QI[q.id] = { s, t }; for (const q of c.bossQs) QI[q.id] = { s, t: null }; } } return QI[id]; };
+GC.qHome = id => { if (!QI) { QI = {}; for (const s of GC.subjects) { const c = GC.content[s.id]; if (!c) continue; for (const t of c.topics) for (const q of GC.topicQs(t)) QI[q.id] = { s, t }; for (const q of c.bossQs) QI[q.id] = { s, t: null }; } } return QI[id]; };
 const plain = (h, n = 120) => { const d = document.createElement('div'); d.innerHTML = h; d.querySelectorAll('svg,pre,table,.code').forEach(x => x.replaceWith(' … ')); const t = d.textContent.replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s\S*$/, '') + '…' : t; };
 const when = d => { const n = d - GC.dayN(); if (n <= 0) return 'back now'; if (n === 1) return 'back tomorrow'; const x = new Date(); x.setDate(x.getDate() + n); return 'back on ' + x.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
 const per = n => n === 1 ? '1 question' : n + ' questions';

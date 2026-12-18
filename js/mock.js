@@ -15,7 +15,7 @@ GC.leaveMock = () => { clearInterval(tick); tick = null; closeCalc(); };
 const share = (n, w) => { const tot = w.reduce((a, b) => a + b, 0), raw = w.map(x => n * x / tot), out = raw.map(Math.floor); let left = n - out.reduce((a, b) => a + b, 0);
   raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } }); return out; };
 const pick = (pool, n, used) => { const st = S(), fresh = GC.shuffle(pool.filter(q => !used.has(q.id) && !st.q[q.id])), old = GC.shuffle(pool.filter(q => !used.has(q.id) && st.q[q.id])), got = [...fresh, ...old].slice(0, n); got.forEach(q => used.add(q.id)); return got; };
-const allOf = id => { const c = GC.content[id]; return c ? [...c.topics.flatMap(t => t.qs), ...c.bossQs] : []; };
+const allOf = id => { const c = GC.content[id]; return c ? [...c.topics.flatMap(GC.topicQs), ...c.bossQs] : []; };
 const build = k => { const K = KIND[k], used = new Set(), cs = GC.subjects.filter(s => s.id !== 'ga' && GC.content[s.id]), ga = allOf('ga');
   const gaQ = ga.length ? [...pick(ga.filter(q => q.m === 1), K.ga[0], used), ...pick(ga.filter(q => q.m === 2), K.ga[1], used)] : [];
   const part = m => { const n = m === 1 ? K.cs[0] + (ga.length ? 0 : K.ga[0]) : K.cs[1] + (ga.length ? 0 : K.ga[1]), want = share(n, cs.map(s => s.avg)); let L = cs.flatMap((s, i) => pick(allOf(s.id).filter(q => q.m === m), want[i], used));
