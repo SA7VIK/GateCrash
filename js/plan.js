@@ -27,6 +27,11 @@ const reason = f => { const mv = m1(f.worth), w = `worth ${mv} mark${mv === 'abo
   if (f.p.pct < 100) return `${f.p.pct}% done, and ${w}.`;
   return `You know it well${f.acc != null ? ` (${Math.round(f.acc * 100)}% on the first try)` : ''}. Keep it fresh.`; };
 
+/* the same facts, short, for the rows below the top three */
+const brief = f => { const mv = m1(f.worth).replace('about ', ''), w = `${mv} mark${mv === '1' ? '' : 's'}`;
+  const st = f.fresh ? 'Not started' : f.acc != null && f.acc < .6 ? `${f.first} of ${f.tried} right first try` : f.miss ? `${per(f.miss)} in your mistake book` : f.p.pct < 100 ? `${f.p.pct}% done` : 'Known well';
+  return `${st}, ${w}${f.t.hot ? ', asked often' : ''}`; };
+
 /* ================= the plan for today, on the map page ================= */
 GC.todayPanel = () => { GC.missSeed(); const st = S(), F = GC.focus(), ph = GC.phase(), sharp = ph !== 'voyage', weak = F.find(f => !f.fresh && (f.acc != null ? f.acc < .7 : f.p.pct < 100)) || (sharp && F.find(f => !f.fresh)) || F[0], due = GC.missDue().length, wait = Object.keys(st.miss).length, last = (st.mocks || []).slice(-1)[0], run = st.mockRun;
   const row = (pic, h, p, a) => `<li><span class="td-pic" aria-hidden="true">${pic}</span><div><h3>${h}</h3><p>${p}</p></div>${a}</li>`;
@@ -53,8 +58,11 @@ const focusNote = () => { const V = GC.voyage && GC.voyage(); if (!V) return '';
 GC.focusPage = app => { const F = GC.focus(), top = F.slice(0, 12), sub = GC.subjects.filter(s => s.open && GC.content[s.id]).map(s => { const L = F.filter(f => f.s === s), tr = L.reduce((a, f) => a + f.tried, 0), fi = L.reduce((a, f) => a + f.first, 0), kn = L.reduce((a, f) => a + f.know * f.worth, 0) / L.reduce((a, f) => a + f.worth, 0); return { s, tr, fi, kn, gain: L.reduce((a, f) => a + f.gain, 0) }; }).sort((a, b) => b.gain - a.gain);
   const max = top[0] ? top[0].gain : 1;
   app.innerHTML = `<section class="quest-top fc-top pr-top"><div class="wrap">${GC.practiceTabs('focus')}<h1>Study next</h1><p class="lead">Ranked by the marks you can still win: how much a topic is worth in the paper, and how far you are from knowing it. Questions you get right on the first try count most.${focusNote()}</p></div></section>
-  <section class="quest"><div class="wrap"><ol class="fc-list">${top.map(f => `<li><a href="#${f.t.id}"><span class="fc-name"><b>${esc(f.t.name)}</b><span>${esc(f.s.name)}</span></span><span class="fc-bar" aria-hidden="true"><i style="width:${Math.max(4, f.gain / max * 100)}%;background:${f.s.col}"></i></span><span class="fc-why">${reason(f)}</span></a></li>`).join('')}</ol>
-  <h2 class="fc-h">By subject</h2><div class="scroll"><table class="fc-tab"><tr><th>Subject</th><th>Marks in a paper</th><th>How well you know it</th><th>Right on the first try</th><th>Marks still to win</th></tr>${sub.map(r => `<tr><td><a href="#${r.s.id}">${esc(r.s.name)}</a></td><td>${m1(r.s.avg).replace('about ', '')}</td><td><span class="fc-know"><i style="width:${Math.round(r.kn * 100)}%"></i></span> ${Math.round(r.kn * 100)}%</td><td>${r.tr ? `${r.fi} of ${r.tr}` : 'none tried'}</td><td><b>${(Math.round(r.gain * 10) / 10).toString()}</b></td></tr>`).join('')}</table></div>
+  <section class="quest fc-v2"><div class="wrap">
+    <h2 class="fc-h fc-first">Your top three</h2>
+    <ol class="fc-podium">${top.slice(0, 3).map((f, i) => `<li style="--c:${f.s.col}"><a href="#${f.t.id}"><span class="fc-rank" aria-hidden="true">${i + 1}</span><span class="fc-sub">${esc(f.s.name)}</span><b class="fc-t">${esc(f.t.name)}</b><span class="fc-why">${reason(f)}</span><span class="fc-go">Open the topic</span></a></li>`).join('')}</ol>
+    ${top.length > 3 ? `<h2 class="fc-h">Then these</h2><ol class="fc-rest" start="4">${top.slice(3).map(f => `<li style="--c:${f.s.col}"><a href="#${f.t.id}"><span class="fc-name"><b>${esc(f.t.name)}</b><span>${esc(f.s.name)}. ${brief(f)}</span></span><span class="fc-bar" aria-hidden="true"><i style="width:${Math.max(4, f.gain / max * 100)}%"></i></span></a></li>`).join('')}</ol>` : ''}
+  <h2 class="fc-h">By subject</h2><div class="scroll"><table class="fc-tab"><tr><th>Subject</th><th>Marks in a paper</th><th>How well you know it</th><th>Right on the first try</th><th>Marks still to win</th></tr>${sub.map(r => `<tr style="--c:${r.s.col}"><td><a href="#${r.s.id}">${esc(r.s.name)}</a></td><td>${m1(r.s.avg).replace('about ', '')}</td><td><span class="fc-know"><i style="width:${Math.round(r.kn * 100)}%"></i></span> ${Math.round(r.kn * 100)}%</td><td>${r.tr ? `${r.fi} of ${r.tr}` : 'none tried'}</td><td><b>${(Math.round(r.gain * 10) / 10).toString()}</b></td></tr>`).join('')}</table></div>
   <p class="small fc-note">Marks per subject are the average of past papers, so they are a guide and not a promise. A topic that GATE asks often counts one and a half times inside its subject.</p></div></section>`; };
 
 /* ================= the mistake book ================= */

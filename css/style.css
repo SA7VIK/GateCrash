@@ -979,3 +979,120 @@ html[data-theme=dark] .rm-time input{background:#0F1A33;color:#E9EFFB;border-col
 /* the one link back to the page above: the same arrow everywhere */
 .back::before{content:"←";margin-right:8px;text-decoration:none;display:inline-block}
 .rv-head .wrap>h1:first-child{margin-top:22px}
+
+/* ================= design pass: colour fields instead of outlines =================
+   One bold thing per page, solid colour where the revision decks use it, and no box inside a box. */
+
+/* ---- Study next: the top three as deck cards, the rest as a quiet list ---- */
+.fc-v2 .fc-first{margin-top:6px}
+.fc-podium{list-style:none;margin:0;padding:0 14px 14px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.fc-podium a{position:relative;display:flex;flex-direction:column;gap:8px;min-height:250px;height:100%;padding:24px 24px 22px;border-radius:22px;background:var(--c);color:#fff;text-decoration:none;overflow:hidden;
+  box-shadow:7px 7px 0 color-mix(in srgb,var(--c) 62%,#000),14px 14px 0 color-mix(in srgb,var(--c) 38%,#000);transition:transform .15s}
+.fc-podium a:hover{transform:translate(-2px,-2px)}
+.fc-podium a:focus-visible{outline:4px solid var(--yel);outline-offset:4px}
+.fc-rank{position:absolute;right:16px;top:-14px;font:800 150px/1 var(--disp);color:#ffffff2e;pointer-events:none}
+.fc-sub{font-weight:600;font-size:15px;opacity:.88;max-width:75%}
+.fc-t{font:800 clamp(25px,2.4vw,31px)/1.1 var(--disp);max-width:92%}
+.fc-podium .fc-why{font-size:16px;line-height:1.4;opacity:.92;grid-column:auto}
+.fc-go{align-self:flex-start;margin-top:auto;padding:9px 16px;border-radius:999px;background:#fff;color:#14284B;font:700 16px/1 var(--body)}
+.fc-podium li:first-child .fc-go{background:var(--yel)}
+.fc-rest{list-style:none;counter-reset:fr 3;margin:0;padding:0;max-width:980px}
+.fc-rest li{counter-increment:fr}
+.fc-rest a{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(120px,260px);gap:4px 20px;align-items:center;padding:14px 10px;border-radius:14px;color:inherit;text-decoration:none}
+.fc-rest li+li a{box-shadow:inset 0 1px 0 #14284b17}
+.fc-rest a:hover{background:#14284b0a}
+.fc-rest a::before{content:counter(fr);font:800 26px/1 var(--disp);color:var(--c);text-align:center}
+.fc-rest .fc-name b{font:700 19px/1.25 var(--body)}
+.fc-rest .fc-name span{display:block;font-size:15px;opacity:.75;line-height:1.4}
+.fc-rest .fc-bar{height:10px;border:0;border-radius:99px;background:#14284b14}
+.fc-rest .fc-bar i{height:100%;border-radius:99px;background:var(--c)}
+.fc-v2 .fc-tab th,.fc-v2 .fc-tab td{border-bottom:1px solid #14284b17}
+.fc-v2 .fc-tab th{font-weight:600;opacity:.75}
+.fc-v2 .fc-know{width:110px;height:10px;border:0;background:#14284b14}
+.fc-v2 .fc-know i{background:var(--c);border-radius:99px}
+.fc-v2 .fc-tab td:first-child a{font-weight:700;text-underline-offset:4px}
+@media(max-width:900px){.fc-podium{grid-template-columns:1fr;gap:24px}.fc-podium a{min-height:0}.fc-rank{font-size:110px}}
+@media(max-width:620px){.fc-rest a{grid-template-columns:34px minmax(0,1fr)}.fc-rest .fc-bar{grid-column:2}}
+@media(prefers-reduced-motion:reduce){.fc-podium a{transition:none}}
+html[data-theme=dark] .fc-rest li+li a{box-shadow:inset 0 1px 0 #ffffff1a}
+html[data-theme=dark] :is(.fc-rest .fc-bar,.fc-v2 .fc-know){background:#ffffff1f}
+html[data-theme=dark] .fc-v2 .fc-tab :is(th,td){border-color:#ffffff1a}
+
+/* ---- today's plan: the countdown as one navy slab, today's list as a plain card ---- */
+.today:has(.pl-today){background:#FFF3D6}
+@media(min-width:980px){
+  .today:has(.pl-today) .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:30px;align-items:start}
+  .today:has(.pl-today) .td-head{grid-column:1/-1}
+  .today:has(.pl-today) .voy{grid-column:1;grid-row:2/span 3}
+  .today:has(.pl-today) .pl-today{grid-column:2;grid-row:2}
+  .today:has(.pl-today) .pl-check{grid-column:2;grid-row:3}
+  .today:has(.pl-today) .pl-more{grid-column:2;grid-row:4}
+  .today:has(.pl-today) .voy-row{grid-template-columns:minmax(0,1fr)}
+}
+.today .voy:not(.voy-day):not(.voy-calm){background:#14284B;color:#fff;border:0;border-radius:26px;padding:30px 30px 28px}
+.today .voy:not(.voy-day):not(.voy-calm) :is(a,.linky){color:#fff}
+.today .voy:not(.voy-day):not(.voy-calm) :focus-visible{outline-color:var(--yel)}
+.today .voy-days{color:#fff}
+.today .voy-days b{display:block;font-size:clamp(96px,9vw,136px);line-height:.82;color:var(--yel);letter-spacing:-2px;margin:0 0 6px}
+.today .voy-when{opacity:.75}
+.today .voy-row{gap:24px}
+.today .voy-done{gap:12px}
+.today .voy-wins b{color:#fff}
+.today .voy-wins :is(span,small){color:#ffffffcc}
+.today .voy .voy-bar{background:#ffffff26}
+.today .voy .voy-bar i{background:#3DD0DC}
+.today .voy-plan{margin-top:24px;padding-top:22px;border-top:1px solid #ffffff26}
+.today .voy .pl-bar{border:0;background:#ffffff1f;height:16px;padding:3px}
+.today .voy .pl-bar .slack{background:repeating-linear-gradient(135deg,#ffffff59 0 6px,#ffffff1f 6px 12px)}
+.today .voy :is(.pl-ends,.pl-key){color:#ffffffd9}
+.today .voy .pl-key .slack{background:repeating-linear-gradient(135deg,#ffffff 0 4px,#ffffff66 4px 8px)}
+.today .voy .pl-verdict{color:#fff}
+.today .voy .voy-start{color:#ffffffcc}
+/* today's list */
+.today .pl-today{margin-top:22px;padding:26px 26px 20px;border:0;border-radius:26px;background:#fff}
+.today .pl-top h3{font-size:clamp(26px,2.4vw,32px)}
+.today .pl-list{gap:0;margin-top:18px}
+.today .pl-list li{border:0;background:none;border-radius:14px;padding:14px 12px}
+.today .pl-list li+li{box-shadow:inset 0 1px 0 #14284b14}
+.today .pl-list li.next{background:#FFF0B8;box-shadow:inset 6px 0 0 var(--yel)}
+.today .pl-list li.next+li{box-shadow:none}
+.today .pl-list li.done{opacity:.62}
+.today .pl-list li.done b{text-decoration:none}
+.today .pl-list li.done b::after{content:"  Done";font:700 13px/1 var(--body);color:var(--ok);margin-left:8px;letter-spacing:.2px}
+.today .pl-list input[type=checkbox]{accent-color:var(--ok)}
+.today .pl-list em{font-style:normal;font-weight:600;opacity:.7}
+.today .pl-foot{margin-top:14px;font-size:15px;opacity:.8}
+.today .pl-more{margin-top:14px}
+html[data-theme=dark] .today:has(.pl-today){background:#0F1830}
+html[data-theme=dark] .today .voy:not(.voy-day):not(.voy-calm){background:#1A2A4D}
+html[data-theme=dark] .today .pl-today{background:#16233F}
+html[data-theme=dark] .today .pl-list li+li{box-shadow:inset 0 1px 0 #ffffff14}
+html[data-theme=dark] .today .pl-list li.next{background:#3A3418;box-shadow:inset 6px 0 0 var(--yel)}
+
+/* ---- Practice, Progress and the mistake book: fills, not outlines ---- */
+.pr-card{border:0;background:#F1F4F8}
+.pr-top3 a{background:#fff}
+.pr-ic{background:#fff}
+.vy-card{border:0}
+.mk-sub{border:0!important;background:#F1F4F8}
+html[data-theme=dark] .pr-card{border:0;background:#16233F}
+html[data-theme=dark] .pr-top3 a{background:#ffffff0d}
+html[data-theme=dark] .pr-ic{background:#ffffff14}
+html[data-theme=dark] .mk-sub{background:#16233F}
+.fc-rank{top:auto;bottom:-34px;right:12px;font-size:170px}
+.fc-t{max-width:100%}
+.fc-podium .fc-why{max-width:88%}
+/* the space under a header's last line stays inside the header (it used to leak out as a teal stripe) */
+.quest-top.pr-top{display:flow-root}
+/* night: today's rows stay open, without a box each */
+html[data-theme=dark] .today .pl-list li:not(.next){background:none}
+html[data-theme=dark] .today .pl-list li+li:not(.next){box-shadow:inset 0 1px 0 #ffffff14}
+/* exam hall and real papers: the same fills as the rest of Practice */
+.mx-kinds li{border:0;background:#F1F4F8}
+.mx-kinds li.mx-realcard{background:#FFF0C4!important}
+html[data-theme=dark] .mx-kinds li{background:#16233F}
+html[data-theme=dark] .mx-kinds li.mx-realcard{background:#2E2A18!important}
+.px-year{border:0;background:#F1F4F8}
+.px-year li{border-top:1px solid #14284b17}
+html[data-theme=dark] .px-year{background:#16233F}
+html[data-theme=dark] .px-year li{border-top-color:#ffffff1a}
