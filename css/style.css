@@ -1243,3 +1243,4 @@ html[data-theme=dark] .qsets button{background:#ffffff12}
 html[data-theme=dark] .qsets [aria-selected=true]{background:#E9EFFB;color:#14284B}
 @media(max-width:700px){.qsets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.qsets button{padding:8px 10px;border-radius:12px}.qsets b{font-size:13.5px;line-height:1.2}.qsets span{font-size:12.5px}}
 .pick{margin:18px 0 6px;font-size:17px}
+.why{margin:0 0 1em;line-height:1.6}.why p{margin:0 0 .7em}.why p:last-child,.why ul:last-child{margin-bottom:0}.why ul{margin:.3em 0 .7em;padding-left:1.3em}.why li{margin:.25em 0}

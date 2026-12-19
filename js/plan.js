@@ -78,10 +78,10 @@ GC.mistakePage = (app, h) => { GC.missSeed(); if (h === 'mistakes-go' || h === '
 const session = (app, all) => { const st = S(), n0 = GC.dayN(), ids = GC.shuffle(all ? Object.keys(st.miss).filter(GC.qById) : GC.missDue()); if (!ids.length) { location.hash = 'mistakes'; return; }
   const P = GC.qParts(); let i = 0, res = null, v = null, beat = 0, right = 0;
   const say = (q, r) => { const w = GC.qHome(q.id), back = w && w.t ? `<p><a href="#${w.t.id}">Read ${esc(w.t.name)} again</a></p>` : '', m = st.miss[q.id];
-    if (r === 'beat') return `<h3>Beaten! Three times right in a row</h3><p>${q.e}</p>`;
-    if (r === 'next') return `<h3>Right</h3><p>${q.e}</p><p class="small">It comes back once more, ${when(m.d)}.</p>`;
-    if (r === 'early') return `<h3>Right</h3><p>${q.e}</p><p class="small">It was not due yet, so it still comes back as planned, ${when(m.d)}.</p>`;
-    return `<h3>The answer is ${P.rich(P.ansText(q))}</h3><p>${q.e}</p>${back}<p class="small">It comes back tomorrow.</p>`; };
+    if (r === 'beat') return `<h3>Beaten! Three times right in a row</h3><div class="why">${q.e}</div>`;
+    if (r === 'next') return `<h3>Right</h3><div class="why">${q.e}</div><p class="small">It comes back once more, ${when(m.d)}.</p>`;
+    if (r === 'early') return `<h3>Right</h3><div class="why">${q.e}</div><p class="small">It was not due yet, so it still comes back as planned, ${when(m.d)}.</p>`;
+    return `<h3>The answer is ${P.rich(P.ansText(q))}</h3><div class="why">${q.e}</div>${back}<p class="small">It comes back tomorrow.</p>`; };
   const draw = focus => { if (i >= ids.length) { app.innerHTML = `<section class="quest-top mk-top pr-top"><div class="wrap"><a class="back" href="#mistakes">Back to the mistake book</a><h1>Done for now</h1></div></section><section class="quest"><div class="wrap mk-empty"><h2>${right} of ${ids.length} right${beat ? `, ${beat} beaten for good` : ''}</h2><p>${right === ids.length ? 'Every one of them. They will come back a little later, to make sure they stay.' : 'The ones you missed come back tomorrow. Read their lessons once before then.'}</p><div class="row"><a class="btn" href="#mistakes">Back to the mistake book</a><a class="btn ghost" href="#practice">All practice</a></div></div></section>`; scrollTo(0, 0); return; }
     const q = GC.qById(ids[i]), w = GC.qHome(q.id), done = res != null, ok = done && res !== 'again';
     app.innerHTML = `<section class="quest-top mk-top pr-top"><div class="wrap"><a class="back" href="#mistakes">Back to the mistake book</a><h1>Mistake book</h1><p class="mk-count">Question ${i + 1} of ${ids.length}. ${esc(w.s.name)}${w.t ? ', ' + esc(w.t.name) : ''}</p></div></section>
