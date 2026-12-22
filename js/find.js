@@ -21,7 +21,8 @@ const build = () => { const L = [];
     for (const t of c.topics) { add('topic', text(t.name), s.name, { s, t, href: '#' + t.id });
       t.cards.forEach((k, i) => add('page', text(k.h), text(k.b), { s, t, i, home: norm(text(t.name)) })); }
     for (const q of [...c.topics.flatMap(GC.topicQs), ...c.bossQs]) { const b = text(q.q) + ' ' + (q.o || []).map(text).join(' '); L.push({ kind: 'q', q, nt: ' ', nb: norm(b) }); } }
-  for (const c of Object.values(GC.formula.all)) add('card', c.ask.replace(/[\^_]\{([^{}]*)\}/g, '$1'), GC.formula.plain(c) + ' ' + (c.why || '') + ' ' + c.hook, { c, s: GC.sub(c.sid), home: norm(text(c.t.name)) });
+  /* a file can fail to load on a weak connection: search then works without the formulas */
+  for (const c of Object.values(GC.formula?.all || {})) add('card', c.ask.replace(/[\^_]\{([^{}]*)\}/g, '$1'), GC.formula.plain(c) + ' ' + (c.why || '') + ' ' + c.hook, { c, s: GC.sub(c.sid), home: norm(text(c.t.name)) });
   for (const [k, n, w] of GO) add('go', n, w, { href: '#' + k });
   WORDS = new Map(); for (const e of L) for (const w of (e.nt + e.nb).split(/[^a-z0-9]+/)) if (w.length > 3) WORDS.set(w, (WORDS.get(w) || 0) + 1);
   return IX = L; };
