@@ -42,10 +42,11 @@ const mapQuestions = async (doc, p) => { if (p.scan) return []; const found = []
   return found; };
 
 /* ---------- the list of papers ---------- */
-GC.pyqPage = (app, h) => { const sub = h.split('-').slice(1).join('-'); if (sub === 'go') return exam(app); if (sub.startsWith('result')) return result(app, +sub.split('result')[1] || 0); if (sub && byId(sub)) return ready(app, byId(sub));
+GC.pyqPage = (app, h) => { const sub = h.split('-').slice(1).join('-'); if (sub === 'go') return exam(app); if (sub.startsWith('mock')) return GC.omPage(app, sub); if (sub.startsWith('result')) return result(app, +sub.split('result')[1] || 0); if (sub && byId(sub)) return ready(app, byId(sub));
   const run = S().pyqRun, D = done(), next = GC.pyqs.find(p => !D.some(d => d.id === p.id));
   app.innerHTML = `<section class="quest-top mx-top pr-top"><div class="wrap">${GC.practiceTabs('pyq')}<h1>Real papers</h1><p class="lead">The last ${GC.pyqs.length} GATE CS papers, exactly as they were set. Each is 65 questions and 100 marks in three hours, with the real palette and marking from the official answer keys.</p></div></section>
   <section class="quest"><div class="wrap">${run ? `<div class="mx-run"><h2>${esc(byId(run.id).name)} is waiting</h2><p>${Object.keys(run.V).length} of 65 answered, ${hms(run.left)} left on the clock.</p><div class="row"><a class="btn" href="#pyq-go">Go back to the paper</a></div></div>` : ''}
+    ${GC.omBand()}
     <div class="px-years">${[...new Set(GC.pyqs.map(p => p.year))].map(y => { const ps = GC.pyqs.filter(p => p.year === y);
       return `<section class="px-year"><h2>${y}</h2><p class="px-org">Set by ${esc(ps[0].org)}</p><ul>${ps.map(p => { const mine = D.filter(d => d.id === p.id), best = mine.length ? Math.max(...mine.map(d => d.sc)) : null, first = p === next;
         return `<li><div><b>${ps.length > 1 ? 'Session ' + p.id.split('-')[1] : 'The paper'}</b><span>${best != null ? `Best ${Math.round(best * 100) / 100} of 100, ${mine.length} ${mine.length === 1 ? 'try' : 'tries'}` : first ? 'The newest one you have not sat' : 'Not sat yet'}</span></div><a class="btn sm${first ? ' hot' : ''}" href="#pyq-${p.id}" aria-label="${best != null ? 'Sit again' : 'Sit'}: ${esc(p.name)}">${best != null ? 'Sit again' : first ? 'Start here' : 'Sit it'}</a></li>`; }).join('')}</ul></section>`; }).join('')}</div>
@@ -130,6 +131,6 @@ const result = (app, k) => { const d = done()[k]; if (!d) { location.hash = 'pyq
   openViewer($('.px-pdf', app), p).catch(() => {});
   app.onclick = e => { const b = e.target.closest('[data-q]'); if (b && viewer) { viewer.go(+b.dataset.q); if (innerWidth < 1000) $('.px-pdf', app).scrollIntoView({ behavior: GC.calm ? 'auto' : 'smooth' }); } };
   scrollTo(0, 0); };
-GC.pyqToday = () => done().some(d => GC.day(new Date(d.at)) === GC.day());
-GC.pyqCount = () => done().length;
+GC.pyqToday = () => GC.omToday() || done().some(d => GC.day(new Date(d.at)) === GC.day());
+GC.pyqCount = () => done().length + GC.omCount();
 }

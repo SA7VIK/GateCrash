@@ -1295,3 +1295,16 @@ html[data-theme=dark] .an-verdict.ok{color:#6FDDB0}html[data-theme=dark] .an-ver
 html[data-theme=dark] :is(.an-tabs,.hs-kinds) [aria-pressed=true]{background:#E9EFFB;color:#14284B}html[data-theme=dark] .palette .set{background:#E9EFFB;color:#14284B}
 html[data-theme=dark] .hs-kinds .chip[aria-pressed=false]{background:none;border-color:#B4C3E2}
 @media(max-width:899px){.an-list{overflow:visible;padding:3px 0}}
+
+/* the official GATE mock test: its slot above the real papers, and its page */
+.om-band{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 40px;align-items:center;background:#FFF0C4;border-radius:18px;padding:24px 28px;margin-bottom:28px}
+.om-band h2{font-size:30px;line-height:1.1}.om-band p{margin-top:8px;max-width:56ch}
+.om-band ul{list-style:none;padding:0;margin:0}.om-band li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}.om-band li+li{border-top:1px solid #14284b26}
+.om-band li div{display:flex;flex-direction:column}.om-band li b{font-size:19px}.om-band li span{font-size:15px;color:var(--mut)}.om-band .btn{flex:none}
+.mx-kinds li.om-wide{grid-column:1/-1}.om-wide .row{display:flex;flex-wrap:wrap;gap:10px}
+.om-time{margin-top:10px;font-size:19px}.om-form>*+*{margin-top:14px}.om-form label{display:grid;gap:6px;font-weight:600}.om-form input{height:52px;max-width:180px;border:3px solid var(--ink);border-radius:12px;padding:0 14px;font:700 21px var(--body);background:#fff;color:#14284B}.om-err{color:#B3261E;font-weight:600}.om-err:empty{display:none}
+html[data-theme=dark] .om-band{background:#2E2A18;color:#E9EFFB}html[data-theme=dark] .om-band li+li{border-top-color:#ffffff26}html[data-theme=dark] .om-form input{background:#111C36;color:#E9EFFB}html[data-theme=dark] .om-err{color:#FF9C88}
+@media(max-width:760px){.om-band{grid-template-columns:minmax(0,1fr);padding:20px}}
+.om-tip{margin-top:18px}
+@media(max-width:620px){.pr-tabs{--pad:16px}}
+.om-tab{min-width:0!important}@media(max-width:620px){.om-tab :is(th,td){padding-inline:6px}}

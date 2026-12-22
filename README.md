@@ -67,6 +67,7 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
 - `js/account.js`: sign-in and leaderboard. `js/lamp.js`: giving page and QR code
 - `js/practice.js`: the Practice overview (#practice) and the tabs shared by Study next, the mistake book, the exam hall and real papers
+- `js/omock.js`: the slot for this year's official GATE mock test (#pyq-mock27-1 and -2). Each year, update the links and year in `OM` at the top
 - `js/remind.js`, `tools/reminders/`, `.github/workflows/reminders.yml`: the daily reminder. Switched off until you follow `tools/reminders/README.md`
 - `js/feedback.js`: the "Did this help?" buttons under lesson pages, solved examples and puzzles. Votes of signed-in students go to `feedback/<uid>`; run the **Feedback tally** workflow (Actions tab) to see them counted, worst first. It reads them with the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders, and the rules in `firestore.rules` must be published again for votes to be saved
 - `js/<id>-sets.js` (all twelve subjects): extra lesson pages and practice sets 2 and 3 for that subject

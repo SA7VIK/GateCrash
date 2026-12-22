@@ -48,7 +48,7 @@ GC.practicePage = app => { GC.missSeed(); const st = S(), F = GC.focus().sort((a
         <div class="pr-act">${run ? '<a class="btn sm hot" href="#mock-go">Go back to your paper</a>' : '<a class="btn sm hot" href="#mock">Choose a paper</a>'}</div></article>
       <article class="pr-card">${ICON.pyq}<h3>Real papers</h3><p class="pr-what">The actual GATE CS papers from ${GC.pyqs[GC.pyqs.length - 1].year} to ${GC.pyqs[0].year}, marked with the official keys.</p>
         <p class="pr-stat"><b>${sat.size} of ${GC.pyqs.length}</b> sat${best != null ? `. Best score <b>${Math.round(best * 100) / 100} of 100</b>` : ''}.</p>
-        <div class="pr-act">${prun ? `<a class="btn sm hot" href="#pyq-${prun.id}">Go back to ${esc(prun.name)}</a>` : next ? `<a class="btn sm hot" href="#pyq-${next.id}">Sit ${esc(next.name)}</a>` : ''}<a class="btn sm" href="#pyq">All real papers</a></div></article>
+        <div class="pr-act">${prun ? `<a class="btn sm hot" href="#pyq-${prun.id}">Go back to ${esc(prun.name)}</a>` : next ? `<a class="btn sm hot" href="#pyq-${next.id}">Sit ${esc(next.name)}</a>` : ''}<a class="btn sm" href="#pyq">All real papers</a><a class="btn sm" href="#pyq">GATE ${GC.omocks.year} mock test</a></div></article>
     </div>
     <h2 class="pr-h">Your paper scores</h2>
     <div class="pr-card pr-scores">${chart()}</div>

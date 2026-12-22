@@ -175,6 +175,8 @@ const merge = (a, b) => {
   { const seen = new Set(); o.examLog = [...(a.examLog || []), ...(b.examLog || [])].filter(e => !seen.has(e.id + e.at) && seen.add(e.id + e.at)).sort((p, q) => p.at - q.at).slice(-300); }
   { const seen = new Set(); o.tries = [...(a.tries || []), ...(b.tries || [])].filter(t => !seen.has(t.at) && seen.add(t.at)).sort((p, q) => p.at - q.at).slice(-120); }
   { const seen = new Set(); o.pyqDone = [...(a.pyqDone || []), ...(b.pyqDone || [])].filter(d => !seen.has(d.at) && seen.add(d.at)).sort((p, q) => p.at - q.at).slice(-60); o.pyqRun = a.pyqRun || b.pyqRun; if (!o.pyqRun) delete o.pyqRun; }
+  { const m = new Map(); for (const d of [...(a.omDone || []), ...(b.omDone || [])]) if (!m.has(d.at) || (d.up || 0) > (m.get(d.at).up || 0)) m.set(d.at, d); if (m.size) o.omDone = [...m.values()].sort((p, q) => p.at - q.at).slice(-40);
+    const r = (b.omRun?.at || 0) > (a.omRun?.at || 0) ? b.omRun : a.omRun; if (r) o.omRun = r; }
   o.exam = { ...b.exam, ...a.exam, ready: { ...b.exam?.ready, ...a.exam?.ready } };
   o.name = a.name || b.name || ''; const t = (b.boardAt || 0) > (a.boardAt || 0) ? b : a; o.board = !!t.board; o.boardAt = t.boardAt || 0;
   if (!a.boardAt && !b.boardAt) o.board = !!(a.board || b.board);
