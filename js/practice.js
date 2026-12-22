@@ -2,7 +2,7 @@
    The overview shows where each one stands and the one thing to do there; the tabs move between them. */
 {
 const { esc } = GC, S = () => GC.state();
-const TABS = [['practice', 'Overview'], ['focus', 'Study next'], ['mistakes', 'Mistake book'], ['mock', 'Exam hall'], ['pyq', 'Real papers']];
+const TABS = [['practice', 'Overview'], ['focus', 'Study next'], ['mistakes', 'Mistake book'], ['mock', 'Exam hall'], ['pyq', 'Real papers'], ['history', 'Exam history']];
 
 /* the tabs at the top of every practice page */
 GC.practiceTabs = on => { const due = GC.missDue().length;
@@ -52,5 +52,6 @@ GC.practicePage = app => { GC.missSeed(); const st = S(), F = GC.focus().sort((a
     </div>
     <h2 class="pr-h">Your paper scores</h2>
     <div class="pr-card pr-scores">${chart()}</div>
+    <p class="pr-hist"><a class="btn sm" href="#history">See every exam and its answers</a></p>
   </div></section>`; };
 }

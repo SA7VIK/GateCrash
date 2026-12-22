@@ -52,7 +52,7 @@ GC.trialBlock = sub => { const c = GC.crew[sub.id], st = GC.trialState(sub.id), 
   const pic = GC.crewPic(sub.id, 150, st.k === 'gold');
   const body = st.k === 'gold' ? `<h2>Gold star</h2><p>You knew it a week later, from memory. ${esc(c.name)} the ${c.kind} sails with you now, and ${c.job}.</p><p class="small">Best trial: ${m.best} of ${LEN}.</p><a class="btn ghost" href="#${sub.id}-trial">Practise the trial again</a>`
     : st.k === 'wait' ? `<h2>Mastery trial</h2><p>Ten questions from all over ${esc(sub.place)}, answered from memory. Get ${PASS} right for the gold star, ${STARXP} XP, and ${esc(c.name)} the ${c.kind} joins your crew.</p><p class="lockline">${m.best != null ? `Best so far: <b>${m.best} of ${LEN}</b>. ` : ''}It opens <b>${when(st.from)}</b>. ${m.best != null ? 'Read your mistake book until then.' : 'A week’s gap is the point: it checks what stays.'}</p>`
-    : `<h2>Mastery trial</h2><p>Ten questions from all over ${esc(sub.place)}, answered from memory. Get ${PASS} right for the gold star, ${STARXP} XP, and ${esc(c.name)} the ${c.kind} joins your crew.</p>${m.best != null ? `<p class="small">Best so far: ${m.best} of ${LEN}.</p>` : ''}<a class="btn" href="#${sub.id}-trial">Start the mastery trial</a><p class="small">Once you check your first answer, the try counts. A missed trial opens again ${AGAIN} days later.</p>`;
+    : `<h2>Mastery trial</h2><p>Ten questions from all over ${esc(sub.place)}, answered from memory. Get ${PASS} right for the gold star, ${STARXP} XP, and ${esc(c.name)} the ${c.kind} joins your crew.</p>${m.best != null ? `<p class="small">Best so far: ${m.best} of ${LEN}.</p>` : ''}<a class="btn" href="#${sub.id}-trial">Start the mastery trial</a><p class="small">Once you save your first answer, the try counts. A missed trial opens again ${AGAIN} days later.</p>`;
   return `<section class="trial ${st.k}"><div class="wrap trial-in"><div class="trial-pic">${pic}</div><div>${body}</div></div></section>`; };
 
 /* ---------- the trial ---------- */
@@ -62,25 +62,28 @@ GC.trialPage = (app, sub) => { const c = GC.content[sub.id], st = GC.trialState(
   let qs = GC.shuffle(c.topics).slice(0, 7).map(t => GC.shuffle(hard(t))[0]).filter(Boolean); qs = [...qs, ...GC.shuffle(c.bossQs).slice(0, LEN - qs.length)];
   if (qs.length < LEN) qs = [...qs, ...GC.shuffle(c.topics.flatMap(t => t.qs).filter(q => !qs.includes(q))).slice(0, LEN - qs.length)];
   qs = GC.shuffle(qs).slice(0, LEN);
-  const P = GC.qParts(); let i = 0, right = 0, done = false, v = null, ok = null, counted = false; const got = [];
+  const P = GC.qParts(), V = {}, t0 = Date.now(); let i = 0, right = 0, over = false, counted = false;
   const top = (h, sub2) => `<section class="quest-top trial-top"><div class="wrap"><a class="back" href="#${sub.id}">Back to ${esc(sub.place)}</a><h1>${h}</h1>${sub2}</div></section>`;
-  const end = () => { const n = GC.dayN(), was = GC.gold(sub.id), win = right >= PASS && !practice, h0 = GC.title();
+  const end = () => { if (over) return; over = true; $('dialog.gc-dlg')?.close(); right = qs.filter(q => GC.isRight(q, V[q.id])).length; const n = GC.dayN(), was = GC.gold(sub.id), win = right >= PASS && !practice, h0 = GC.title();
     if (!practice) GC.earn(s => { const x = (s.mastery || (s.mastery = {}))[sub.id] || {}; x.best = Math.max(x.best ?? 0, right); x.last = n; if (win && !x.gold) x.gold = Date.now(); s.mastery[sub.id] = x; }, win ? 'Gold star' : '');
     else { const x = M()[sub.id]; x.best = Math.max(x.best ?? 0, right); GC.save(); }
+    qs.forEach(q => { if (V[q.id] != null) GC.answer(q, GC.isRight(q, V[q.id])); });
+    const now = Date.now(), kept = GC.logTry({ at: now, k: 'trial', s: sub.id, ids: qs.map(q => q.id), a: qs.map(q => V[q.id] ?? null), sc: right, tot: LEN, secs: Math.round((now - t0) / 1000) });
     const h1 = GC.title();
     app.innerHTML = top(win ? 'Gold star!' : practice ? 'Practice done' : 'Not this time', `<p class="mk-count">${right} of ${LEN} right${practice ? '' : `. You needed ${PASS}.`}</p>`) +
       `<section class="quest"><div class="wrap trial-end">${win ? `<div class="trial-pic">${GC.crewPic(sub.id, 170)}</div><div><h2>${esc(mate.name)} the ${mate.kind} joins your crew</h2><p>${esc(mate.name)} ${mate.job}. Look for ${esc(mate.name)} on your boat and in your logbook.</p>${h1 !== h0 ? `<p class="big">You are now <b>${esc(h1)}</b>.</p>` : ''}`
-        : `<div><p>${practice ? 'Your gold star stays, whatever the score.' : `The questions you missed are in your mistake book. The trial opens again ${when(n + AGAIN)}, with new questions.`}</p>`}
+        : `<div><p>${practice ? 'Your gold star stays, whatever the score.' : `The questions you got wrong are in your mistake book. The trial opens again ${when(n + AGAIN)}, with new questions.`}</p>`}
         <div class="row"><a class="btn" href="#${sub.id}">Back to ${esc(sub.place)}</a><a class="btn ghost" href="#crew">See my crew</a></div></div></div></section>`;
+    app.onsubmit = app.onclick = null; const box = document.createElement('section'); box.className = 'quest'; box.innerHTML = '<div class="wrap an"></div>'; app.append(box); GC.reviewPart($('.an', box), kept); GC.showTry(kept);
     if (win) { GC.sfx('win'); GC.confetti(150); } scrollTo(0, 0); };
-  const draw = focus => { if (i >= qs.length) return end(); const q = qs[i];
-    app.innerHTML = top(`${practice ? 'Practice trial' : 'Mastery trial'}: ${esc(sub.place)}`, `<p class="mk-count">Question ${i + 1} of ${LEN}. Right so far: ${right}. ${practice ? '' : `${PASS} wins the gold star.`}</p><div class="trial-pips" aria-hidden="true">${qs.map((_, k) => `<i class="${k < i || (k === i && done) ? (k === i ? (ok ? 'ok' : 'no') : (got[k] ? 'ok' : 'no')) : k === i ? 'now' : ''}"></i>`).join('')}</div>`) +
-      `<section class="quest"><div class="wrap"><form class="sheet-q ${done ? (ok ? 'ok' : 'no') : ''}">${P.qBody(q, v, done, 't-' + q.id)}<div class="res" aria-live="polite">${done ? (ok ? `<h3>Right</h3><div class="why">${q.e}</div>` : `<h3>The answer is ${P.rich(P.ansText(q))}</h3><div class="why">${q.e}</div><p class="small">It goes into your mistake book.</p>`) : ''}</div><div class="row">${done ? `<button class="btn" type="button" data-n>${i === LEN - 1 ? 'See my result' : 'Next question'}</button>` : '<button class="btn">Check my answer</button>'}</div></form></div></section>`;
-    if (focus) $('.row .btn', app)?.focus({ preventScroll: true }); };
-  app.onsubmit = e => { e.preventDefault(); if (done) return; const q = qs[i], x = P.readV(q, app); if (x == null) { $('.res', app).innerHTML = `<p class="nudge">${q.t === 'nat' ? 'Type a number first.' : 'Choose an option first.'}</p>`; return; }
-    if (!counted && !practice) { counted = true; const m = M()[sub.id] || (M()[sub.id] = {}); m.last = GC.dayN(); GC.save(); }
-    v = x; ok = GC.isRight(q, x); got[i] = ok; if (ok) right++; done = true; GC.answer(q, ok); GC.sfx(ok ? 'ok' : 'no'); draw(true); };
-  app.onclick = e => { if (e.target.closest('[data-n]')) { i++; done = false; v = null; ok = null; GC.sfx('tap'); draw(); scrollTo(0, 0); } };
+  /* like the real exam: no answer is shown until the whole trial is handed in */
+  const keep = () => { if (!$('.sheet-q', app)) return; const x = P.readV(qs[i], app); if (x == null) delete V[qs[i].id]; else { V[qs[i].id] = x; if (!counted && !practice) { counted = true; const m = M()[sub.id] || (M()[sub.id] = {}); m.last = GC.dayN(); GC.save(); } } };
+  const draw = () => { const q = qs[i];
+    app.innerHTML = top(`${practice ? 'Practice trial' : 'Mastery trial'}: ${esc(sub.place)}`, `<p class="mk-count">Question ${i + 1} of ${LEN}. ${practice ? '' : `${PASS} right wins the gold star. `}Answers are shown after you hand in.</p>`) +
+      `<section class="quest"><div class="wrap"><div class="palette" role="group" aria-label="Question list">${qs.map((x, k) => `<button type="button" data-k="${k}" ${k === i ? 'aria-current="true"' : ''} class="${V[x.id] != null ? 'set' : ''}" aria-label="Question ${k + 1}${V[x.id] != null ? ', answered' : ''}">${k + 1}</button>`).join('')}</div><form class="sheet-q">${P.qBody(q, V[q.id], false, 't-' + q.id)}<div class="row"><button class="btn">${i === LEN - 1 ? 'Save' : 'Save and next'}</button><button class="btn red" type="button" data-end>Hand in</button></div></form></div></section>`; };
+  app.onsubmit = e => { e.preventDefault(); keep(); GC.sfx('clunk'); if (i < LEN - 1) { i++; draw(); scrollTo(0, 0); } else draw(); };
+  app.onclick = e => { const b = e.target.closest('button'); if (!b || over) return; if (b.dataset.k) { keep(); i = +b.dataset.k; GC.sfx('tap'); draw(); }
+    else if ('end' in b.dataset) { keep(); draw(); const n = LEN - Object.keys(V).length, d = GC.dialog(`<h2>Hand in your trial?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer yet.` : 'Every question has an answer.'} You see all the answers next.</p><button class="btn" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); end(); }; } };
   draw(); };
 
 /* ---------- the crew in the logbook ---------- */
