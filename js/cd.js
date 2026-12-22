@@ -10,7 +10,7 @@ const sprout = GC.sprout = (t, o = {}) => { const w = o.w || 440, gap = o.gap ||
   go(t, 0); const fill = o.col || (m => m.leaf ? S.sea : C.yel), bw = m => Math.max(34, m.t.length * 11 + 14);
   return { P, h: Math.max(...P.map(m => m.y)) + 26, svg: P.map(m => m.kids.map(c => `<path d="M${m.x} ${m.y}L${c.x} ${c.y}" stroke="${C.navy}" stroke-width="3.500"/>`).join('')).join('') + P.map(m => { const f = fill(m), b = bw(m); return `<rect x="${m.x - b / 2}" y="${m.y - 18}" width="${b}" height="36" rx="${m.leaf ? 6 : 18}" fill="${f}" ${N}/>${T(m.x, m.y + 7, m.t, { s: 19, f: dark(f) })}`; }).join('') }; };
 const tree = (t, alt, o = {}) => { const s = sprout(t, o); return fig(440, s.h + (o.foot ? 30 : 0), alt, s.svg + (o.foot ? T(220, s.h + 22, o.foot, { s: 16, w: 600 }) : '') + (o.more || '')); };
-const gr = GC.gram = s => `<pre class="code gram"><code>${GC.esc(s.trim()).replace(/(→|\|)/g, '<b>$1</b>').replace(/ε/g, '<u>ε</u>')}</code></pre>`;
+const gr = GC.gram = s => `<pre class="code gram"><code>${GC.esc(s.replace(/^\s*\n|\s+$/g, '')).replace(/(→|\|)/g, '<b>$1</b>').replace(/ε/g, '<u>ε</u>')}</code></pre>`;
 const facts = (h, r) => `<div class="scroll"><table class="facts"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(x => `<tr>${x.map((y, i) => i ? `<td>${y}</td>` : `<th>${y}</th>`).join('')}</tr>`).join('')}</table></div>`;
 const q = (id, t, m, d, text, o, a, e, y) => ({ id: 'cd-' + id, t, m, d, q: text, o, a, e, y });
 const say = (x, y, t, o) => T(x, y, t, { s: 16, w: 600, ...o });

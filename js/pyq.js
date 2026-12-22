@@ -110,7 +110,7 @@ const exam = async app => { const R = S().pyqRun; if (!R) { location.hash = 'pyq
     else if ('calc' in b.dataset) GC.toggleCalc && GC.toggleCalc();
     else if ('end' in b.dataset) { read(); GC.save(); const n = 65 - Object.keys(R.V).length, mk = Object.keys(R.mk).length; const d = GC.dialog(`<h2>Hand in your paper?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer.` : 'Every question has an answer.'}${mk ? ` ${mk} ${mk > 1 ? 'are' : 'is'} marked for review.` : ''} You have ${hms(R.left)} left.</p><button class="btn red" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); finish(app); }; } };
   app.onchange = e => { if (e.target.closest('.px-panel form')) { read(); GC.save(); } };
-  clearInterval(tick); let last = Date.now(); tick = setInterval(() => { const now = Date.now(), dt = (now - last) / 1000; last = now; if (document.hidden || !S().pyqRun) return; R.left -= Math.min(dt, 2);
+  clearInterval(tick); let last = Date.now(); tick = setInterval(() => { const now = Date.now(), dt = (now - last) / 1000; last = now; if (document.hidden || !S().pyqRun) return; R.left -= Math.min(dt, 2); (R.tm || (R.tm = {}))[R.i] = (R.tm[R.i] || 0) + Math.min(dt, 2);
     const c = $('.mx-clock', app); if (c) { c.textContent = hms(R.left); c.classList.toggle('low', R.left < 600); } if ((R.left | 0) % 15 === 0) { read(); GC.save(); } if (R.left <= 0) { read(); finish(app, true); } }, 1000);
   scrollTo(0, 0); };
 GC.leavePyq = () => { clearInterval(tick); if (viewer) { viewer.close(); viewer = null; } };
@@ -118,7 +118,7 @@ GC.leavePyq = () => { clearInterval(tick); if (viewer) { viewer.close(); viewer 
 /* ---------- marking ---------- */
 const finish = (app, late) => { const R = S().pyqRun; if (!R) return; clearInterval(tick); const p = byId(R.id), Q = parse(p); let ga = 0, cs = 0, neg = 0, n = 0;
   const rows = Q.map((q, i) => { const v = R.V[i], m = score(q, v); if (q.ga) ga += m; else cs += m; if (m < 0) neg += m; if (v != null) n++; return m; });
-  const r2 = x => Math.round(x * 100) / 100, rec = { id: p.id, at: Date.now(), sc: r2(ga + cs), ga: r2(ga), cs: r2(cs), neg: r2(-neg), n, secs: Math.round(SECS - Math.max(0, R.left)), V: { ...R.V } };
+  const r2 = x => Math.round(x * 100) / 100, rec = { id: p.id, at: Date.now(), sc: r2(ga + cs), ga: r2(ga), cs: r2(cs), neg: r2(-neg), n, secs: Math.round(SECS - Math.max(0, R.left)), V: { ...R.V }, t: Q.map((q, i) => Math.round(R.tm?.[i] || 0)) };
   GC.earn(s => { s.pyqDone = [...(s.pyqDone || []), rec].slice(-60); delete s.pyqRun; }, 'Real paper marked');
   GC.sfx('win'); location.hash = 'pyq-result' + (done().length - 1); };
 
@@ -127,9 +127,10 @@ const result = (app, k) => { const d = done()[k]; if (!d) { location.hash = 'pyq
   const row = (q, i) => { const v = d.V[i], m = score(q, v), cls = q.all ? 'all' : v == null ? 'skip' : m > 0 ? 'ok' : 'no';
     return `<tr class="px-${cls}"><td><button class="linky" data-q="${i}" ${p.scan ? 'disabled' : ''}>${q.label}</button></td><td>${your(q, v)}</td><td>${keyText(q)}</td><td><b>${m > 0 ? '+' : ''}${Math.round(m * 100) / 100}</b></td></tr>`; };
   app.innerHTML = `<section class="quest-top mx-top pr-top"><div class="wrap"><a class="back" href="#pyq">Back to real papers</a><h1>${esc(p.name)}</h1><p class="score">${d.sc} <span>of 100 marks</span></p><p>${d.sc >= best && done().filter(x => x.id === d.id).length > 1 ? 'Your best on this paper so far. ' : ''}Aptitude ${d.ga} of 15, computer science ${d.cs} of 85. ${d.neg ? `Minus marks took away ${d.neg}.` : 'No minus marks lost.'} Time used: ${hms(d.secs)}.</p><div class="row"><a class="btn" href="#pyq-${p.id}">Sit it again</a><a class="btn ghost" href="#pyq">All real papers</a></div></div></section>
+    ${d.t && GC.timeView(d.t.map((x, i) => { const q = Q[i], v = d.V[i], m = score(q, v); return { n: i, name: '', label: q.label, s: x, m: q.m, st: m > 0 ? 'ok' : v == null ? 'left' : 'no' }; })).replace(/^(.+)$/s, '<section class="quest px-time"><div class="wrap">$1</div></section>') || ''}
     <section class="px-body"><div class="px-cols"><div class="px-pdf" tabindex="0" aria-label="The official question paper"></div><div class="px-panel px-review"><h2>Question by question</h2><p class="small">${p.scan ? 'The key is the official final key.' : 'Pick a question to see it in the paper. The key is the official final key.'}</p><div class="scroll"><table class="fc-tab px-tab"><tr><th>Q</th><th>Yours</th><th>Key</th><th>Marks</th></tr>${Q.map(row).join('')}</table></div></div></div></section>`;
   openViewer($('.px-pdf', app), p).catch(() => {});
-  app.onclick = e => { const b = e.target.closest('[data-q]'); if (b && viewer) { viewer.go(+b.dataset.q); if (innerWidth < 1000) $('.px-pdf', app).scrollIntoView({ behavior: GC.calm ? 'auto' : 'smooth' }); } };
+  app.onclick = e => { const b = e.target.closest('[data-q],.at-slow [data-n]'); if (b && viewer) { viewer.go(+(b.dataset.q ?? b.dataset.n)); if (innerWidth < 1000) $('.px-pdf', app).scrollIntoView({ behavior: GC.calm ? 'auto' : 'smooth' }); } };
   scrollTo(0, 0); };
 GC.pyqToday = () => GC.omToday() || done().some(d => GC.day(new Date(d.at)) === GC.day());
 GC.pyqCount = () => done().length + GC.omCount();

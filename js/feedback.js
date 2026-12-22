@@ -8,7 +8,7 @@ const UP = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><
 const DOWN = UP.replace('<svg ', '<svg style="transform:rotate(180deg)" ');
 const vote = k => (GC.state().fb || {})[k];
 
-/* what: 'page', 'example' or 'puzzle', so the question reads naturally */
+/* what: 'page', 'example', 'puzzle' or 'explanation', so the question reads naturally */
 GC.fbBar = (key, what = 'page') => { const v = vote(key), down = v && v[0] === 'd';
   return `<div class="fb" data-fb="${esc(key)}" role="group" aria-label="Feedback on this ${what}">
     <span class="fb-q">${v ? (down ? 'Thanks. What was the problem?' : 'Thanks, glad it helped.') : `Did this ${what} help?`}</span>

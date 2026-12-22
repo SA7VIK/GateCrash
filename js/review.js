@@ -1,7 +1,7 @@
 /* After an exam: the marked paper, and the history of every exam sat.
    Answers are only ever shown here (or in practice, after an answer is checked), never while an exam is running.
    GC.notes[question id] = a reason for each option, in the order of the options ('' = nothing to add). They live in js/why-*.js.
-   s.tries keeps each exam that was handed in: { at, k: boss | trial | full | half, s: subject, ids, a: answers in the same order, sc, tot, secs }. */
+   s.tries keeps each exam that was handed in: { at, k: boss | trial | full | half | set, s: subject, n: name of a set, ids, a: answers in the same order, sc, tot, secs, t: seconds on each question }. */
 {
 const { $, $$, esc } = GC, S = () => GC.state();
 const r2 = x => Math.round(x * 100) / 100, neat = x => String(r2(x)).replace('-', '−'), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -16,16 +16,31 @@ GC.answerView = (q, v) => { const P = GC.qParts(), N = GC.notes[q.id] || [];
   return `<ol class="an-opts">${q.o.map((o, i) => { const right = A.includes(i), mine = M.includes(i), c = right ? 'good' : mine ? 'bad' : '';
     const f = right ? flag('good', mine ? 'Right, and you chose it' : q.t === 'msq' && M.length ? 'Right, but you left it out' : 'Right answer') : mine ? flag('bad', 'You chose this') : '';
     return `<li class="${c}">${f}<p class="an-t"><span class="an-l">${'ABCDEFGH'[i]}</span><span>${P.rich(o)}</span></p>${N[i] ? `<p class="an-r">${N[i]}</p>` : ''}</li>`; }).join('')}</ol>`; };
-GC.whyView = q => `<div class="an-why"><h3>How to work it out</h3><div class="why">${q.e}</div></div>`;
+/* vote: also ask whether the explanation helped, so vague ones come to light (js/feedback.js) */
+GC.whyView = (q, vote) => `<div class="an-why"><h3>How to work it out</h3><div class="why">${q.e}</div>${vote ? GC.fbBar('why:' + q.id, 'explanation') : ''}</div>`;
+/* a lucky right answer is not a known one: one press sends it to the mistake book, so it comes back */
+GC.guessBtn = q => S().miss[q.id] ? '' : `<button class="btn ghost an-guess" type="button" data-guess="${q.id}">I guessed it</button>`;
+addEventListener('click', e => { const b = e.target.closest('[data-guess]'); if (!b) return; GC.missAdd(b.dataset.guess); GC.save(); GC.sfx('tap');
+  const p = document.createElement('p'); p.className = 'an-guessed'; p.setAttribute('role', 'status'); p.tabIndex = -1; p.innerHTML = 'It is in your <a href="#mistakes">mistake book</a> now, and comes back tomorrow.'; b.replaceWith(p); p.focus({ preventScroll: true }); });
 /* the question itself with its answer, for practice */
 GC.qMarked = (q, v) => { const P = GC.qParts(); return `<div class="q-meta"><span class="tag ${q.d}">${q.d === 'pyq' ? q.y : P.level[q.d]}</span><span>${P.kind[q.t]}</span><span>${many(q.m, 'mark')}</span></div><div class="q">${q.q}</div>${GC.answerView(q, v)}`; };
 
 /* ---------- keeping an exam ---------- */
-GC.logTry = t => { const s = S(); s.tries = [...(s.tries || []), t].slice(-KEEP); GC.save(); return t; };
+GC.logTry = t => { const s = S(); s.tries = [...(s.tries || []), t].slice(-KEEP); /* times only for the latest 40, so the saved progress stays small */ s.tries.slice(0, -40).forEach(x => { delete x.t; }); GC.save(); return t; };
 /* the address becomes the kept paper, so Back from a lesson returns to the answers and not to a new exam */
 GC.showTry = t => { history.replaceState(null, '', '#history-' + t.at); document.body.dataset.solo = ''; };
-const rowsOf = t => t.ids.map((id, i) => { const q = GC.qById(id), v = t.a[i]; if (!q) return null; const ok = v != null && GC.isRight(q, v); return { n: i + 1, q, v, ok, w: GC.qHome(id), m: v == null ? 0 : ok ? q.m : q.t === 'mcq' && t.k !== 'trial' ? -q.m / 3 : 0 }; }).filter(Boolean);
+const rowsOf = t => t.ids.map((id, i) => { const q = GC.qById(id), v = t.a[i]; if (!q) return null; const ok = v != null && GC.isRight(q, v); return { n: i + 1, q, v, ok, s: t.t?.[i] || 0, w: GC.qHome(id), m: v == null ? 0 : ok ? q.m : q.t === 'mcq' && t.k !== 'trial' ? -q.m / 3 : 0 }; }).filter(Boolean);
 const st = r => r.v == null ? 'left' : r.ok ? 'ok' : 'no';
+
+/* ---------- where the time went. GATE gives 180 minutes for 100 marks, so 108 seconds for each mark ---------- */
+GC.PACE = 108;
+GC.mmss = x => x < 60 ? `${Math.round(x)} s` : `${x / 60 | 0} min${Math.round(x % 60) ? ` ${Math.round(x % 60)} s` : ''}`;
+/* L = [{ n: question number, name, s: seconds, m: marks, st: ok | no | left, label? }] */
+GC.timeView = L => { const tot = L.reduce((a, r) => a + r.s, 0); if (tot < 60) return ''; const sum = k => L.filter(r => r.st === k).reduce((a, r) => a + r.s, 0), P = [['ok', 'on questions you got right', sum('ok')], ['no', 'on wrong answers', sum('no')], ['left', 'on questions left blank', sum('left')]].filter(x => x[2] >= 1), miss = sum('no') + sum('left');
+  const slow = L.filter(r => r.s > 2 * GC.PACE * r.m).sort((a, b) => b.s / b.m - a.s / a.m).slice(0, 4), short = Math.max(1, Math.round(miss / 60));
+  return `<section class="an-time"><h2>Where your time went</h2><div class="at-bar" role="img" aria-label="${P.map(x => `${GC.mmss(x[2])} ${x[1]}`).join(', ')}">${P.map(x => `<i class="${x[0]}" style="flex:${x[2]}"></i>`).join('')}</div><ul class="at-key">${P.map(x => `<li><i class="${x[0]}"></i><b>${GC.mmss(x[2])}</b> ${x[1]}</li>`).join('')}</ul>
+    <p>${miss / tot > .4 ? `${Math.round(miss / tot * 100)}% of your time went to questions that gave you nothing. When a question is stuck after about three minutes, mark it and move on. Come back at the end.` : slow.length ? 'Most of your time went to questions you got right. The slow ones below are where minutes can be saved.' : 'A good pace: no question took more than twice its share of the time.'}</p>
+    ${slow.length ? `<p class="at-slow"><b>Slow for their marks:</b> ${slow.map(r => `<button type="button" class="chip" data-n="${r.n}">${r.label || 'Question ' + r.n}<small>${GC.mmss(r.s)} for ${many(r.m, 'mark')}</small></button>`).join('')}</p>` : ''}<p class="at-note">The real exam gives you 1 min 48 s for each mark.</p></section>`; };
 
 /* ---------- the marked paper: pick a question on the left, read it on the right ---------- */
 GC.reviewPart = (el, t) => { const rows = rowsOf(t), bad = rows.filter(r => !r.ok), trial = t.k === 'trial', wrong = bad.filter(r => r.v != null).length, blank = bad.length - wrong;
@@ -34,25 +49,25 @@ GC.reviewPart = (el, t) => { const rows = rowsOf(t), bad = rows.filter(r => !r.o
   const sets = [['fix', 'To fix', bad], ['ok', 'Right', rows.filter(r => r.ok)], ['all', 'All', rows]].filter(x => x[2].length); let on = sets[0][0], cur = sets[0][2][0];
   const list = () => sets.find(x => x[0] === on)[2];
   el.innerHTML = `<div class="an-sum"><h2>${bad.length ? 'What to fix' : 'Nothing to fix'}</h2><p>${bad.length ? `You missed ${trial ? many(bad.length, 'question') : `${neat(lost)} marks`}: ${[wrong ? many(wrong, 'wrong answer') : '', blank ? `${blank} left blank` : ''].filter(Boolean).join(' and ')}.${wrong ? ` The wrong ${wrong === 1 ? 'one comes' : 'ones come'} back in your <a href="#mistakes">mistake book</a>.` : ''}` : 'Every answer is right. The reasons are below if you guessed any of them.'}</p>
-    ${again.length ? `<p class="an-again"><b>Read again first:</b> ${again.map(b => `<a href="#${b.t.id}">${esc(b.t.name)}</a>`).join(' ')}</p>` : ''}</div>
+    ${again.length ? `<p class="an-again"><b>Read again first:</b> ${again.map(b => `<a href="#${b.t.id}">${esc(b.t.name)}</a>`).join(' ')}</p>` : ''}</div>${t.t ? GC.timeView(rows.map(r => ({ n: r.n, name: r.w?.t?.name || r.w?.s.name || '', s: r.s, m: r.q.m, st: st(r) }))) : ''}
     <div class="an-cols"><div class="an-side"><div class="an-tabs" role="group" aria-label="Which questions to show"></div><ol class="an-list"></ol></div><article class="an-q" tabindex="-1" aria-live="polite"></article></div>`;
   const word = { ok: 'right', no: 'wrong', left: 'left blank' };
   const draw = () => { const L = list(), k = L.indexOf(cur), r = cur, P = GC.qParts(), q = r.q, nx = L[k + 1], pv = L[k - 1], home = r.w;
     $('.an-tabs', el).innerHTML = sets.map(([id, name, x]) => `<button type="button" data-set="${id}" aria-pressed="${id === on}">${name} <b>${x.length}</b></button>`).join('');
     $('.an-list', el).innerHTML = L.map(x => `<li><button type="button" class="${st(x)}" data-n="${x.n}" ${x === cur ? 'aria-current="true"' : ''} aria-label="Question ${x.n}, ${word[st(x)]}"><b>${x.n}</b><span>${esc(x.w?.t?.name || x.w?.s.short || '')}</span>${trial ? '' : `<i>${x.m > 0 ? '+' : ''}${neat(x.m)}</i>`}</button></li>`).join('');
-    $('.an-q', el).innerHTML = `<header class="an-head"><h2>Question ${r.n}</h2><p class="an-verdict ${st(r)}">${r.v == null ? 'Left blank' : r.ok ? 'Right' : 'Wrong'}${trial ? '' : `, ${r.m > 0 ? '+' : ''}${neat(r.m)} of ${many(q.m, 'mark')}`}</p></header>
+    $('.an-q', el).innerHTML = `<header class="an-head"><h2>Question ${r.n}</h2><p class="an-verdict ${st(r)}">${r.v == null ? 'Left blank' : r.ok ? 'Right' : 'Wrong'}${trial ? '' : `, ${r.m > 0 ? '+' : ''}${neat(r.m)} of ${many(q.m, 'mark')}`}${r.s ? `<span>${GC.mmss(r.s)}</span>` : ''}</p></header>
       <p class="an-from">${q.d === 'pyq' ? `${q.y}. ` : ''}${P.kind[q.t]}. ${home ? esc(home.t ? home.t.name + ', ' + home.s.name : home.s.name) : ''}</p>
-      <div class="q">${q.q}</div>${GC.answerView(q, r.v)}${GC.whyView(q)}
-      <div class="row an-next">${nx ? `<button class="btn" type="button" data-n="${nx.n}">${on === 'fix' ? 'Next one to fix' : 'Next question'}</button>` : '<a class="btn" href="#history">See all my exams</a>'}${pv ? `<button class="btn ghost" type="button" data-n="${pv.n}">Previous</button>` : ''}${home && home.t && !r.ok ? `<a class="an-lesson" href="#${home.t.id}">Read the lesson: ${esc(home.t.name)}</a>` : ''}</div>`; };
+      <div class="q">${q.q}</div>${GC.answerView(q, r.v)}${GC.whyView(q, true)}
+      <div class="row an-next">${nx ? `<button class="btn" type="button" data-n="${nx.n}">${on === 'fix' ? 'Next one to fix' : 'Next question'}</button>` : '<a class="btn" href="#history">See all my exams</a>'}${pv ? `<button class="btn ghost" type="button" data-n="${pv.n}">Previous</button>` : ''}${r.ok ? GC.guessBtn(q) : ''}${home && home.t && !r.ok ? `<a class="an-lesson" href="#${home.t.id}">Read the lesson: ${esc(home.t.name)}</a>` : ''}</div>`; };
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.set) { on = b.dataset.set; if (!list().includes(cur)) cur = list()[0]; draw(); $(`[data-set=${on}]`, el).focus(); GC.sfx('tap'); return; }
-    if (b.dataset.n) { cur = rows.find(r => r.n === +b.dataset.n); GC.sfx('tap'); draw(); const a = $('.an-q', el); a.focus({ preventScroll: true }); if (a.getBoundingClientRect().top < 64 || b.closest('.an-next') || innerWidth < 900) a.scrollIntoView({ block: 'start', behavior: GC.calm ? 'auto' : 'smooth' }); } };
+    if (b.dataset.n) { cur = rows.find(r => r.n === +b.dataset.n); if (!list().includes(cur)) on = 'all'; GC.sfx('tap'); draw(); const a = $('.an-q', el); a.focus({ preventScroll: true }); if (a.getBoundingClientRect().top < 64 || b.closest('.an-next') || innerWidth < 900) a.scrollIntoView({ block: 'start', behavior: GC.calm ? 'auto' : 'smooth' }); } };
   draw(); };
 
 /* ---------- every exam sat, newest first ---------- */
-const NAME = t => t.k === 'boss' ? 'Island exam' : t.k === 'trial' ? 'Mastery trial' : t.k === 'full' ? 'Full paper' : 'Half paper';
-const kindOf = t => t.k === 'boss' || t.k === 'trial' ? t.k : 'paper';
-const all = () => { const s = S(), T = (s.tries || []).map(t => { const R = rowsOf(t); return { at: t.at, kind: kindOf(t), name: GC.sub(t.s)?.name || NAME(t), what: NAME(t), sc: t.sc, tot: t.tot, n: [R.filter(r => r.ok).length, R.filter(r => !r.ok && r.v != null).length, R.filter(r => r.v == null).length], unit: t.k === 'trial' ? 'right' : 'marks', href: '#history-' + t.at }; }), has = new Set(T.map(t => t.at));
+const NAME = t => t.k === 'boss' ? 'Island exam' : t.k === 'trial' ? 'Mastery trial' : t.k === 'set' ? t.n || 'Your own set' : t.k === 'full' ? 'Full paper' : 'Half paper';
+const kindOf = t => ['boss', 'trial', 'set'].includes(t.k) ? t.k : 'paper';
+const all = () => { const s = S(), T = (s.tries || []).map(t => { const R = rowsOf(t); return { at: t.at, kind: kindOf(t), name: GC.sub(t.s)?.name || NAME(t), what: t.k === 'set' ? 'Your own set' : NAME(t), sc: t.sc, tot: t.tot, n: [R.filter(r => r.ok).length, R.filter(r => !r.ok && r.v != null).length, R.filter(r => r.v == null).length], unit: t.k === 'trial' ? 'right' : 'marks', href: '#history-' + t.at }; }), has = new Set(T.map(t => t.at));
   /* exams from before answers were kept: only what was saved then */
   (s.mocks || []).forEach(m => { if (!has.has(m.at)) T.push({ at: m.at, kind: 'paper', name: m.full ? 'Full paper' : 'Half paper', what: 'Exam hall', sc: m.sc, tot: m.tot, unit: 'marks' }); });
   (s.examLog || []).forEach(e => { if (!has.has(e.at) && GC.sub(e.id)) T.push({ at: e.at, kind: 'boss', name: GC.sub(e.id).name, what: 'Island exam' }); });
@@ -63,10 +78,10 @@ const day = at => new Date(at).toLocaleDateString('en-IN', { day: 'numeric', mon
 let show = 'all';
 GC.historyPage = (app, h) => { const at = +h.split('-')[1], t = at && (S().tries || []).find(x => x.at === at);
   if (t) { const s = GC.sub(t.s);
-    app.innerHTML = `<section class="quest-top mx-top pr-top"><div class="wrap"><a class="back" href="#history">Back to exam history</a><h1>${s ? `${esc(s.name)}: ${NAME(t).toLowerCase()}` : NAME(t)}</h1><p class="score">${neat(t.sc)} <span>of ${t.tot} ${t.k === 'trial' ? 'right' : 'marks'}</span></p><p class="an-when">${new Date(t.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}, ${clock(t.at)}${t.secs ? `. Time used: ${GC.dur(t.secs)}` : ''}</p></div></section><section class="quest"><div class="wrap an"></div></section>`;
+    app.innerHTML = `<section class="quest-top mx-top pr-top"><div class="wrap"><a class="back" href="#history">Back to exam history</a><h1>${s ? `${esc(s.name)}: ${NAME(t).toLowerCase()}` : esc(NAME(t))}</h1><p class="score">${neat(t.sc)} <span>of ${t.tot} ${t.k === 'trial' ? 'right' : 'marks'}</span></p><p class="an-when">${new Date(t.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}, ${clock(t.at)}${t.secs ? `. Time used: ${GC.dur(t.secs)}` : ''}</p></div></section><section class="quest"><div class="wrap an"></div></section>`;
     GC.reviewPart($('.an', app), t); return; }
   if (at) { history.replaceState(null, '', '#history'); }
-  const T = all(), K = [['all', 'All'], ['boss', 'Island exams'], ['trial', 'Mastery trials'], ['paper', 'Exam hall'], ['real', 'Real papers']].filter(([k]) => k === 'all' || T.some(t => t.kind === k));
+  const T = all(), K = [['all', 'All'], ['boss', 'Island exams'], ['trial', 'Mastery trials'], ['paper', 'Exam hall'], ['set', 'My sets'], ['real', 'Real papers']].filter(([k]) => k === 'all' || T.some(t => t.kind === k));
   const draw = () => { if (!K.some(k => k[0] === show)) show = 'all'; const L = T.filter(t => show === 'all' || t.kind === show), months = {};
     L.forEach(t => { const m = new Date(t.at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); (months[m] = months[m] || []).push(t); });
     app.innerHTML = `<section class="quest-top pr-top hs-top"><div class="wrap">${GC.practiceTabs('history')}<h1>Exam history</h1><p class="lead">Every exam you have handed in. Open one to see your answers, the right ones, and the reasons.</p></div></section>

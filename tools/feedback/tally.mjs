@@ -23,7 +23,8 @@ export const names = () => {
     let plain = 0;
     t.cards.forEach((k, i) => { const key = `${t.id}:${k.n || plain}`; if (!k.n) plain++; N['learn:' + key] = `${sid} / ${t.name} / page "${strip(k.h)}"`; });
     t.worked.forEach((w, j) => N[`example:${t.id}:w${j}`] = `${sid} / ${t.name} / example ${j + 1}`);
-    N['puzzle:' + t.id] = `${sid} / ${t.name} / puzzle "${strip(t.puzzle?.h || '')}"`; }
+    N['puzzle:' + t.id] = `${sid} / ${t.name} / puzzle "${strip(t.puzzle?.h || '')}"`;
+    for (const q of [...(t.qs || []), ...(t.sets || []).flatMap(x => x.qs)]) N['why:' + q.id] = `${sid} / ${t.name} / explanation of ${q.id} "${strip(q.q).slice(0, 60)}"`; }
   return N;
 };
 const strip = s => String(s).replace(/<[^>]+>/g, '').trim();

@@ -12,9 +12,11 @@ Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (
 
 **Quick revision** (`#revise`) has 498 formula cards for all twelve islands. You can flip them, fill the gap, race the clock, or see (and print) them all on one page. Cards you know rest for 1, 3, 7, 16 and then 35 days. Cards you miss come back sooner.
 
-**Mock test** (`#mock`) is a full paper like the real one: 65 questions (10 aptitude, 55 computer science) in 3 hours, or a half paper in 90 minutes. It has a question panel, mark for review, an on-screen calculator, and GATE's marking: a wrong choose-one answer loses a third of its marks (two thirds for a 2-mark question), the others lose nothing. Questions you have not seen come first.
+**Mock test** (`#mock`) is a full paper like the real one: 65 questions (10 aptitude, 55 computer science) in 3 hours, or a half paper in 90 minutes. It has a question panel, mark for review, an on-screen calculator, a review that shows where the time went, and GATE's marking: a wrong choose-one answer loses a third of its marks (two thirds for a 2-mark question), the others lose nothing. Questions you have not seen come first.
 
-**Mistake book** (`#mistakes`) collects every question answered wrong, from lessons, exams and mock tests. Each comes back after 1, then 3, then 7 days. Three right in a row and it is beaten.
+**Build a set** (`#drill`) mixes questions from any subjects by topic, kind and source (previous years only, for example), with or without a clock.
+
+**Mistake book** (`#mistakes`) collects every question answered wrong, from lessons, exams and mock tests, and every right one the student says was a guess. Each comes back after 1, then 3, then 7 days. Three right in a row and it is beaten.
 
 **Study next** (`#focus`) ranks every topic by the marks it is worth in a paper and how well you know it (pages read, right on first try, open mistakes). The home page shows the top topic, the mistake book and the mock test as today's plan.
 
@@ -67,9 +69,12 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
 - `js/account.js`: sign-in and leaderboard. `js/lamp.js`: giving page and QR code
 - `js/practice.js`: the Practice overview (#practice) and the tabs shared by Study next, the mistake book, the exam hall and real papers
+- `js/find.js`: search (the magnifier, `/` or Ctrl/Cmd + K). It builds its list from the lessons, cards and questions by itself. Short forms and other names students type are in `ALSO` at the top
+- `js/drill.js`: Build a set (#drill): practice across subjects by topic, kind of question and source, checked one by one or timed. Timed sets run on the paper screen of `js/mock.js`
+- `js/backup.js`: saving a copy of the progress as a file, and bringing it back
 - `js/omock.js`: the slot for this year's official GATE mock test (#pyq-mock27-1 and -2). Each year, update the links and year in `OM` at the top
 - `js/remind.js`, `tools/reminders/`, `.github/workflows/reminders.yml`: the daily reminder. Switched off until you follow `tools/reminders/README.md`
-- `js/feedback.js`: the "Did this help?" buttons under lesson pages, solved examples and puzzles. Votes of signed-in students go to `feedback/<uid>`; run the **Feedback tally** workflow (Actions tab) to see them counted, worst first. It reads them with the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders, and the rules in `firestore.rules` must be published again for votes to be saved
+- `js/feedback.js`: the "Did this help?" buttons under lesson pages, solved examples, puzzles and answer explanations. Votes of signed-in students go to `feedback/<uid>`; run the **Feedback tally** workflow (Actions tab) to see them counted, worst first. It reads them with the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders, and the rules in `firestore.rules` must be published again for votes to be saved
 - `js/<id>-sets.js` (all twelve subjects): extra lesson pages and practice sets 2 and 3 for that subject
 - `js/menu.js`: the profile menu (progress, plan, exam date, night colours, sound, install, account)
 - `js/app.js`: top bar and its sections (Map, Practice, Revise, Progress), home page, progress page, page addresses

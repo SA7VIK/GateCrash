@@ -2,7 +2,7 @@
    The overview shows where each one stands and the one thing to do there; the tabs move between them. */
 {
 const { esc } = GC, S = () => GC.state();
-const TABS = [['practice', 'Overview'], ['focus', 'Study next'], ['mistakes', 'Mistake book'], ['mock', 'Exam hall'], ['pyq', 'Real papers'], ['history', 'Exam history']];
+const TABS = [['practice', 'Overview'], ['focus', 'Study next'], ['drill', 'Build a set'], ['mistakes', 'Mistake book'], ['mock', 'Exam hall'], ['pyq', 'Real papers'], ['history', 'Exam history']];
 
 /* the tabs at the top of every practice page */
 GC.practiceTabs = on => { const due = GC.missDue().length;
@@ -41,6 +41,7 @@ GC.practicePage = app => { GC.missSeed(); const st = S(), F = GC.focus().sort((a
         <div class="pr-nums"><p><b>${due}</b><span>back today</span></p><p><b>${all - due}</b><span>waiting</span></p><p><b>${beat}</b><span>beaten</span></p></div>
         <div class="pr-act">${due ? `<a class="btn sm hot" href="#mistakes-go">Try the ${due === 1 ? 'one' : due} due now</a>` : `<p class="pr-note">${all ? 'Nothing is due today.' : 'Empty so far. A wrong answer anywhere lands here.'}</p>`}<a class="btn sm" href="#mistakes">Open the book</a></div></article>
     </div>
+    ${GC.drillCard()}
     <h2 class="pr-h">Sit a paper</h2>
     <div class="pr-grid">
       <article class="pr-card">${ICON.mock}<h3>Exam hall</h3><p class="pr-what">A full or half paper built like GATE CS, with minus marks and a calculator.</p>

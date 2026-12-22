@@ -182,7 +182,9 @@ const merge = (a, b) => {
   if (!a.boardAt && !b.boardAt) o.board = !!(a.board || b.board);
   return o;
 };
-GC.merge = merge;
+GC.merge = merge; GC.blank = blank;
+/* a copy from a file (js/backup.js) joins what is here; a paper or set in progress here stays */
+GC.takeIn = d => { S = merge(S, d); GC.save(); };
 const OWNER = KEY + '.owner';
 let writing = false;
 /* always read the online copy and merge before writing, so two open devices can never wipe each other */
