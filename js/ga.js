@@ -338,7 +338,7 @@ GC.content.ga = { topics: [
   q('b1', 'mcq', 1, 'hard', 'Fill the blank: “Hardly had I reached the station ____ the train left.”', ['than', 'when', 'then', 'as'], 1, '“Hardly … when” and “no sooner … than” are fixed pairs.'),
   q('b2', 'nat', 2, 'hard', 'A shopkeeper sells two phones at ₹9,900 each. On one he gains 10%, on the other he loses 10%. What is his overall loss in rupees?', 0, 200, 'Cost of the first: 9900 / 1.1 = 9000. Of the second: 9900 / 0.9 = 11000. Cost 20000, sold for 19800: a loss of 200.'),
   q('b3', 'nat', 1, 'hard', 'What is the next number: 1, 2, 6, 24, 120, ?', 0, 720, 'Multiply by 2, 3, 4, 5, then 6: these are factorials.'),
-  q('b4', 'mcq', 2, 'hard', 'In how many ways can 4 people sit around a round table, if only who sits next to whom matters?', ['24', '6', '12', '3'], 1, 'Fix one person, and arrange the other 3: 3! = 6.'),
+  q('b4', 'mcq', 2, 'hard', 'In how many ways can 4 people sit around a round table, if turning the whole table does not make a new seating?', ['24', '6', '12', '3'], 1, 'Fix one person, and arrange the other 3: 3! = 6.'),
   q('b5', 'nat', 2, 'hard', 'Pipe A fills a tank in 6 hours, pipe B empties it in 12 hours. Both are open. How many hours to fill the empty tank?', 0, 12, '1/6 − 1/12 = 1/12 of the tank per hour.'),
   q('b6', 'mcq', 1, 'hard', 'Which word is the odd one out?', ['Mango', 'Apple', 'Carrot', 'Banana'], 2, 'A carrot is a vegetable; the others are fruits.'),
   q('b7', 'nat', 2, 'hard', 'The ratio of boys to girls in a class is 3 : 2. The average height of the boys is 160 cm and of the girls 150 cm. What is the average height of the class, in cm?', 0, 156, '(3 · 160 + 2 · 150) / 5 = 780 / 5 = 156.'),
