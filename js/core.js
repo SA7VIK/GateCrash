@@ -124,21 +124,30 @@ GC.rev = (id, ok) => { const n = GC.dayN(), r = S.rev[id] || (S.rev[id] = { b: 0
   r.a = n; today().q++; GC.save(); };
 GC.revDone = label => { if (Object.values(S.rev).some(r => r.b > r.t)) GC.earn(s => { for (const r of Object.values(s.rev)) r.t = Math.max(r.t, r.b); }, label); };
 
-/* ---- sound ---- */
+/* ---- sound ----
+   A browser may silence an open page at any time: a call, a locked phone, a sleeping laptop, other headphones. So every sound checks that it is heard:
+   a channel that is paused or interrupted is started again. One that stays silent (it does not start, or its clock stands still) is replaced, and the sound is played on the new one. */
+const TUNES = { tap: [[520, .05]], ok: [[660, .08], [880, .14]], no: [[220, .12], [180, .16]], clunk: [[140, .07]], win: [[523, .1], [659, .1], [784, .1], [1046, .25]], splash: [[300, .05], [420, .06], [260, .08]] };
 let ac;
-GC.sfx = k => {
-  if (S.mute) return;
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
-    const tune = { tap: [[520, .05]], ok: [[660, .08], [880, .14]], no: [[220, .12], [180, .16]], clunk: [[140, .07]], win: [[523, .1], [659, .1], [784, .1], [1046, .25]], splash: [[300, .05], [420, .06], [260, .08]] }[k] || [[440, .05]];
-    let t = ac.currentTime;
-    for (const [f, d] of tune) {
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = k === 'clunk' || k === 'no' ? 'square' : 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(k === 'clunk' || k === 'no' ? .03 : .09, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); t += d * .85;
-    }
-  } catch (e) {}
+const channel = () => ac && ac.state !== 'closed' ? ac : (ac = new (window.AudioContext || window.webkitAudioContext)());
+const start = c => Promise.resolve(c.resume());
+const sound = (k, second) => {
+  const c = channel(), at = c.currentTime, asked = performance.now(); let played = false;
+  const play = () => { if (played || c !== ac || c.state !== 'running' || performance.now() - asked > 900) return; played = true; let t = c.currentTime + .01; const rough = k === 'clunk' || k === 'no';
+    for (const [f, d] of TUNES[k] || [[440, .05]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.type = rough ? 'square' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(rough ? .03 : .09, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); t += d * .85;
+    } };
+  if (c.state === 'running') play(); else start(c).then(play, () => {});
+  if (!second) setTimeout(() => { if (c !== ac) return; if (c.state === 'running' && c.currentTime > at) return play();
+    /* before the first click or key a page has to be silent, and a new channel would not change that */
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    ac = null; try { Promise.resolve(c.close()).catch(() => {}); } catch (e) {} try { sound(k, true); } catch (e) {} }, 220);
 };
+GC.sfx = k => { if (S.mute) return; try { sound(k); } catch (e) {} };
+/* the channel opens with the press, a moment before the click that makes the sound, so the first short tap is not lost */
+for (const ev of ['pointerdown', 'pointerup', 'keydown']) addEventListener(ev, e => { if (S.mute || (ev === 'pointerdown' && e.pointerType !== 'mouse')) return; try { const c = channel(); if (c.state !== 'running') start(c).catch(() => {}); } catch (x) {} }, { capture: true, passive: true });
 
 /* ---- confetti: paper flags in the signal-flag colours ---- */
 let bits = [], raf;

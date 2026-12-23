@@ -38,7 +38,7 @@ GC.openMenu = () => { if (!menu) { menu = document.createElement('dialog'); menu
     menu.addEventListener('click', e => { if (e.target === menu) return close(); const a = e.target.closest('a'); if (a) return close(); const b = e.target.closest('[data-mn]'); if (!b) return; const k = b.dataset.mn; GC.sfx('tap');
       if (k === 'close') return close();
       if (k === 'night') { Night.toggle(); setTimeout(() => { paint(); $('[data-mn="night"]', menu)?.focus(); GC.hud(); }, 60); return; }
-      if (k === 'sound') { S().mute = !S().mute; GC.save(); paint(); $('[data-mn="sound"]', menu)?.focus(); return; }
+      if (k === 'sound') { S().mute = !S().mute; GC.save(); GC.sfx('ok'); /* a note says that it works */ paint(); $('[data-mn="sound"]', menu)?.focus(); return; }
       close();
       if (k === 'install') return GC.install();
       if (k === 'copy') return GC.backupDialog();
