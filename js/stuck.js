@@ -79,5 +79,5 @@ GC.stuckPanel = (q, r) => { const P = GC.pagesFor(q), c = r.clue || !r.last && G
       ${c ? `<li>${r.clue ? `<p class="hp-clue">${c.html}</p>` : `<button type="button" class="hp-b" data-clue><b>${q.t === 'nat' ? 'Show the first step' : 'Cross out a wrong option'}</b><span>A clue, for half the XP</span></button>`}</li>` : ''}
       ${r.wrong ? '' : `<li><button type="button" class="hp-b" data-show ${canShow(q) ? '' : 'disabled'}><b>Show the solution <span data-cost>${cost(q)}</span></b><span data-left>${left(q)}</span></button><p class="hp-t">It comes back tomorrow, and counts once you solve it yourself.</p></li>`}
     </ol>
-    <p class="hp-foot">${GC.heartRow()} <span>Five hearts a day. Win one back with three right in a row, or by solving a question from your mistake book.</span></p></div>`; };
+    ${r.clue || r.wrong ? '' : `<p class="hp-foot">${GC.heartRow()} <span>Five hearts a day. Win one back with three right in a row, or by solving a question from your mistake book.</span></p>`}</div>`; };
 }

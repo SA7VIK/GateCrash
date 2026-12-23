@@ -102,7 +102,13 @@ A topic can carry `sets: [{ h, sub, note, qs }]` next to its `qs`. Set 1 is alwa
 
 ## Pages with one job
 
-Questions, solved examples, lesson pages, flip cards and exams fill the window exactly, and their buttons stay at the bottom edge in every state, so nothing jumps. The rules are at the end of `css/style.css`. A new page of this kind needs its button row in `.qz-go`, `.pager` or `.mx-btns`.
+Questions, solved examples, puzzles, lesson pages, flip cards and exams fill the window exactly, and their buttons stay at the bottom edge in every state, so nothing jumps. A new page of this kind needs its button row in `.qz-go`, `.pz-go`, `.pager` or `.mx-btns`.
+
+On wide windows, questions, examples, exams and puzzles are a **desk**: the page never moves. The question, the explanation and the toy (`.rolls`) scroll on their own, only when they hold more than fits, and fade out where there is more. The mouse wheel and the up and down keys reach them from anywhere on the page. The rules are under "the desk" in `css/style.css` and `js/core.js`.
+
+A puzzle does not draw its own Next button: `GC.rounds` lights up the one in the row. A puzzle without `GC.rounds` may draw `data-a="next"`, and the row's button stands in for it.
+
+The ring around a focused button (`--ring`) is for people who use the Tab key. After a click there is none. A chosen thing is yellow with a thicker border. Red means wrong, so nothing else is red.
 
 ## Add a revision card
 

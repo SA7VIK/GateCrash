@@ -170,28 +170,36 @@ GC.signKey = '<button type="button" class="pm" data-pm aria-label="Switch betwee
 addEventListener('pointerdown', e => { if (e.target.closest?.('[data-pm]')) e.preventDefault(); });
 addEventListener('click', e => { const b = e.target.closest?.('[data-pm]'); if (!b) return; const i = b.parentElement.querySelector('input'), v = i.value.trim(); i.value = /^[-−]/.test(v) ? v.slice(1) : '−' + v; i.focus({ preventScroll: true }); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
 /* a key you can press instead of the button it stands in (hidden where there is no keyboard) */
-GC.key = k => `<kbd class="kc" aria-hidden="true">${k}</kbd>`;
+GC.key = (k, pre) => `<kbd class="kc${pre ? ' pre' : ''}" aria-hidden="true">${k}</kbd>`;
 /* the rounds of a puzzle. A solved round stays on the screen, with its message, until you press Next.
    The last round counts as soon as it is solved (win.solved), and Finish shows the closing words (win) */
-GC.rounds = (el, n, win, start) => { let r = 0; const foot = document.createElement('div'); foot.className = 'rd-next'; foot.hidden = true; el.after(foot);
-  const go = () => { let over = false; foot.hidden = true; foot.innerHTML = ''; start(r, () => { if (over) return; over = true; const last = ++r >= n, at = Date.now();
+GC.rounds = (el, n, win, start) => { let r = 0; const pz = el.closest('.pz'), b = GC.$('[data-next]', pz), put = on => { b.innerHTML = (r + (on ? 0 : 1) >= n ? 'Finish the puzzle' : 'Next round') + GC.key('Enter'); b.disabled = !on; }; pz.dataset.rounds = n;
+  const go = () => { let over = false; put(false); el.closest('.toy').style.removeProperty('--fig'); start(r, () => { if (over) return; over = true; const last = ++r >= n, at = Date.now();
     if (last && win.solved) win.solved(); else GC.sfx('ok');
-    foot.innerHTML = `<button type="button" class="btn">${last ? 'Finish the puzzle' : 'Next round'}${GC.key('Enter')}</button>`; foot.hidden = false; const b = foot.firstChild;
-    b.onclick = () => { if (Date.now() - at < 350) return; /* the tap that solved it must not also skip it */ if (last) return win(); GC.sfx('tap'); go(); const y = el.parentElement.getBoundingClientRect().top - 84; if (y < 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
-    requestAnimationFrame(() => { if (!b.isConnected) return; b.focus({ preventScroll: true }); foot.scrollIntoView({ block: 'nearest', behavior: GC.calm ? 'auto' : 'smooth' }); }); }); };
+    b.onclick = () => { if (Date.now() - at < 350) return; /* the tap that solved it must not also skip it */ if (last) return win(); GC.sfx('tap'); go(); const pane = el.closest('.rolls'); pane.scrollTop = 0; const y = pane.getBoundingClientRect().top - 84; if (y < 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
+    put(true); requestAnimationFrame(() => { if (!b.isConnected || b.disabled) return; b.focus({ preventScroll: true }); [...el.querySelectorAll('.say')].pop()?.scrollIntoView({ block: 'nearest', behavior: GC.calm ? 'auto' : 'smooth' }); }); }); };
   go(); };
 /* Enter or Space presses the Next button, wherever you last clicked. 1 to 9 or A to H choose an option, and the up and down keys walk through them */
-{ const NEXT = '.qz-f.done .qz-go .btn, .wx .qz-go .btn, .rd-next .btn, .toy [data-a="next"], .won [data-go], .an-next>.btn:first-child', shown = x => x.offsetParent || x.closest('label')?.offsetParent;
+{ const NEXT = '.qz-f.done .qz-go .btn, .wx .qz-go .btn, .pz-go [data-next], .toy [data-a="next"], .an-next>.btn:first-child', shown = x => x.offsetParent || x.closest('label')?.offsetParent;
+  const pane = x => { const p = x.closest('.rolls'); return p && p.matches('.long') ? p : null; };
   /* show an option that is off the screen, but move the page no further than that takes */
-  const peep = o => { const r = o.closest('.opt').getBoundingClientRect(), bar = o.form?.querySelector('.qz-go,.mx-btns,.xm-btns')?.getBoundingClientRect().top ?? innerHeight, low = Math.min(innerHeight, bar) - 12, y = r.bottom > low ? r.bottom - low : r.top < 130 ? r.top - 130 : 0; if (y) scrollBy(0, y); };
+  const peep = o => { const r = o.closest('.opt').getBoundingClientRect(), Q = pane(o), b = Q?.getBoundingClientRect(); if (Q) { Q.scrollBy(0, r.bottom > b.bottom - 24 ? r.bottom - b.bottom + 24 : r.top < b.top + 24 ? r.top - b.top - 24 : 0); return; } const bar = o.form?.querySelector('.qz-go,.mx-btns,.xm-btns')?.getBoundingClientRect().top ?? innerHeight, low = Math.min(innerHeight, bar) - 12, y = r.bottom > low ? r.bottom - low : r.top < 130 ? r.top - 130 : 0; if (y) scrollBy(0, y); };
   addEventListener('keydown', e => { const go = e.key === 'Enter' || e.key === ' ', t = e.target, busy = t.closest?.('button,a,input,select,textarea,summary,[contenteditable],[role=button]'), tick = /^(radio|checkbox)$/.test(t.type);
-    if (go && e.repeat && t.closest?.('.qz-go,.rd-next,.won,.an-next')) return e.preventDefault(); /* a key held down is one press */
+    if (go && e.repeat && t.closest?.('.qz-go,.pz-go,.an-next')) return e.preventDefault(); /* a key held down is one press */
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
-    if (/^Arrow(Up|Down)$/.test(e.key)) { const step = e.key === 'ArrowDown' ? 1 : -1;
-      /* after an answer the keys scroll a long explanation first, then the page */
-      const a = document.querySelector('.qz-f.done .qz-a'); if (a && (!busy || t.closest('.qz-go')) && a.scrollHeight - a.clientHeight > 4 && (step > 0 ? a.scrollTop + a.clientHeight < a.scrollHeight - 2 : a.scrollTop > 0)) { e.preventDefault(); a.scrollBy({ top: step * 90 }); return; }
-      if (busy && !tick) return; const L = [...document.querySelectorAll('.sheet-q .opts input')].filter(x => !x.disabled && shown(x)); if (!L.length) return;
-      let at = L.indexOf(t); if (at < 0) { const b = L[0].closest('.opts').getBoundingClientRect(); if (b.top < 60 || b.bottom > innerHeight - 40) return; /* a long question: the key still moves the page until its options are in sight */ at = L.findIndex(x => x.checked); if (at < 0) at = step > 0 ? -1 : L.length; }
+    /* lesson pages: Enter goes on, the left arrow goes back. A button of a drawing keeps Enter only when Tab brought you to it */
+    const pager = document.querySelector('#stage .pager'); if (pager && /^(Enter|ArrowLeft|ArrowRight)$/.test(e.key)) { const type = t.closest?.('input,select,textarea,[contenteditable]'), slide = /^(range|radio|checkbox)$/.test(type?.type);
+      if (e.key === 'Enter' ? type && !slide || busy && document.documentElement.dataset.by === 'tab' : type || t.closest?.('[role=tab]')) return; e.preventDefault(); if (!e.repeat) pager.querySelector(`[data-p="${e.key === 'ArrowLeft' ? -1 : 1}"]:not(:disabled)`)?.click(); return; }
+    if (/^(Arrow|Page)(Up|Down)$/.test(e.key)) { const step = /Down$/.test(e.key) ? 1 : -1, P = GC.paneFor(step), free = !busy || t.closest('.qz-go,.pz-go') || t.matches('.nat input'), move = n => { e.preventDefault(); GC.glide(P, n, true); };
+      if (e.key[0] === 'P') { if (P && !/^(select|textarea)$/i.test(t.tagName)) move(step * P.clientHeight * .85); return; }
+      /* after an answer the keys read on through the explanation. Before it they walk through the options */
+      if (document.querySelector('.qz-f.done') && free && P) return move(step * 90);
+      const L = [...document.querySelectorAll('.sheet-q .opts input')].filter(x => !x.disabled && shown(x)); if (!L.length) { if (P && free) move(step * 90); return; }
+      if (busy && !tick) return;
+      let at = L.indexOf(t); if (at < 0) { const Q = pane(L[0]), f = L[0].closest('.opt').getBoundingClientRect(), b = L[0].closest('.opts').getBoundingClientRect(); at = L.findIndex(x => x.checked);
+        /* a long question: the keys move the question until its options are in sight */
+        if (Q) { if (step > 0 ? f.bottom > Q.getBoundingClientRect().bottom - 8 : at < 0 && Q.scrollTop > 0) { e.preventDefault(); return GC.glide(Q, step * 90, true); } } else if (b.top < 60 || b.bottom > innerHeight - 40) return;
+        if (at < 0) at = step > 0 ? -1 : L.length; }
       e.preventDefault(); const o = L[Math.max(0, Math.min(L.length - 1, at + step))]; if (o.type === 'radio' && !o.checked) o.click(); o.focus({ preventScroll: true }); return peep(o); }
     if (e.repeat) return;
     if (go && !busy) { const b = [...document.querySelectorAll(NEXT)].find(x => x.offsetParent && !x.disabled); if (b) { e.preventDefault(); b.click(); return; } const f = e.key === 'Enter' && document.querySelector('.qz form.sheet-q'); if (f && f.querySelector('.qz-go .btn')) f.requestSubmit(); return; }
@@ -199,21 +207,50 @@ GC.rounds = (el, n, win, start) => { let r = 0; const foot = document.createElem
     if (k >= 0 && (!busy || tick)) { const o = document.querySelectorAll('.qz .opts input')[k]; if (o && !o.disabled) { e.preventDefault(); o.click(); o.focus({ preventScroll: true }); peep(o); } } }); }
 /* the question screen. Its parts keep their places from the first look to the explanation: the question, one row of buttons that stays at the foot of the
    screen, and the side (sets and question numbers, then help or the explanation). Wide screens put the side on the right, small ones in one column */
-GC.qzParts = (left, res, row, nav = '', cls = '') => `<div class="qz-side">${nav ? `<div class="qz-nav">${nav}</div>` : ''}<div class="qz-a" aria-live="polite">${res ? `<div class="res">${res}</div>` : ''}</div></div><div class="qz-q">${left}</div><div class="row qz-go ${cls}">${row}</div>`;
+GC.qzParts = (left, res, row, nav = '', cls = '') => `<div class="qz-side">${nav ? `<div class="qz-nav">${nav}</div>` : ''}<div class="qz-a rolls" aria-live="polite">${res ? `<div class="res">${res}</div>` : ''}</div></div><div class="qz-q rolls">${left}</div><div class="row qz-go ${cls}">${row}</div>`;
 /* the first words of a question, for lists */
 GC.brief = (h, n = 150) => { const d = document.createElement('div'); d.innerHTML = String(h).replace(/<svg[\s\S]*?<\/svg>|<table[\s\S]*?<\/table>/g, ' ').replace(/<\/(p|li|div|pre)>|<br\s*\/?>/g, ' $&'); const t = d.textContent.replace(/\s+/g, ' ').trim(); return GC.esc(t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).replace(/[\s,.:;]+$/, '') + '…'); };
 GC.qzHint = q => q.t === 'nat' ? '' : `<span class="qz-keys"><kbd>↑</kbd> <kbd>↓</kbd> to choose</span>`;
-const wideQ = () => matchMedia('(min-width:1100px)').matches;
-/* after every drawing and scroll: where the screen starts in the window (css/style.css gives the side the height below it), and the current number in the middle of the strip on phones */
-GC.qzSet = el => { if (el.closest('dialog')) return; el.style.setProperty('--qt', Math.round(el.getBoundingClientRect().top) + 'px'); const a = el.querySelector('.qz-a'); el.classList.toggle('tall', wideQ() && !!a && a.scrollHeight > a.clientHeight + 2); const p = el.querySelector('.qz-nav .palette'), c = p?.querySelector('[aria-current]'); if (c && p.scrollWidth > p.clientWidth) p.scrollLeft = c.offsetLeft - p.offsetLeft - (p.clientWidth - c.offsetWidth) / 2; };
-addEventListener('resize', () => document.querySelectorAll('.qz').forEach(GC.qzSet));
-addEventListener('scroll', () => { if (wideQ()) document.querySelectorAll('.qz').forEach(el => el.style.setProperty('--qt', Math.round(el.getBoundingClientRect().top) + 'px')); }, { passive: true });
+/* seen only while the explanation holds more than fits */
+GC.qzMore = () => '<span class="qz-keys qz-read"><kbd>↑</kbd> <kbd>↓</kbd> to read on</span>';
+/* the ring around the focused button is for the keyboard. The page also moves the focus by itself after a click, so note what the hand is on: Tab, the arrows, or the mouse */
+{ const by = v => { document.documentElement.dataset.by = v; }; addEventListener('pointerdown', () => by('hand'), true); addEventListener('keydown', e => { if (e.key === 'Tab') by('tab'); else if (/^Arrow/.test(e.key) && !e.metaKey && !e.altKey && document.documentElement.dataset.by !== 'tab') by('arrow'); }, true); }
+/* the desk: on a wide window the question screen and the puzzles fill the window exactly and the page never moves. Its parts (.rolls) scroll on their own, and only
+   when they hold more than fits. The rules are in css/style.css under "the desk" */
+const wideQ = () => matchMedia('(min-width:1100px)').matches, DESK = matchMedia('(min-width:1100px) and (min-height:460px)'), desk = () => DESK.matches;
+const deskNow = () => desk() && document.querySelector('#app .qz>.qz-f:not(.end),#app .pz'), panes = r => [...r.querySelectorAll('.rolls')];
+/* the drawing of a puzzle shrinks until the whole toy fits, but never below two thirds. It keeps that size for the round, with one line of text to spare, so it does not breathe */
+const fitToy = p => { const toy = p.matches('.pic') && p.querySelector('.toy'); if (!toy) return; if (!desk()) return toy.style.removeProperty('--fig'); const over = p.scrollHeight - p.clientHeight; if (over <= 4) return;
+  const f = [...toy.querySelectorAll('svg.fig')].sort((a, b) => b.clientHeight - a.clientHeight)[0], v = f?.viewBox.baseVal; if (!v?.width) return; const now = f.clientHeight, low = f.clientWidth * v.height / v.width * .66, full = now - over - 28, room = p.clientHeight * .8;
+  const h = full >= low ? full : now > room ? Math.max(low, room) : 0; if (h && h < now - 1) toy.style.setProperty('--fig', Math.floor(h) + 'px'); };
+/* .long = holds more than fits, .up and .more = there is text above or below (its edge fades out) */
+const mark = p => { fitToy(p); const d = desk(), max = p.scrollHeight - p.clientHeight, long = d && max > 4; p.classList.toggle('long', long); p.classList.toggle('up', long && p.scrollTop > 4); const rest = max - p.scrollTop; p.classList.toggle('more', long && rest > 4); p.style.setProperty('--lift', Math.min(22, Math.max(6, p.scrollTop)) + 'px'); p.style.setProperty('--fade', Math.min(46, Math.max(14, rest)) + 'px'); };
+const eyes = new ResizeObserver(L => { const P = new Set(L.map(e => e.target.closest('.rolls'))); requestAnimationFrame(() => P.forEach(p => p?.isConnected && mark(p))); });
+GC.watchPanes = el => panes(el).forEach(p => { eyes.observe(p); [...p.children].forEach(x => eyes.observe(x)); mark(p); });
+addEventListener('scroll', e => { if (e.target.matches?.('.rolls')) mark(e.target); }, { capture: true, passive: true });
+/* the part that can still move this way: the explanation before the question */
+GC.paneFor = step => { const r = deskNow(); return r && panes(r).find(p => p.matches('.long') && (step > 0 ? p.scrollHeight - p.clientHeight - p.scrollTop > 2 : p.scrollTop > 0)); };
+let aim = 0, aimAt = 0, aimP = null;
+GC.glide = (p, dy, smooth) => { const now = performance.now(); if (aimP !== p || now - aimAt > 220) aim = p.scrollTop; aimP = p; aimAt = now; aim = Math.max(0, Math.min(p.scrollHeight - p.clientHeight, aim + dy)); p.scrollTo({ top: aim, behavior: smooth && !GC.calm ? 'smooth' : 'auto' }); };
+/* the wheel moves the part that has more to read, wherever the pointer rests: after "Check my answer" it rests on the button, far from the explanation */
+addEventListener('wheel', e => { if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || !e.target.closest?.('#app,#hud') || document.querySelector('dialog[open]')) return; const r = deskNow(); if (!r) return;
+  for (let n = e.target; n && n !== document.body; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return; /* this part scrolls by itself */
+  const p = panes(r).find(x => x.matches('.long')); if (p) GC.glide(p, e.deltaY * [1, 32, innerHeight * .8][e.deltaMode], Math.abs(e.deltaY) >= 90 && Math.abs(e.wheelDeltaY || 0) % 120 === 0); }, { passive: true });
+/* a question drawn again (checked, helped, marked) keeps its place: GC.keepPane(el, true) before drawing, call what it returns after */
+GC.keepPane = (el, same) => { const y = same && el.querySelector('.qz-q')?.scrollTop || 0; return () => { const q = el.querySelector('.qz-q'); if (q && y) q.scrollTop = y; }; };
+/* after every drawing: where the screen starts in the window (for low windows), the fades, and the current number in sight */
+GC.qzSet = el => { if (el.closest('dialog')) return; el.style.setProperty('--qt', Math.round(el.getBoundingClientRect().top) + 'px'); GC.watchPanes(el); const p = el.querySelector('.qz-nav .palette'), c = p?.querySelector('[aria-current]'); if (c && p.scrollWidth > p.clientWidth) p.scrollLeft = c.offsetLeft - p.offsetLeft - (p.clientWidth - c.offsetWidth) / 2;
+  if (c && p.scrollHeight > p.clientHeight + 4) p.scrollTop += c.getBoundingClientRect().top - p.getBoundingClientRect().top - (p.clientHeight - c.offsetHeight) / 2; };
+addEventListener('resize', () => { document.querySelectorAll('.qz').forEach(GC.qzSet); document.querySelectorAll('.pz').forEach(el => { el.querySelector('.toy').style.removeProperty('--fig'); GC.watchPanes(el); }); });
+addEventListener('scroll', () => { if (wideQ() && !desk()) document.querySelectorAll('.qz').forEach(el => el.style.setProperty('--qt', Math.round(el.getBoundingClientRect().top) + 'px')); }, { passive: true });
 /* a new question: if its last option hides behind the buttons, move the page up, but never past the top of the question. deep = something has just been added at the end, so show that */
-GC.qzFit = (el, deep) => { const b = el.querySelector('.qz-q'), g = el.querySelector('.qz-go'); if (!b || !g || el.closest('dialog')) return; const y = Math.min(b.lastElementChild.getBoundingClientRect().bottom - g.getBoundingClientRect().top + 14, deep ? 9999 : el.getBoundingClientRect().top - (GC.phone() ? 66 : 80)); if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
+GC.qzFit = (el, deep) => { const b = el.querySelector('.qz-q'), g = el.querySelector('.qz-go'); if (!b || !g || el.closest('dialog')) return; if (desk()) { if (deep) b.scrollTo({ top: b.scrollHeight, behavior: GC.calm ? 'auto' : 'smooth' }); return; }
+  const y = Math.min(b.lastElementChild.getBoundingClientRect().bottom - g.getBoundingClientRect().top + 14, deep ? 9999 : el.getBoundingClientRect().top - (GC.phone() ? 66 : 80)); if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
 /* another question on the same screen: start at its top, however far down the last one went */
-GC.qzTurn = el => { const y = el.getBoundingClientRect().top - (GC.phone() ? 66 : 80); if (y < 0) scrollBy(0, y); GC.qzFit(el); };
-/* help or an explanation has come: on wide screens it is in view already. In one column, move just far enough to show where it begins */
-GC.qzShow = el => { const a = el.querySelector('.qz-a'); if (!a || !a.firstChild) return; a.classList.add('in'); if (el.closest('dialog') || wideQ()) return;
+GC.qzTurn = el => { if (desk()) return; const y = el.getBoundingClientRect().top - (GC.phone() ? 66 : 80); if (y < 0) scrollBy(0, y); GC.qzFit(el); };
+/* help or an explanation has come: on wide screens it is in view already, and a clue moves to the top of its part. In one column, move just far enough to show where it begins */
+GC.qzShow = el => { const a = el.querySelector('.qz-a'); if (!a || !a.firstChild) return; a.classList.add('in'); if (el.closest('dialog')) return;
+  if (wideQ()) { const c = a.querySelector('.hp-clue'); if (c && desk()) a.scrollTop += c.getBoundingClientRect().top - a.getBoundingClientRect().top - 30; return; }
   const y = a.getBoundingClientRect().top - innerHeight * .5; if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
 GC.typing = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 /* phones: the same width as in css/style.css */

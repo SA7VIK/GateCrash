@@ -57,7 +57,7 @@ GC.topicPage = (app, sub, t) => {
     $('.pg-list', d).onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; card = +b.dataset.j; d.close(); go('learn'); }; $('[aria-current]', d).focus(); };
   const learn = el => { const k = t.cards[card], last = card === t.cards.length - 1, key = GC.pageKey(t, card);
     el.innerHTML = `<article class="card ${k.toy || k.film ? 'has-toy' : ''}"><div class="words"><h2>${k.h}</h2>${k.b}</div><div class="pic">${k.toy || k.film ? '<div class="toy"></div>' : k.fig}</div></article>${GC.fbBar('learn:' + key)}${last && exam ? `<aside class="asked"><h2>What GATE asks here</h2><ul>${exam.map(x => `<li>${x}</li>`).join('')}</ul></aside>` : ''}
-      <nav class="pager" aria-label="Lesson pages"><button class="btn ghost" data-p="-1" ${card ? '' : 'disabled'} aria-label="Back one page">${GC.two('Back', '<svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5l-7 7 7 7"/></svg>')}</button><div class="dots">${t.cards.map((x, j) => `<button data-j="${j}" aria-label="Page ${j + 1}: ${esc(x.h)}" ${j === card ? 'aria-current="true"' : ''} class="${S().cards[GC.pageKey(t, j)] ? 'done' : ''}"></button>`).join('')}</div>${way(card)}<button class="btn" data-p="1">${last ? 'See it solved' : 'Got it, next'}</button></nav>`;
+      <nav class="pager" aria-label="Lesson pages"><button class="btn ghost" data-p="-1" ${card ? '' : 'disabled'} aria-label="Back one page">${GC.key('←', true)}${GC.two('Back', '<svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5l-7 7 7 7"/></svg>')}</button><div class="dots">${t.cards.map((x, j) => `<button data-j="${j}" aria-label="Page ${j + 1}: ${esc(x.h)}" ${j === card ? 'aria-current="true"' : ''} class="${S().cards[GC.pageKey(t, j)] ? 'done' : ''}"></button>`).join('')}</div>${way(card)}<button class="btn" data-p="1">${last ? 'See it solved' : 'Got it, next'}${GC.key('Enter')}</button></nav>`;
     const line = $('.pg-line', el); shipAt = card; requestAnimationFrame(() => requestAnimationFrame(() => line.style.setProperty('--x', share(card) + '%')));
     if (k.toy) GC.toys[k.toy]($('.toy', el)); else if (k.film) GC.film($('.toy', el), k.film);
     $('.pager', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('list' in b.dataset) return pages(); if (b.dataset.j) { card = +b.dataset.j; GC.sfx('tap'); return go('learn'); } if (b.dataset.p === '1') { if (!S().cards[key]) GC.earn(s => s.cards[key] = 1); GC.sfx('clunk'); if (last) { go('worked'); refresh(); } else { card++; go('learn'); } } else { card--; GC.sfx('tap'); go('learn'); } };
@@ -65,21 +65,24 @@ GC.topicPage = (app, sub, t) => {
   /* one example at a time, on the same screen as the questions: the steps climb the rope, the button stays where it is */
   const shown = t.worked.map((_, j) => S().solved[t.id + ':w' + j] ? 99 : 0); let exAt = Math.max(0, shown.indexOf(0));
   const worked = el => { el.classList.add('qz', 'wx'); const N = t.worked.length, key = GC.key('Enter');
-    const draw = grew => { const j = exAt, w = t.worked[j], L = w.steps.length, n = Math.min(shown[j], L + 1), done = n > L, end = j === N - 1;
+    const draw = grew => { const j = exAt, w = t.worked[j], L = w.steps.length, n = Math.min(shown[j], L + 1), done = n > L, end = j === N - 1, keep = GC.keepPane(el, grew);
       el.innerHTML = `<form class="sheet-q qz-f">${GC.qzParts(
         `<div class="ex"><div class="q">${w.q}</div></div>${n ? `<ol class="hp-steps wx-steps${grew ? ' grew' : ''}">${w.steps.slice(0, n).map(s => `<li>${s}</li>`).join('')}</ol>` : '<p class="wx-try">Solve it in your head or on paper first. Then open the steps one at a time.</p>'}${done ? `<div class="wx-ans"><b>Answer</b><p>${w.ans}</p></div>${GC.fbBar('example:' + t.id + ':w' + j, 'example')}` : ''}`, '',
         `<button class="btn">${!done ? (!n ? 'Show the first step' : n === L ? 'Show the answer' : 'Show the next step') : end ? 'On to the questions' : 'Next example'}${key}</button>${done && end ? `<button class="btn ghost" type="button" data-go="puzzle">${GC.two('Try the puzzle first', 'Puzzle')}</button>` : ''}${n && !done ? `<span class="qz-keys">Step ${n} of ${L}</span>` : ''}`,
         N > 1 ? `<div class="palette wx-list" role="group" aria-label="Examples">${t.worked.map((x, k) => `<button type="button" data-k="${k}" ${k === j ? 'aria-current="true"' : ''} class="${S().solved[t.id + ':w' + k] ? 'ok' : ''}"><b><span class="vh">Example </span>${k + 1}</b><span>${GC.brief(x.q)}</span></button>`).join('')}</div>` : '')}</form>`;
-      GC.qzSet(el); };
+      keep(); GC.qzSet(el); };
     const pick = k => { exAt = k; draw(); GC.qzTurn(el); $('.qz-go .btn', el).focus({ preventScroll: true }); };
     el.onsubmit = e => { e.preventDefault(); const L = t.worked[exAt].steps.length; if (shown[exAt] > L) { GC.sfx('tap'); return exAt < N - 1 ? pick(exAt + 1) : go('qs'); }
       shown[exAt]++; GC.sfx('clunk'); if (shown[exAt] > L) { GC.earn(s => s.solved[t.id + ':w' + exAt] = 1, 'Example finished'); refresh(); } draw(true); $('.qz-go .btn', el).focus({ preventScroll: true }); GC.qzFit(el, true); };
     el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.go) return go(b.dataset.go); if (b.dataset.k) { GC.sfx('tap'); pick(+b.dataset.k); } }; draw(); };
-  const puzzle = el => { const z = t.puzzle; el.innerHTML = `<article class="card puzzle"><div class="words"><h2>${z.h}</h2><p>${z.b}</p>${S().puzzles[t.id] ? '<p class="key">You have already solved this one. Play again for fun.</p>' : '<p class="key">Optional: solve every round for a bonus of 50 XP. You can clear the topic without it.</p>'}<p><button class="btn ghost sm" data-skip>Skip to the questions</button></p></div><div class="pic"><div class="toy"><div class="rd"></div></div></div></article>${GC.fbBar('puzzle:' + t.id, 'puzzle')}`;
-    $('[data-skip]', el).onclick = () => go('qs');
+  /* the words on the left, the toy on the right, and one row of buttons that never moves. Next lights up when a round is solved */
+  const puzzle = el => { const z = t.puzzle; el.classList.add('pz'); el.innerHTML = `<div class="words rolls"><h2>${z.h}</h2><p>${z.b}</p>${S().puzzles[t.id] ? '<p class="key">You have already solved this one. Play again for fun.</p>' : '<p class="key">Optional: solve every round for a bonus of 50 XP. You can clear the topic without it.</p>'}</div><div class="pic rolls"><div class="toy"><div class="rd"></div></div></div>${GC.fbBar('puzzle:' + t.id, 'puzzle')}<div class="row pz-go"><button class="btn" type="button" data-next disabled>Next round${GC.key('Enter')}</button><button class="btn ghost" type="button" data-skip>${GC.two('Skip to the questions', 'Skip')}</button></div>`;
+    const b = $('[data-next]', el), toy = $('.toy', el), skip = $('[data-skip]', el); skip.onclick = () => go('qs');
     let given = false; const solved = () => { if (given) return; given = true; const first = !S().puzzles[t.id]; GC.sfx('win'); GC.confetti(); if (first) GC.earn(s => s.puzzles[t.id] = Date.now(), 'Puzzle solved'); refresh(); };
-    const win = () => { solved(); $('.toy', el).innerHTML = `<div class="won"><h3>Puzzle solved</h3><p>That was the hard part. The questions will feel lighter now.</p><button class="btn" data-go>Go to the questions${GC.key('Enter')}</button></div>`; const b = $('[data-go]', el); b.onclick = () => go('qs'); b.focus({ preventScroll: true }); };
-    win.solved = solved; GC.play[z.play]($('.rd', el), win); };
+    const win = () => { solved(); toy.innerHTML = '<div class="won"><h3>Puzzle solved</h3><p>That was the hard part. The questions will feel lighter now.</p></div>'; skip.remove(); b.innerHTML = `Go to the questions${GC.key('Enter')}`; b.disabled = false; b.onclick = () => go('qs'); b.focus({ preventScroll: true }); };
+    /* a puzzle that draws its own Next button: the one in the row stands in for it */
+    new MutationObserver(() => { if (el.dataset.rounds || $('.won', toy)) return; const x = $('[data-a="next"]', toy); if (!x) { b.disabled = true; return; } b.innerHTML = x.textContent + GC.key('Enter'); b.disabled = false; b.onclick = () => { GC.sfx('tap'); x.click(); $('.pic', el).scrollTop = 0; }; b.focus({ preventScroll: true }); }).observe(toy, { childList: true, subtree: true });
+    win.solved = solved; GC.play[z.play]($('.rd', el), win); GC.watchPanes(el); };
   const qs = el => { const p = GC.tp(t), sets = [{ h: 'Set 1', sub: 'Clears the topic', qs: t.qs }, ...(t.sets || [])], k = Math.min(setOn[t.id] || 0, sets.length - 1), set = sets[k], ok = s => s.qs.filter(q => S().q[q.id]?.ok).length;
     const say = s => s.note ? s.note.split(/[.:]/)[0] + '.' : `Get ${p.need} of ${t.qs.length} right to clear the topic.`, tally = s => `${ok(s)} of ${s.qs.length}`;
     /* wide: the sets side by side. Phones: one button that opens them */
@@ -92,7 +95,6 @@ GC.topicPage = (app, sub, t) => {
       : `<h3>End of the set</h3><p>You have ${GC.tp(t).right} of ${t.qs.length} right.</p>${nx ? `<a class="btn" href="#${nx.id}">Next topic: ${nx.name}</a>` : `<a class="btn" href="#${sub.id}">Back to ${sub.place}</a>`} ${more ? `<button class="btn ghost" type="button" data-set="1">Practise more: ${more.h}</button>` : ''} ${GC.reviseTopic(t)}` });
     el.onclick = e => { const b = e.target.closest('[data-set],[data-sets]'); if (!b) return; if ('sets' in b.dataset) return pickSet(); choose(+b.dataset.set); $(`.qsets [data-set="${b.dataset.set}"]`, el)?.focus({ preventScroll: true }); }; };
   go(st, false); checkClear(t, sub.id); /* clears topics that were only waiting for the now optional puzzle */
-  app.onkeydown = e => { if (st === 'learn' && !e.target.closest('input,button,g,a') && /Arrow(Left|Right)/.test(e.key)) $(`.pager [data-p="${e.key === 'ArrowRight' ? 1 : -1}"]`, app)?.click(); };
 };
 
 /* ================= questions ================= */
@@ -110,9 +112,9 @@ const readV = (q, el) => { if (q.t === 'nat') { const s = $('.nat input', el).va
 
 /* o: from, mark(q) for the number strip, head() and note(i) above it, end(), after(q), on(ok, q, out). one = a single try, then the answer. say(q, out, r) adds a line */
 GC.quiz = (el, qs, o = {}) => {
-  let i = o.from ?? Math.max(0, qs.findIndex(q => !S().q[q.id]?.ok)), combo = 0; const ses = {}; if (!el.closest('dialog')) el.classList.add('qz');
+  let i = o.from ?? Math.max(0, qs.findIndex(q => !S().q[q.id]?.ok)), combo = 0; const ses = {}; if (!el.closest('dialog')) el.classList.add('qz'); let drawn = -1;
   const key = GC.key('Enter'), many = qs.length > 1, on = many || !!o.end;
-  const draw = focus => {
+  const draw = focus => { const keep = GC.keepPane(el, drawn === i); drawn = i;
     const nav = on ? `${o.head ? o.head() : ''}<div class="qz-line"><p class="qz-note">${o.note ? o.note(i) : ''}</p>${GC.heartRow()}</div>${many ? pal() : ''}` : '';
     if (i >= qs.length) { el.innerHTML = `<div class="sheet-q qz-f end">${GC.qzParts(o.end ? o.end() : '', '', '', nav)}</div>`; return GC.qzSet(el); }
     const q = qs[i], r = ses[q.id] || (ses[q.id] = {}), over = r.show || r.done && r.ok, wrong = r.done && !over, last = wrong && q.t === 'mcq' && r.tried.length + (r.clue ? 1 : 0) >= Math.max(2, q.o.length - 2);
@@ -120,11 +122,11 @@ GC.quiz = (el, qs, o = {}) => {
     el.innerHTML = `<form class="sheet-q qz-f ${over ? (r.ok ? 'done ok' : r.gave ? 'done gave' : 'done no') : wrong ? 'done no' : ''}" ${over ? '' : `data-q="${q.id}"`}>${GC.qzParts(
       over ? GC.qMarked(q, r.v, r.gave) : qBody(q, r.v, r.done, 'q-' + q.id, r),
       over ? `<h3 class="qz-v">${r.gave ? 'Here is the solution' : !r.ok ? 'Not quite' : r.out?.held ? 'Right' : `Correct${combo > 2 ? `, ${combo} in a row` : ''}`}</h3>${note ? `<p class="qz-say">${note}</p>` : ''}${o.say ? o.say(q, r.out, r) : ''}${GC.whyView(q, true, GC.reasons(q, r.v))}${o.after ? o.after(q) : ''}` : wrong || r.help ? GC.stuckPanel(q, { ...r, wrong, last }) : '',
-      over ? (on ? `<button class="btn" type="button" data-n>${i === qs.length - 1 ? 'Finish' : 'Next question'}${key}</button>` : '') + (r.ok ? GC.guessBtn(q) : '')
+      over ? (on ? `<button class="btn" type="button" data-n>${i === qs.length - 1 ? 'Finish' : 'Next question'}${key}</button>` : '') + (r.ok ? GC.guessBtn(q) : '') + GC.qzMore()
         : last ? `${GC.showBtn(q, key)}${on ? `<button class="btn ghost" type="button" data-n>${i === qs.length - 1 ? 'Finish' : GC.two('Leave it for now', 'Leave it')}</button>` : ''}`
         : wrong ? `<button class="btn" type="button" data-again>Try again${key}</button>${GC.showBtn(q)}`
         : `<button class="btn">Check my answer${key}</button>${r.help ? '' : GC.stuckBtn()}${r.msg ? `<p class="nudge" role="alert">${r.msg}</p>` : GC.qzHint(q)}`, nav)}</form>`;
-    r.msg = ''; GC.qzSet(el);
+    r.msg = ''; keep(); GC.qzSet(el);
     if (focus) { (r.help && !r.done ? $('.hp', el) : $('.qz-go .btn', el))?.focus({ preventScroll: true }); GC.qzShow(el); }
   };
   /* a new question starts at its top, however far down the last explanation went */
@@ -156,7 +158,7 @@ GC.bossPage = (app, sub) => {
   const pal = () => `<div class="palette">${qs.map((q, k) => `<button type="button" data-k="${k}" ${k === i ? 'aria-current="true"' : ''} class="${V[q.id] != null ? 'ok' : ''}${mark[q.id] ? ' mk' : ''}" aria-label="Question ${k + 1}${V[q.id] != null ? ', answered' : ''}${mark[q.id] ? ', marked' : ''}">${k + 1}</button>`).join('')}</div>`;
   const clock = () => `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`;
   const keep = () => { if ($('.sheet-q', app)) { const v = readV(qs[i], app); if (v == null) delete V[qs[i].id]; else V[qs[i].id] = v; } };
-  const draw = () => { const q = qs[i]; app.innerHTML = `<section class="quest-top exam"><div class="wrap exam-bar"><h1>${c.theme.exam}</h1><p class="clock" role="timer">${clock()}</p><button class="btn sm red nt" type="button" data-end>Hand in</button></div></section><section class="quest"><div class="wrap qz"><form class="sheet-q qz-f">${GC.qzParts(`<p class="small">Question ${i + 1} of 10</p>${qBody(q, V[q.id], false, 'x-' + q.id)}`, '', `<button class="btn">${i === 9 ? 'Save' : 'Save and next'}</button><button class="btn ghost" type="button" data-m>${mark[q.id] ? GC.two('Remove mark', 'Unmark') : GC.two('Mark for later', 'Mark')}</button><button class="btn ghost" type="button" data-c>${GC.two('Clear answer', 'Clear')}</button><button class="btn red wt" type="button" data-end>Hand in</button>`, pal(), 'xm-btns')}</form></div></section>`; GC.qzSet($('.qz', app)); };
+  let drawn = -1; const draw = () => { const q = qs[i], keep = GC.keepPane(app, drawn === i); drawn = i; app.innerHTML = `<section class="quest-top exam"><div class="wrap exam-bar"><h1>${c.theme.exam}</h1><p class="clock" role="timer">${clock()}</p><button class="btn sm red nt" type="button" data-end>Hand in</button></div></section><section class="quest"><div class="wrap qz"><form class="sheet-q qz-f">${GC.qzParts(`<p class="small">Question ${i + 1} of 10</p>${qBody(q, V[q.id], false, 'x-' + q.id)}`, '', `<button class="btn">${i === 9 ? 'Save' : 'Save and next'}</button><button class="btn ghost" type="button" data-m>${mark[q.id] ? GC.two('Remove mark', 'Unmark') : GC.two('Mark for later', 'Mark')}</button><button class="btn ghost" type="button" data-c>${GC.two('Clear answer', 'Clear')}</button><button class="btn red wt" type="button" data-end>Hand in</button>`, pal(), 'xm-btns')}</form></div></section>`; keep(); GC.qzSet($('.qz', app)); };
   const top = () => { const y = $('.exam', app).offsetTop; if (scrollY > y) scrollTo(0, y); };
   app.onsubmit = e => { e.preventDefault(); keep(); GC.sfx('clunk'); if (i < 9) i++; draw(); top(); };
   app.onclick = e => { const b = e.target.closest('button'); if (!b || over) return; const q = qs[i]; if (b.dataset.k) { keep(); i = +b.dataset.k; draw(); top(); } else if ('m' in b.dataset) { keep(); mark[q.id] = !mark[q.id]; draw(); } else if ('c' in b.dataset) { delete V[q.id]; draw(); } else if ('end' in b.dataset) { keep(); const n = 10 - Object.keys(V).length; const d = GC.dialog(`<h2>Hand in your paper?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer yet.` : 'Every question has an answer.'} You have ${clock()} left.</p><button class="btn" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); finish(); }; } };
