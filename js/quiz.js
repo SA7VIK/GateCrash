@@ -17,7 +17,8 @@ const readV = (q, el) => { if (q.t === 'nat') { const s = $('.nat input', el).va
 
 /* o: from, mark(q) for the number strip, head() and note(i) above it, end(), after(q), on(ok, q, out). one = a single try, then the answer. say(q, out, r) adds a line */
 GC.quiz = (el, qs, o = {}) => {
-  let i = o.from ?? Math.max(0, qs.findIndex(q => !S().q[q.id]?.ok)), combo = 0; const ses = {}; if (!el.closest('dialog')) el.classList.add('qz'); let drawn = -1;
+  GC.bringWhy(qs).catch(() => {});
+  let i = o.from ?? Math.max(0, qs.findIndex(q => !S().q[q.id]?.ok)), combo = 0; const ses = {}; let waited = false; if (!el.closest('dialog')) el.classList.add('qz'); let drawn = -1;
   const key = GC.key('Enter'), many = qs.length > 1, on = many || !!o.end;
   /* the row of buttons under a question that waits for an answer */
   const ask = (q, r) => `<button class="btn">Check my answer${key}</button>${r.help ? '' : GC.stuckBtn()}${r.msg ? `<p class="nudge" role="alert">${r.msg}</p>` : GC.qzHint(q)}`;
@@ -59,7 +60,9 @@ GC.quiz = (el, qs, o = {}) => {
     else if ('n' in d) { i++; GC.sfx('tap'); draw(); top(); GC.qzFit(el); if (GC.typing()) $('.nat input', el)?.focus({ preventScroll: true }); }
     else if ('again' in d) again();
     else if ('stuck' in d) { hold().help = true; GC.sfx('tap'); draw(true); }
-    else if ('clue' in d) { const r = hold(); r.clue = GC.clue(q, r.tried); if (r.v === r.clue?.off) r.v = undefined; else if (Array.isArray(r.v)) r.v = r.v.filter(x => x !== r.clue.off); GC.sfx('clunk'); draw(true); if (r.done) $('.qz-go .btn', el)?.focus({ preventScroll: true }); }
+    else if ('clue' in d) { /* the clue is made from the reasons, so it waits for them, but not for long */
+      if (!GC.whyHere(q) && !waited) { waited = true; b.disabled = true; Promise.race([GC.bringWhy([q]).catch(() => {}), new Promise(r => setTimeout(r, 3000))]).then(() => { if (b.isConnected) { b.disabled = false; b.click(); } waited = false; }); return; }
+      const r = hold(); r.clue = GC.clue(q, r.tried); if (r.v === r.clue?.off) r.v = undefined; else if (Array.isArray(r.v)) r.v = r.v.filter(x => x !== r.clue.off); GC.sfx('clunk'); draw(true); if (r.done) $('.qz-go .btn', el)?.focus({ preventScroll: true }); }
     else if (d.peek) { const [t, k] = d.peek.split(':'), T = GC.qHome(q.id), home = T.t?.id === t ? T.t : GC.content[T.s.id].topics.find(x => x.id === t); GC.sfx('tap'); GC.peek(home, +k); }
     else if ('show' in d) { const r = hold(), wrong = r.done; if (!GC.reveal(q, wrong)) return; if (!wrong) { r.gave = true; r.v = undefined; r.ok = false; combo = 0; GC.sfx('clunk'); o.on && o.on(false, q, { gave: true }); } r.show = true; draw(true); } };
   draw();

@@ -1,6 +1,6 @@
 /* After an exam: the marked paper, and the history of every exam sat.
    Answers are only ever shown here (or in practice, after an answer is checked), never while an exam is running.
-   GC.notes[question id] = a reason for each option, in the order of the options ('' = nothing to add). They live in js/subjects/<id>/why.js.
+   GC.notes[question id] = a reason for each option, in the order of the options ('' = nothing to add). They live in js/subjects/<id>/why.js and come when a question opens (js/later.js).
    s.tries keeps each exam that was handed in: { at, k: boss | trial | full | half | set, s: subject, n: name of a set, ids, a: answers in the same order, sc, tot, secs, t: seconds on each question }. */
 {
 const { $, esc } = GC, S = () => GC.state();
@@ -9,13 +9,13 @@ const KEEP = 120;
 
 /* ---------- one question, marked: every option carries its own verdict and reason ---------- */
 const flag = (c, t) => `<b class="an-flag ${c}">${t}</b>`;
-GC.answerView = (q, v, gave) => { const P = GC.qParts(), N = GC.notes[q.id] || [];
+GC.answerView = (q, v, gave) => { const P = GC.qParts();
   if (q.t === 'nat') { const ok = GC.isRight(q, v), num = x => String(x).replace('-', '−');
     return `<ul class="an-opts an-nat">${ok || gave ? '' : `<li class="${v == null ? 'blank' : 'bad'}">${flag(v == null ? 'blank' : 'bad', v == null ? 'You left this blank' : 'You typed')}${v == null ? '' : `<p class="an-t">${num(v)}</p>`}</li>`}<li class="good">${flag('good', ok ? 'Right, and you typed it' : 'Right answer')}<p class="an-t">${num(q.a)}${q.tol ? ` <small>anything from ${num(r2(q.a - q.tol))} to ${num(r2(q.a + q.tol))} counts</small>` : ''}</p></li></ul>`; }
   const A = [].concat(q.a), M = v == null ? [] : [].concat(v);
   return `<ol class="an-opts">${q.o.map((o, i) => { const right = A.includes(i), mine = M.includes(i), c = right ? 'good' : mine ? 'bad' : '';
     const f = right ? flag('good', mine ? 'Right, and you chose it' : q.t === 'msq' && M.length ? 'Right, but you left it out' : 'Right answer') : mine ? flag('bad', 'You chose this') : '';
-    return `<li class="${c}">${f}<p class="an-t"><span class="an-l">${'ABCDEFGH'[i]}</span><span>${P.rich(o)}</span></p>${N[i] ? `<p class="an-r">${N[i]}</p>` : ''}</li>`; }).join('')}</ol>`; };
+    return `<li class="${c}">${f}<p class="an-t"><span class="an-l">${'ABCDEFGH'[i]}</span><span>${P.rich(o)}</span></p>${GC.withWhy(q, () => GC.notes[q.id]?.[i] ? `<p class="an-r">${GC.notes[q.id][i]}</p>` : '')}</li>`; }).join('')}</ol>`; };
 /* vote: also ask whether the explanation helped, so vague ones come to light (js/feedback.js) */
 GC.whyView = (q, vote, more = '') => `<div class="an-why"><h3>How to work it out</h3><div class="why">${q.e}</div>${more}${vote ? GC.fbBar('why:' + q.id, 'explanation') : ''}</div>`;
 /* a lucky right answer is not a known one: one press sends it to the mistake book, so it comes back */
@@ -27,8 +27,8 @@ addEventListener('click', e => { const b = e.target.closest('[data-guess]'); if 
 /* the question itself with its answer, for practice */
 GC.qMarked = (q, v, gave) => { const P = GC.qParts(); return `<div class="q-meta"><span class="tag ${q.d}">${q.d === 'pyq' ? q.y : P.level[q.d]}</span><span>${P.kind[q.t]}</span><span>${many(q.m, 'mark')}</span></div><div class="q">${q.q}</div>${GC.answerView(q, v, gave)}`; };
 /* wide screens: the options keep their size after an answer, so the reasons stand here, in the side */
-GC.reasons = (q, v) => { const N = GC.notes[q.id]; if (q.t === 'nat' || !N?.some(Boolean)) return ''; const A = [].concat(q.a), M = v == null ? [] : [].concat(v);
-  return `<div class="qz-why"><h3>Option by option</h3><ul>${N.map((n, i) => n ? `<li class="${A.includes(i) ? 'good' : M.includes(i) ? 'bad' : ''}"><b class="lt">${'ABCDEFGH'[i]}</b><span>${n}</span></li>` : '').join('')}</ul></div>`; };
+GC.reasons = (q, v) => q.t === 'nat' ? '' : GC.withWhy(q, () => { const N = GC.notes[q.id]; if (!N?.some(Boolean)) return ''; const A = [].concat(q.a), M = v == null ? [] : [].concat(v);
+  return `<div class="qz-why"><h3>Option by option</h3><ul>${N.map((n, i) => n ? `<li class="${A.includes(i) ? 'good' : M.includes(i) ? 'bad' : ''}"><b class="lt">${'ABCDEFGH'[i]}</b><span>${n}</span></li>` : '').join('')}</ul></div>`; });
 
 /* ---------- keeping an exam ---------- */
 GC.logTry = t => { const s = S(); s.tries = [...(s.tries || []), t].slice(-KEEP); /* times only for the latest 40, so the saved progress stays small */ s.tries.slice(0, -40).forEach(x => { delete x.t; }); GC.save(); return t; };

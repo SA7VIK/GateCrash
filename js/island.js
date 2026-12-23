@@ -34,6 +34,7 @@ GC.runner = (app, o) => { const box = $('.yd-scene', app), A = $$('.yd-scene li>
    Everything else about a topic is on the card beside it, which follows the pointer and the Tab key. Then the exam, the formula cards and the trial.
    On wide windows all of it fits the window exactly (css/island.css). The keys 1 to 9 open a topic, Enter opens the one on the card */
 GC.subjectPage = (app, sub) => {
+  GC.ready(sub.id);
   const c = GC.content[sub.id], th = c.theme, s = S(), cleared = c.topics.filter(t => s.cleared[t.id]).length, boss = s.boss[sub.id], won = boss?.won, ready = cleared >= 6 || won, next = c.topics.find(t => !s.cleared[t.id]);
   const L = c.topics.map((t, i) => ({ t, i, p: GC.tp(t), done: !!s.cleared[t.id], next: t === next }));
   const about = ({ t, i, p, done, next }) => { const R = [['Learn', p.cards, t.cards.length], ['Examples', p.worked, t.worked.length], ['Questions', p.right, t.qs.length]];

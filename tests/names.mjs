@@ -16,7 +16,9 @@ for (const f of files) { const s = readFileSync(f, 'utf8');
   for (const m of s.matchAll(/\{((?:[^{}]|\{[^{}]*\})*)\}\s*=\s*(?:window\.)?GC(?:\.([\w$]+))?\s*(?=[;,\n])/g)) { const top = m[2] ? m[2] + '.' : '';
     const flat = m[1].replace(/([\w$]+)\s*:\s*\{([^{}]*)\}/g, (_, k, L) => { names(L).forEach(n => put(`${top}${k}.${n}`, f, 'taken')); return k; }); names(flat).forEach(n => put(top + n, f, 'taken')); }
   for (const m of s.matchAll(/(?<![\w$.])GC\.([\w$]+)(\?\.)?(\s*=(?![=>])\s*(?:(?:async\s*)?(?:\([^;]*?\)|[\w$]+)\s*=>|function)?)?/g)) put(m[1], f, m[3] ? (/[>n]$/.test(m[3]) ? 'made' : 'set') : m[2] ? 'asked' : 'used'); }
-const A = await serve(ROOT), C = await chrome(), p = await (await C.page()).open(A.url), have = new Set(await p.run('return Object.keys(GC).flatMap(k => [k, ...(GC[k] && /^(object|function)$/.test(typeof GC[k]) && !Array.isArray(GC[k]) ? Object.keys(GC[k]).slice(0, 400).map(x => k + "." + x) : [])])')), wide = new Set(await p.run('const L = []; for (let o = window; o; o = Object.getPrototypeOf(o)) L.push(...Object.getOwnPropertyNames(o)); return L')); A.stop(); await C.stop();
+const A = await serve(ROOT), C = await chrome(), p = await (await C.page()).open(A.url);
+await p.run("await Promise.all(GC.subjects.flatMap(s => ['puzzles', 'why'].map(k => GC.bring(s.id, k))))"); /* the files that come later, too */
+const have = new Set(await p.run('return Object.keys(GC).flatMap(k => [k, ...(GC[k] && /^(object|function)$/.test(typeof GC[k]) && !Array.isArray(GC[k]) ? Object.keys(GC[k]).slice(0, 400).map(x => k + "." + x) : [])])')), wide = new Set(await p.run('const L = []; for (let o = window; o; o = Object.getPrototypeOf(o)) L.push(...Object.getOwnPropertyNames(o)); return L')); A.stop(); await C.stop();
 /* a name with ?. may be missing, and one that a script sets itself appears later */
 const twice = [...used].map(([n, L]) => [n, [...new Set(L.filter(x => x[1] === 'made').map(x => x[0]))]]).filter(x => x[1].length > 1);
 twice.forEach(([n, L]) => console.log(`SET BY TWO SCRIPTS GC.${n}: ${L.join(', ')}`));

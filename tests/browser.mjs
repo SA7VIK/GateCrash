@@ -10,10 +10,12 @@ import { join, extname, normalize } from 'node:path';
 export const ROOT = new URL('..', import.meta.url).pathname.replace(/%20/g, ' ');
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- the server. swap(path, text) may change a file on its way out, extra adds files that do not exist ---------- */
+/* ---------- the server. swap(path, text) may change a file on its way out, extra adds files that do not exist,
+   wait(path) may return a number of ms to be slow, or 'cut' to break the connection ---------- */
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/json' };
-export const serve = (dir = ROOT, { swap, extra = {} } = {}) => new Promise(ok => {
+export const serve = (dir = ROOT, { swap, extra = {}, wait } = {}) => new Promise(ok => {
   const s = createServer(async (q, a) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname), file = normalize(p === '/' ? '/index.html' : p);
+    const slow = wait?.(file); if (slow === 'cut') return q.socket.destroy(); if (slow) await sleep(slow);
     try { let b = extra[file] ?? await readFile(join(dir, file)); if (swap && /\.(js|css|html)$/.test(file)) b = swap(file, b.toString()) ?? b; a.writeHead(200, { 'content-type': TYPE[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); a.end(b); }
     catch { a.writeHead(404); a.end(); } });
   s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, stop: () => { s.closeAllConnections(); s.close(); } })); });

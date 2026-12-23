@@ -66,7 +66,7 @@ GC.pagesFor = q => { const w = GC.qHome(q.id); if (!w) return []; const T = w.t 
   C.sort((a, b) => b.n - a.n); return C[0].n > C[1]?.n * 1.7 ? C.slice(0, 1) : C.slice(0, 2); };
 /* one lesson page over the question, so nothing typed is lost */
 GC.peek = (t, i) => { const k = t.cards[i], d = GC.dialog(`<p class="small">${t.name}, page ${i + 1} of ${t.cards.length}</p><h2>${k.h}</h2><div class="words">${k.b}</div><div class="pic">${k.toy || k.film ? '<div class="toy"></div>' : k.fig || ''}</div>`, 'Back to the question'); d.classList.add('peek');
-  if (k.toy) GC.toys[k.toy]($('.toy', d)); else if (k.film) GC.film($('.toy', d), k.film); };
+  if (k.toy) GC.start(t.id.split('-')[0], 'toys', k.toy, $('.toy', d)); else if (k.film) GC.film($('.toy', d), k.film); };
 
 /* ---------- the panel. r = what has happened on this question: { clue, wrong } ---------- */
 GC.stuckBtn = () => `<button class="btn ghost" type="button" data-stuck>I’m stuck</button>`;

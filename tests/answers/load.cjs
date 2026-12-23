@@ -6,8 +6,8 @@ const any = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive 
 const no = () => {};
 Object.assign(globalThis, { window: globalThis, matchMedia: () => ({ matches: false, addEventListener: no }), addEventListener: no, setInterval: () => 0, requestAnimationFrame: () => 0, ResizeObserver: any, MutationObserver: any, IntersectionObserver: any,
   localStorage: { getItem: () => null, setItem: no, removeItem: no }, document: { addEventListener: no, querySelector: () => null, querySelectorAll: () => [], documentElement: any, createElement: () => any } });
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), files = [...html.matchAll(/<script src="(js\/[^"?]+)/g)].map(m => m[1]);
-const wanted = /^js\/((core|config|world)\.js|subjects\/|cards\/)/;
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), files = [...html.matchAll(/<(?:script src|link rel="later" href)="(js\/[^"?]+)/g)].map(m => m[1]);
+const wanted = /^js\/((core|config|world|ui|later|kit)\.js|subjects\/|cards\/)/;
 for (const f of files) if (wanted.test(f)) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
 const log = console.log; console.log = (...a) => { if (/(^|\n)BAD|\bbad: *[1-9]/.test(a.join(' '))) process.exitCode = 1; log(...a); };
 module.exports = { fs, ROOT, stub: any };

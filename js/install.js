@@ -6,7 +6,7 @@ const claude = !!window.claude?.use;
 const solo = () => ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 let ask = null;
 
-if ('serviceWorker' in navigator && !claude && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && !claude && location.protocol !== 'file:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); /* complete the offline copy once the page has settled */ setTimeout(() => navigator.serviceWorker.ready.then(r => r.active.postMessage('fill')), 5000); });
 
 GC.canInstall = () => !claude && !solo();
 const tidy = () => document.querySelectorAll('[data-install]').forEach(b => { b.hidden = !GC.canInstall(); });

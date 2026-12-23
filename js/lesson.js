@@ -22,6 +22,7 @@ const checkClear = (t, sub) => { if (S().cleared[t.id] || !GC.tp(t).full) return
 
 /* ================= a topic quest ================= */
 GC.topicPage = (app, sub, t) => {
+  GC.ready(sub.id);
   const c = GC.content[sub.id], i = c.topics.indexOf(t), nx = c.topics[i + 1], p0 = GC.tp(t);
   const stages = [['learn', 'Learn'], ['worked', 'Examples'], ['puzzle', 'Puzzle'], ['qs', 'Questions']];
   let st = p0.cards < t.cards.length ? 'learn' : p0.worked < t.worked.length ? 'worked' : 'qs', card = Math.max(0, t.cards.findIndex((_, i) => !S().cards[GC.pageKey(t, i)]));
@@ -44,7 +45,7 @@ GC.topicPage = (app, sub, t) => {
     el.innerHTML = `<article class="card ${k.toy || k.film ? 'has-toy' : ''}"><div class="words"><h2>${k.h}</h2>${k.b}</div><div class="pic">${k.toy || k.film ? '<div class="toy"></div>' : k.fig}</div></article>${GC.fbBar('learn:' + key)}${last && exam ? `<aside class="asked"><h2>What GATE asks here</h2><ul>${exam.map(x => `<li>${x}</li>`).join('')}</ul></aside>` : ''}
       <nav class="pager" aria-label="Lesson pages"><button class="btn ghost" data-p="-1" ${card ? '' : 'disabled'} aria-label="Back one page">${GC.key('←', true)}${GC.two('Back', '<svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5l-7 7 7 7"/></svg>')}</button><div class="dots">${t.cards.map((x, j) => `<button data-j="${j}" aria-label="Page ${j + 1}: ${esc(x.h)}" ${j === card ? 'aria-current="true"' : ''} class="${S().cards[GC.pageKey(t, j)] ? 'done' : ''}"></button>`).join('')}</div>${way(card)}<button class="btn" data-p="1">${last ? 'See it solved' : 'Got it, next'}${GC.key('Enter')}</button></nav>`;
     const line = $('.pg-line', el); shipAt = card; requestAnimationFrame(() => requestAnimationFrame(() => line.style.setProperty('--x', share(card) + '%')));
-    if (k.toy) GC.toys[k.toy]($('.toy', el)); else if (k.film) GC.film($('.toy', el), k.film);
+    if (k.toy) GC.start(sub.id, 'toys', k.toy, $('.toy', el)); else if (k.film) GC.film($('.toy', el), k.film);
     $('.pager', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('list' in b.dataset) return pages(); if (b.dataset.j) { card = +b.dataset.j; GC.sfx('tap'); return go('learn'); } if (b.dataset.p === '1') { if (!S().cards[key]) GC.earn(s => s.cards[key] = 1); GC.sfx('clunk'); if (last) { go('worked'); refresh(); } else { card++; go('learn'); } } else { card--; GC.sfx('tap'); go('learn'); } };
   };
   /* one example at a time, on the same screen as the questions: the steps climb the rope, the button stays where it is */
@@ -67,7 +68,7 @@ GC.topicPage = (app, sub, t) => {
     const win = () => { solved(); toy.innerHTML = '<div class="won"><h3>Puzzle solved</h3><p>That was the hard part. The questions will feel lighter now.</p></div>'; skip.remove(); b.innerHTML = `Go to the questions${GC.key('Enter')}`; b.disabled = false; b.onclick = () => go('qs'); b.focus({ preventScroll: true }); };
     /* a puzzle that draws its own Next button: the one in the row stands in for it */
     new MutationObserver(() => { if (el.dataset.rounds || $('.won', toy)) return; const x = $('[data-a="next"]', toy); if (!x) { b.disabled = true; return; } b.innerHTML = x.textContent + GC.key('Enter'); b.disabled = false; b.onclick = () => { GC.sfx('tap'); x.click(); $('.pic', el).scrollTop = 0; }; b.focus({ preventScroll: true }); }).observe(toy, { childList: true, subtree: true });
-    win.solved = solved; GC.play[z.play]($('.rd', el), win); GC.watchPanes(el); };
+    win.solved = solved; GC.start(sub.id, 'play', z.play, $('.rd', el), win); GC.watchPanes(el); };
   const qs = el => { const p = GC.tp(t), sets = [{ h: 'Set 1', sub: 'Clears the topic', qs: t.qs }, ...(t.sets || [])], k = Math.min(setOn[t.id] || 0, sets.length - 1), set = sets[k], ok = s => s.qs.filter(q => S().q[q.id]?.ok).length;
     const say = s => s.note ? s.note.split(/[.:]/)[0] + '.' : `Get ${p.need} of ${t.qs.length} right to clear the topic.`, tally = s => `${ok(s)} of ${s.qs.length}`;
     /* wide: the sets side by side. Phones: one button that opens them */
