@@ -184,7 +184,7 @@ GC.rounds = (el, n, win, start) => { let r = 0; const pz = el.closest('.pz'), b 
   const pane = x => { const p = x.closest('.rolls'); return p && p.matches('.long') ? p : null; };
   /* show an option that is off the screen, but move the page no further than that takes */
   const peep = o => { const r = o.closest('.opt').getBoundingClientRect(), Q = pane(o), b = Q?.getBoundingClientRect(); if (Q) { Q.scrollBy(0, r.bottom > b.bottom - 24 ? r.bottom - b.bottom + 24 : r.top < b.top + 24 ? r.top - b.top - 24 : 0); return; } const bar = o.form?.querySelector('.qz-go,.mx-btns,.xm-btns')?.getBoundingClientRect().top ?? innerHeight, low = Math.min(innerHeight, bar) - 12, y = r.bottom > low ? r.bottom - low : r.top < 130 ? r.top - 130 : 0; if (y) scrollBy(0, y); };
-  addEventListener('keydown', e => { const go = e.key === 'Enter' || e.key === ' ', t = e.target, busy = t.closest?.('button,a,input,select,textarea,summary,[contenteditable],[role=button]'), tick = /^(radio|checkbox)$/.test(t.type);
+  addEventListener('keydown', e => { const go = e.key === 'Enter' || e.key === ' ', t = e.target, busy = t.closest?.('button,a,input,select,textarea,summary,[contenteditable],[role=button]'), tick = /^(radio|checkbox)$/.test(t.type), retry = !!document.querySelector('.qz-f.open') && !!(t.closest?.('.qz-go') || !busy); /* retry: a wrong answer waits for the next try */
     if (go && e.repeat && t.closest?.('.qz-go,.pz-go,.an-next')) return e.preventDefault(); /* a key held down is one press */
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     /* lesson pages: Enter goes on, the left arrow goes back. A button of a drawing keeps Enter only when Tab brought you to it */
@@ -193,18 +193,20 @@ GC.rounds = (el, n, win, start) => { let r = 0; const pz = el.closest('.pz'), b 
     if (/^(Arrow|Page)(Up|Down)$/.test(e.key)) { const step = /Down$/.test(e.key) ? 1 : -1, P = GC.paneFor(step), free = !busy || t.closest('.qz-go,.pz-go') || t.matches('.nat input'), move = n => { e.preventDefault(); GC.glide(P, n, true); };
       if (e.key[0] === 'P') { if (P && !/^(select|textarea)$/i.test(t.tagName)) move(step * P.clientHeight * .85); return; }
       /* after an answer the keys read on through the explanation. Before it they walk through the options */
-      if (document.querySelector('.qz-f.done') && free && P) return move(step * 90);
+      if (document.querySelector('.qz-f.done:not(.open)') && free && P) return move(step * 90);
       const L = [...document.querySelectorAll('.sheet-q .opts input')].filter(x => !x.disabled && shown(x)); if (!L.length) { if (P && free) move(step * 90); return; }
-      if (busy && !tick) return;
+      if (busy && !tick && !retry) return;
       let at = L.indexOf(t); if (at < 0) { const Q = pane(L[0]), f = L[0].closest('.opt').getBoundingClientRect(), b = L[0].closest('.opts').getBoundingClientRect(); at = L.findIndex(x => x.checked);
         /* a long question: the keys move the question until its options are in sight */
         if (Q) { if (step > 0 ? f.bottom > Q.getBoundingClientRect().bottom - 8 : at < 0 && Q.scrollTop > 0) { e.preventDefault(); return GC.glide(Q, step * 90, true); } } else if (b.top < 60 || b.bottom > innerHeight - 40) return;
         if (at < 0) at = step > 0 ? -1 : L.length; }
       e.preventDefault(); const o = L[Math.max(0, Math.min(L.length - 1, at + step))]; if (o.type === 'radio' && !o.checked) o.click(); o.focus({ preventScroll: true }); return peep(o); }
+    /* a number typed anywhere on a number question goes into its box. A wrong one in there is replaced */
+    const box = /^[\d.−-]$/.test(e.key) && document.querySelector('.qz .nat input:not(:disabled)'); if (box && box !== t && (!busy || t.closest('.qz-go,.hp'))) { box.focus({ preventScroll: true }); if (retry) box.select(); else box.setSelectionRange(box.value.length, box.value.length); return; }
     if (e.repeat) return;
     if (go && !busy) { const b = [...document.querySelectorAll(NEXT)].find(x => x.offsetParent && !x.disabled); if (b) { e.preventDefault(); b.click(); return; } const f = e.key === 'Enter' && document.querySelector('.qz form.sheet-q'); if (f && f.querySelector('.qz-go .btn')) f.requestSubmit(); return; }
     const k = /^[1-9]$/.test(e.key) ? e.key - 1 : /^[a-h]$/i.test(e.key) ? 'abcdefgh'.indexOf(e.key.toLowerCase()) : -1;
-    if (k >= 0 && (!busy || tick)) { const o = document.querySelectorAll('.qz .opts input')[k]; if (o && !o.disabled) { e.preventDefault(); o.click(); o.focus({ preventScroll: true }); peep(o); } } }); }
+    if (k >= 0 && (!busy || tick || retry)) { const o = document.querySelectorAll('.qz .opts input')[k]; if (o && !o.disabled) { e.preventDefault(); o.click(); o.focus({ preventScroll: true }); peep(o); } } }); }
 /* the question screen. Its parts keep their places from the first look to the explanation: the question, one row of buttons that stays at the foot of the
    screen, and the side (sets and question numbers, then help or the explanation). Wide screens put the side on the right, small ones in one column */
 GC.qzParts = (left, res, row, nav = '', cls = '') => `<div class="qz-side">${nav ? `<div class="qz-nav">${nav}</div>` : ''}<div class="qz-a rolls" aria-live="polite">${res ? `<div class="res">${res}</div>` : ''}</div></div><div class="qz-q rolls">${left}</div><div class="row qz-go ${cls}">${row}</div>`;
