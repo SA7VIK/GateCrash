@@ -2367,3 +2367,24 @@ html[data-theme=dark] .hmx-q.revise{background:var(--c);border-color:#4A5F8C}htm
   .hmx-foot .wrap{grid-template-columns:76px minmax(0,1fr);gap:10px 14px}.hmx-art{width:76px}.hmx-foot h2{font-size:19px}.hmx-foot p{font-size:15px}.hmx-foot .btn{grid-column:1/-1;justify-content:center}.hmx-foot .hmx-note{font-size:14px;margin-top:4px!important}
   .dlg .bars li{grid-template-columns:118px minmax(0,1fr) 36px;gap:9px;font-size:14.5px}.dlg .bars .track{height:15px}.dlg .track em{top:6px;height:3px}.dlg .bars b{font-size:16px}
 }
+
+/* ================= Light a lamp in one window =================
+   The river fills the back, the words stand under it and the paper with the code beside them. Who gets the money is always written there */
+.lamptrust{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff3d;max-width:66ch;font-size:16px;line-height:1.45}.lamptrust .linky{min-height:0;color:#FFD36B;font-size:inherit;font-weight:600}
+.lampwords .note:empty{display:none}.dlg .arrived li{border-bottom-color:#14284b26}.dlg .arrived b{color:inherit}.dlg h3{font-size:21px}
+.qrmore summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:4px;list-style:none}.qrmore summary::-webkit-details-marker{display:none}
+@media(min-width:1000px) and (min-height:600px){
+  body:has(#app>.lamps){height:100dvh;overflow:hidden;display:flex;flex-direction:column}body:has(#app>.lamps)>:not(#app){flex:none}body:has(#app>.lamps)>#app{flex:1 1 0;min-height:0;display:flex}
+  .lamps{position:relative;flex:1;min-width:0;min-height:0;padding:0;display:flex}.lamps .lampscene{position:absolute;inset:0 0 auto;height:53%}.lampscene::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(#17174A00,#17174A)}
+  .lamps .lampgrid{position:relative;flex:1;box-sizing:border-box;grid-template-columns:minmax(0,1fr) 348px;gap:clamp(30px,5vw,70px);align-items:stretch;padding-block:22px 24px}
+  .lampwords{align-self:end}.lampwords h1{margin-bottom:8px;font-size:clamp(34px,3.4vw,46px);line-height:1.08}.lampwords .lead{max-width:66ch;font-size:17.5px;line-height:1.45}.lampwords .lead+.lead{margin-top:6px}.lampwords fieldset{margin-top:16px}.lampwords legend{margin-bottom:9px;font-size:20px}.lampwords .note{margin-top:7px}
+  .lamps .paper{align-self:center;max-height:100%;box-sizing:border-box;overflow:auto;padding:16px 24px 20px}.lamps .paper h2{font-size:42px;line-height:1.1}.lamps .paper>div>*+*{margin-top:10px}.lamps .qrbox{max-width:min(250px,34vh)}
+}
+@media(max-width:999px){.lamps{padding-bottom:26px}.lamps .lampscene{height:clamp(150px,26vw,250px)}.lamps .lampgrid{gap:22px;padding-top:18px}}
+@media(max-width:700px){.lampwords h1{margin-bottom:8px;font-size:32px}.lampwords .lead{font-size:17px;line-height:1.45}.lampwords fieldset{margin-top:16px}.lampwords legend{margin-bottom:9px;font-size:20px}.lamps .paper{padding:14px 18px 18px}.lamps .paper h2{font-size:40px;line-height:1.1}.lamps .paper>div>*+*{margin-top:10px}}
+
+/* the three steps before a real paper */
+@media(min-width:1000px){.px-ready{max-width:none;padding-top:6px}.px-ready .px-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.px-ready .px-steps li{display:flex;flex-direction:column}.px-ready .px-steps li>:is(p:last-child,.btn){margin-top:auto;align-self:flex-start}.quest:has(>.px-ready){min-height:0;padding-block:28px}}
+@media(min-width:1000px) and (max-width:1199px) and (max-height:699px){.lampwords .lead:first-of-type{display:none}}
+body:has(.px-ready){background:#fff}html[data-theme=dark] body:has(.px-ready){background:#111C36}
+.pl-time:is(h2+*){margin-top:16px}@media(max-height:800px){.dlg .bars li{padding-block:1px}.dlg .bars .track{height:17px}.dlg .track em{top:7px}}
