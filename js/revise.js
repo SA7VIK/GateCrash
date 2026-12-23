@@ -1,4 +1,4 @@
-/* Quick revision: flip cards, fill the gap, match race, formula sheet. The cards live in cards-1.js, cards-2.js and cards-3.js.
+/* Quick revision: flip cards, fill the gap, match race, formula sheet. The cards live in js/cards/.
    Every card climbs through five boxes. The higher the box, the longer it may rest before it comes back. */
 {
 const { $, $$, esc } = GC, S = () => GC.state();

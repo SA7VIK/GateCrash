@@ -2,7 +2,7 @@
    Pages come from the internet first, so a new version shows up as soon as it is online.
    Every file it fetches is also kept, so the app still opens and works with no internet.
    Nothing to change when a lesson file is added: the list is read from index.html. */
-const KEEP = 'gatecrash-files-2', FONTS = 'gatecrash-fonts', WAIT = 4000;
+const KEEP = 'gatecrash-files-3', FONTS = 'gatecrash-fonts', WAIT = 4000;
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(KEEP), page = await fetch('index.html', { cache: 'no-cache' }), html = await page.clone().text();

@@ -1,6 +1,6 @@
 /* After an exam: the marked paper, and the history of every exam sat.
    Answers are only ever shown here (or in practice, after an answer is checked), never while an exam is running.
-   GC.notes[question id] = a reason for each option, in the order of the options ('' = nothing to add). They live in js/why-*.js.
+   GC.notes[question id] = a reason for each option, in the order of the options ('' = nothing to add). They live in js/subjects/<id>/why.js.
    s.tries keeps each exam that was handed in: { at, k: boss | trial | full | half | set, s: subject, n: name of a set, ids, a: answers in the same order, sc, tot, secs, t: seconds on each question }. */
 {
 const { $, esc } = GC, S = () => GC.state();

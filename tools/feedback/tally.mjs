@@ -14,10 +14,9 @@ export const names = () => {
   const base = { content: {}, maps: {} }, any = () => '';
   const GC = new Proxy(base, { get: (o, k) => (k in o ? o[k] : any) });
   const ctx = vm.createContext({ GC, window: {}, console });
-  const order = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/js\/[a-z]+\.js/g) || [];
-  for (const f of order) { const m = f.match(/^js\/([a-z]+)\.js$/); if (!m || ['core', 'theme', 'config', 'world'].includes(m[1])) continue;
-    if (/-(theme|play)$/.test(m[1])) continue;
-    try { vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx); } catch { /* not a content file */ } }
+  /* the lessons first, then the pages and question sets that were added to them */
+  const order = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/js\/subjects\/[a-z]+\/(lessons|sets)\.js/g) || [];
+  for (const f of order) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
   const N = {};
   for (const [sid, c] of Object.entries(base.content)) for (const t of c.topics || []) {
     let plain = 0;

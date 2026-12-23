@@ -1,0 +1,67 @@
+# Working on Gatecrash
+
+A GATE CSE study site built as a sea map with twelve islands. Plain files, no build step, no packages. Pushing to `main` puts it online in about a minute.
+What it does and how to set it up: `README.md`. Why it is built this way, and its weak spots: `docs/ARCHITECTURE.md`.
+
+## Before every commit
+
+```
+python3 tools/stamp.py       # after any change to a script or style: new version stamps in index.html
+node tests/run.mjs           # everything, about a minute. One part: node tests/run.mjs questions keys
+node tests/compare.mjs       # after a clean-up: every page must look the same as in the last commit (or: compare.mjs origin/main)
+node tests/compare.mjs --deep --only=dm-    # also every lesson page, only states whose name holds "dm-"
+```
+
+Tests need Node 22 and any Chrome. They use their own empty browser profile and never touch anybody's progress.
+Read the staged diff for names, email addresses and paths of your own computer: the repository is public. No key or password goes into it; the four Firebase values in `js/config.js` are public by design.
+
+## Where things are
+
+All scripts share one object, `window.GC`. They are loaded in the order of `index.html`; each one is wrapped in `{ }` and takes what it needs with `const { $, fig } = GC`.
+
+| Place | What |
+| --- | --- |
+| `js/core.js` | saved progress (`GC.state()`), XP, time, mistake book, merging and saving online. Draws nothing |
+| `js/ui.js` | sound, confetti, messages, windows (`GC.dialog`), keys, puzzle rounds (`GC.rounds`), the frame of a question (`qz…`) |
+| `js/config.js` | everything that changes with the exam year, sign-in, giving |
+| `js/world.js` | the twelve subjects, their topics and marks per year, the map |
+| `js/subjects/<id>/` | `lessons.js` (pages, examples, set 1, exam questions), `sets.js` (extra pages, sets 2 and 3), `scene.js` (the drawing), `puzzles.js` (toys and puzzles), `why.js` (why each wrong option is wrong) |
+| `js/cards/` | revision cards, and their full questions with reasons |
+| `js/island.js`, `lesson.js`, `quiz.js`, `boss.js` | the page of an island, of a topic, a list of questions, the final exam |
+| `js/practice.js`, `drill.js`, `plan.js`, `mock.js`, `pyq.js`, `omock.js`, `review.js` | the desk, build a set, mistake book and study next, mock test, real papers, this year's official mock, the analysis after a paper |
+| `js/revise.js`, `voyage.js`, `planner.js`, `crew.js`, `board.js`, `trophy.js` | revision, countdown, daily plan, mastery trials, leaderboard, prizes |
+| `js/stuck.js`, `clue.js`, `exam.js`, `feedback.js` | help for a question, its clues, "What GATE asks here", "Did this help?" |
+| `js/account.js`, `backup.js`, `remind.js`, `install.js`, `sw.js` | sign-in and leaderboard data, copy as a file, reminders, installing, offline use |
+| `js/app.js`, `menu.js`, `find.js`, `lamp.js`, `theme.js` | top bar, home, progress, addresses; profile menu; search; giving; night colours |
+
+Ids: `pds algo coa os cn db cd toc dm em dl ga`. Topic `os-vm`, question `os-vm3`, page address `#os-vm`.
+
+Styles are read in this order, and a later file wins over an earlier one: `base` `scenes` `cards` `night` `pages` `desk` `island` `practice` `revise` `progress` `home` `lamp`. Each starts with a line that says what it holds. Put a rule into the file of its page.
+
+## Recipes
+
+- **Lesson page**: `{ h, b, fig }`, or `toy` instead of `fig`, or `film: { h, alt, s: [[drawing, words], …] }`. A new page needs a short name `n` (`n: 'n2'`), unique in its topic, so that the read marks of older pages stay right.
+- **Question**: `q(id, type, marks, level, text, options, answer, explanation, year)`, type `mcq`, `msq` or `nat`. Work the answer out with a program and add it to `tests/answers/<id>.cjs`.
+- **Practice set**: `sets: [{ h, sub, note, qs }]` on a topic, in `sets.js`. Only set 1 (`qs`) clears a topic.
+- **Puzzle**: `GC.play.name = (el, win) => GC.rounds(el, 3, win, (round, done) => …)`. It draws no Next button of its own. Puzzles stay optional.
+- **Revision card**: one line in `js/cards/decks-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» gets hidden, `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. The same id in `js/cards/questions.js` holds the full question and the reason.
+- **Island scene**: `scene(L)` draws one `<li><a>` per topic with its title in `.ttl` inside a frame; `ground` is the strip at the foot; `after(app)` moves its things. `GC.runner` sends the doodle to the topic you point at, `GC.fitTitles` makes a long title smaller. A new kind of frame must be added to `FRAME` in `js/island.js`.
+- **New script or style**: a line in `index.html` without `?v=`, then `tools/stamp.py`. Offline use and the tests read the list from there.
+- **Moved files**: raise the number in `KEEP` in `sw.js`, so that old copies are thrown away.
+
+## Traps
+
+- **Names on `GC` collide without a word.** Two scripts once both set `GC.net`, and the later one won. `node tests/names.mjs` finds names that are missing, set twice or never used. Run it after every rename.
+- **`GC.dlFx`, `GC.osData` and the like look unused.** The answer checks need them.
+- **Class names are shared by the whole site.** Look for a new one in `css/` and `js/` first; short ones such as `.x` or `.on` are taken.
+- **Some class names are put together while the page runs** (`px-${…}`, `st-${…}`, `dk-${…}`). A search for the whole name does not find them.
+- **Ids of topics, questions and cards never change.** Saved progress hangs on them.
+- **`js/theme.js` owns `data-dusk` and `data-os`** and removes them again. The files with `data-night` in `index.html` get night colours by themselves; the others write their own with `html[data-theme=dark]`.
+- **On a laptop the page never scrolls** on Home's windows, the islands, Practice, Revise, Progress and in questions. Only a part with `.rolls` or `.dk-roll` does. The body cuts off what is too big, so look, or run `tests/run.mjs fit`.
+- **Widths that count**: up to 700 px is a phone (`GC.phone()`), from 1000 px the desk with two columns. Use these two before inventing another.
+- **Sound** can be stopped by the browser at any time. Play it only through `GC.sfx`.
+- **Nicknames come from strangers.** Set them as text, never as HTML.
+
+## Taste
+
+Sea, ships and paper; lively, never crowded. Yellow with a thicker border is chosen, red is wrong and nothing else is red. Buttons stay where they are in every state. Simple English. No lesson page for its own sake, only for a real gap in the syllabus. Nothing copied from other courses.

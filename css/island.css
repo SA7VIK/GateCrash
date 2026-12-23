@@ -1,0 +1,228 @@
+/* The page of one island, in one window: the drawing, its titles, the card of the topic you point at. */
+/* ================= an island in one look =================
+   One picture holds the title, every topic, the topic card, the exam, the formula cards and the trial. On wide windows it fills the window exactly.
+   The scene stays calm: a topic shows its name, a star when GATE asks it often, and its progress once there is some. The card tells the rest.
+   Each island keeps its own scene and the ground it stands on (.yd-ground, --gh high; --pb is the room under the scene) */
+#app .yd{--gh:0px;--pb:calc(var(--gh) + 14px);position:relative;display:flex;flex-direction:column;padding-bottom:0;overflow:clip}
+#app .yd-ground{position:absolute;inset:auto 0 0;height:var(--gh);pointer-events:none}
+#app .yd-ground>*{position:static;display:block;width:100%;height:100%;margin:0}
+#app .yd-one{position:relative;z-index:1;box-sizing:border-box;width:100%;padding-bottom:var(--pb)}
+#app .yd-one>:not(.yd-scene){position:relative;z-index:2}
+#app .yd .yard-top{display:block;margin:0}#app .yd .yard-top h1{display:inline-block;margin:0 14px 0 0;font-size:clamp(30px,3.2vw,44px);line-height:1.05}
+#app .yd-name{display:inline-block;font:700 clamp(17px,1.5vw,20px)/1.2 var(--disp)}#app .yd .lead{margin:4px 0 0;max-width:none;font-size:16.5px;line-height:1.35;font-weight:500}
+#app .yd .plate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-width:3px;align-self:end}#app .yd .plate div{padding:6px 14px 5px}#app .yd .plate div+div{border-left-width:3px}#app .yd .plate dt{font-size:14.5px;line-height:1.25}#app .yd .plate dd{font-size:22px}
+.tc-star,#app .yd-scene .foot .hot{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.800l3.100 6.600 7.200.900-5.300 5 1.400 7.100L12 17.900l-6.400 3.500L7 14.300l-5.300-5 7.200-.900z' fill='%23FFC72C' stroke='%2314284B' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* the topic card */
+#app .yd-side{color:var(--ink)}
+#app .yd-topic{display:flex;flex-direction:column;padding:12px 17px 16px;border:4px solid var(--ink);border-radius:18px;background:#fff;color:#14284B;--ink:#14284B}
+#app .yd-topic>*{margin:0;animation:tc-in .24s cubic-bezier(.2,.8,.3,1) both}#app .yd-topic>:nth-child(2){animation-delay:.02s}#app .yd-topic>:nth-child(3){animation-delay:.04s}#app .yd-topic>:nth-child(4){animation-delay:.06s}#app .yd-topic>.btn{animation:none}
+@keyframes tc-in{from{opacity:0;transform:translateX(12px)}}@media(prefers-reduced-motion:reduce){#app .yd-topic>*{animation:none}}
+.tc-k{display:flex;justify-content:space-between;gap:10px;font:600 15px/1.4 var(--body);color:#4A5A78}.tc-k span{display:inline-flex;gap:5px;align-items:center}.tc-star{display:inline-block;width:18px;height:18px}
+#app .yd-topic h2{margin-top:2px;font-size:23px;line-height:1.12}#app .tc-tag{margin-top:3px;font-size:16px;line-height:1.35;color:#33456A}
+#app .tc-bars{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin-top:auto;padding:10px 0 0;font:500 14.5px/1.25 var(--body);color:#4A5A78}.tc-bars b{display:block;font:700 16px/1.25 var(--body);color:#14284B}.tc-bars .meter{height:7px;margin-top:4px;background:#14284b1f}.tc-bars .meter i{background:var(--ok)}
+#app .yd-topic .btn{justify-content:space-between;width:100%;min-height:46px;margin-top:12px}
+/* the exam and the two tiles */
+#app .yd-boss{display:flex;flex-direction:column;padding:0;border:4px solid var(--ink);border-radius:18px;overflow:hidden}
+#app .yd-pic{display:grid;place-items:center;overflow:hidden;border-bottom:4px solid var(--ink)}#app .yd-pic svg{flex:none;width:100%;border-radius:0}
+#app .yd-exam{padding:11px 17px 14px}#app .yd-exam h2{font-size:22px;line-height:1.12}#app .yd-exam p{margin:3px 0 0;max-width:none;font-size:16px;line-height:1.38}#app .yd-exam .row{margin-top:10px;gap:10px}#app .yd-exam .btn{margin:0}
+#app .yd-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app .yd-tile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;min-height:68px;padding:7px 11px 7px 10px;border:4px solid var(--ink);border-radius:16px;background:#fff;color:#14284B;font:500 14.5px/1.25 var(--body);text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s}
+#app .yd-tile>svg{grid-row:1/3;width:40px;height:auto;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}#app .yd-tile b{align-self:end;font:800 16.5px/1.08 var(--disp)}#app .yd-tile span{align-self:start;margin-top:3px}
+#app .yd-tile:hover{transform:translateY(-3px)}#app .yd-tile:hover>svg{transform:rotate(-8deg) scale(1.1)}#app .yd-trial.open{background:#FFE79A}
+
+/* what every topic of a scene shows */
+#app .yd-scene .sub,#app .yd-scene .foot .lite,#app .yd-scene .fresh .meter,#app .yd-scene .fresh:not(.nextup,.up) :is(.st,.pc){display:none}#app .yd-scene :is(.nextup,.up) :is(.st,.pc){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app .yd-scene :is(.nextup,.up) .hot{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.800l3.100 6.600 7.200.900-5.300 5 1.400 7.100L12 17.900l-6.400 3.500L7 14.300l-5.300-5 7.200-.900z' fill='%23fff' stroke='%2314284B' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#app .yd-scene .foot{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:0}#app .yd-scene .foot .hot{flex:none;width:22px;height:22px;padding:0;border-radius:0;font-size:0}#app .yd-scene :is(.st,.pc){font:700 15.5px/1.2 var(--body)}#app .yd-scene .foot .meter{height:10px}
+.rooftop{position:relative;display:block;width:100%;margin-bottom:-4px;z-index:1}#app .rooftop .top{display:block;width:100%;height:100%;margin:0}.rooftop .emb{z-index:2;position:absolute;left:50%;bottom:9%;height:58%;transform:translateX(-50%)}
+
+/* ---------- from tablets up ---------- */
+@media(min-width:701px){
+  #app .yd{padding-top:18px}
+  #app .yd-one{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,28%,348px);grid-template-areas:"top plate" "scene side";grid-template-rows:auto 1fr;gap:14px clamp(22px,2.8vw,40px)}
+  #app .yard-top{grid-area:top}#app .yd .plate{grid-area:plate}#app .yd-scene{grid-area:scene;min-width:0;container:scene/inline-size}#app .yd-side{grid-area:side;display:flex;flex-direction:column;gap:13px}
+  #app .yd-topic{height:250px;padding-block:10px 14px}
+  #app .yd-scene ol{height:100%;box-sizing:border-box;margin:0;padding:0;grid-auto-rows:minmax(136px,1fr)}#app .yd-scene ol>li{min-height:0}
+  #app .yd-scene .ttl{margin:0;font-size:clamp(18px,2.6cqw,25px);line-height:1.12}
+
+  #app :is(.label,.plaque,.word,.plate2,.board3){display:block;position:relative}#app :is(.label,.plaque,.word,.plate2,.board3) .ttl{display:block}#app :is(.label,.plaque,.word,.plate2,.board3) .foot{display:contents}
+  /* the star is pinned to the corner of the sign like a badge, and the progress stands where the sign leaves room */
+  #app :is(.label,.plaque,.word,.plate2,.board3) .hot{position:absolute;z-index:2;top:-13px;right:-9px}#app :is(.label,.plate2) :is(.st,.pc){position:absolute;right:9px;bottom:5px;font-size:14.5px}
+  #app .plaque .st{position:absolute;right:0;bottom:-27px;color:#14284B;font-size:14.5px}#app .word .st{position:absolute;right:22px;top:-25px;font-size:15px}#app .board3 .st{position:absolute}
+
+  /* the Stackyard: the numbers are stencilled on the containers */
+  #app .yd:has(.stackyard,.bazaar){--gh:30px;--pb:28px}#app .yd-scene:has(.crane,.bunting){display:flex;flex-direction:column}
+  #app .yd-scene .crane{flex:none;height:58px;margin:0}#app .crane svg{height:62px}#app .hook{top:16px}#app .hook i{left:-20px;width:40px;height:15px}#app .hook b{top:13px;height:26px}#app .hook::after{left:-28px;top:37px;width:56px;height:7px}
+  #app .yd-scene ol.stackyard{flex:1;height:auto;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .box{min-height:0;height:100%;padding:15px 18px 13px;border-top-width:7px;border-bottom-width:10px;overflow:visible}#app .box .ttl{position:relative;max-width:88%}#app .box .foot{margin-top:auto;padding-right:34%}
+  #app .box .num{position:absolute;right:14px;bottom:0;width:auto;height:auto;padding:0;background:none;color:#ffffff3b;font-size:clamp(58px,10cqw,104px);line-height:.86}
+  #app :is(.box,.stall) .flag{top:-21px;right:12px;padding:6px 10px 4px;border:3px solid var(--ink);border-radius:8px;clip-path:none;font-size:15px}
+  #app :is(.box,.stall) .stamp{top:auto;bottom:18px;left:16px;right:auto;padding:5px 10px 3px;border-width:3px;font-size:17px}#app :is(.box,.stall):has(.stamp) .foot{visibility:hidden}
+  #app :is(.box,.stall):is(:hover,:focus-visible,.on){transform:translateY(-6px);z-index:2}
+
+  /* the Bazaar: every stall has a counter with goods */
+  #app .yd-scene .bunting{flex:none;height:36px;margin:0}#app .bunting svg{height:42px}
+  #app .yd-scene ol.bazaar{flex:1;height:auto;gap:22px 22px;margin:14px 0 0;grid-template-columns:repeat(3,minmax(0,1fr))}#app .stall{min-height:0;height:100%;padding:36px 16px 9px;box-shadow:0 6px 0 #0000004d}
+  #app .awning{left:-7px;right:-7px;top:-7px;height:30px}#app .awning::after{bottom:-12px;height:11px}#app .stall .num{position:absolute;z-index:1;right:10px;bottom:3px;width:28px;height:28px;font-size:16px}
+  #app .stall::before{content:"";position:absolute;inset:auto 0 0;height:46px;background:radial-gradient(circle at 50% 100%,var(--c) 0 9px,var(--ink) 10px 11.500px,#0000 12px) 5px 0/27px 13px repeat-x,linear-gradient(var(--ink),var(--ink)) 0 12px/100% 3px no-repeat,linear-gradient(#C98F55,#C98F55) 0 15px/100% 100% no-repeat}#app .stall .foot{position:relative;margin-top:auto;min-height:24px;padding-right:38px}
+
+  /* the Speedway */
+  #app .yd:has(.circuit){--pb:14px}#app .circuit{height:100%;box-sizing:border-box;margin:0;padding:0 42px}#app .yd-scene ol.pits{gap:0 24px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .yd-scene .pits li:nth-child(n){order:var(--o);padding:62px 0 0}#app .pits li:nth-child(4){--o:6}#app .pits li:nth-child(5){--o:5}#app .pits li:nth-child(6){--o:4}#app .pits li:nth-child(3){--o:3}#app .pits li:nth-child(7){--o:7}#app .pits li:nth-child(8){--o:8}#app .stop{top:29px;left:50%}
+  #app .pit{display:grid;grid-template:"t t" minmax(0,1fr) "f c" auto/minmax(0,1fr) auto;gap:2px 8px;padding:9px 14px 9px;border-width:3px;border-radius:14px;box-shadow:0 4px 0 var(--ink)}#app .pit .ttl{grid-area:t}#app .pit>svg{grid-area:c;width:74px;height:31px}#app .pit .foot{grid-area:f;align-self:center}#app .gone{top:-20px;right:10px;padding:5px 9px 3px;border:3px solid var(--ink);font-size:14.5px}#app .pit:is(:hover,:focus-visible,.on){transform:translateY(-4px)}
+
+  /* the Steamworks */
+  #app .works{--lh:84px;height:100%;margin:0}#app .yd-scene ol.line{gap:18px 0;grid-template-columns:repeat(4,minmax(0,1fr))}#app .line li{padding-inline:7px}#app .mach{min-height:0}#app .mach-pic{flex:1 1 90px;min-height:0;height:0}
+  #app .label{flex:none;height:var(--lh);margin-top:36px;padding:9px 12px 9px;border-width:3px}#app .label::before{left:-10px;right:-10px;top:-39px;height:36px;background:radial-gradient(circle,#E3A63A 0 5px,var(--ink) 6px 8px,#0000 9px) 0 6px/24px 24px repeat-x,var(--ink)}
+  #app .parcel{width:36px;height:27px;background:linear-gradient(90deg,#0000 13px,#FFF3DC 13px 21px,#0000 21px) #C98445}
+
+  /* the Grand Hotel */
+  #app .yd:has(.hotel){--gh:26px}#app .hotel{height:100%;display:flex;flex-direction:column;margin:0}#app .roof{flex:none;height:11.2cqw}
+  #app .floors{flex:1;min-height:0;padding:14px 18px 16px;border-width:0 8px}#app .yd-scene .floors ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 92px;grid-auto-rows:minmax(84px,1fr)}#app .shaft{left:calc(50% - 33px);width:66px;border-inline-width:5px}#app .cab{left:3px;right:3px;height:48px;border-width:3px}
+  #app .suite{height:100%;display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);gap:14px;align-items:center}#app .pane{height:100%;max-height:150px}#app .plate-os{display:block;padding:0}#app .plate-os .nr{display:none}#app .plate-os .ttl{font-size:clamp(17px,2.3cqw,22px)}#app .plate-os .foot{margin-top:5px}
+
+  /* Signal Point */
+  #app .yd:has(.point){--gh:92px;--pb:66px}#app .point{height:100%;margin:0;grid-template-columns:112px minmax(0,1fr);gap:42px}
+  #app .lhouse{margin-bottom:-30px}#app :is(.lamp,.stem){width:112px}#app .stem::after{background:repeating-linear-gradient(#fff 0 60px,#E5432F 60px 120px)}#app .reefs{width:160px;margin-top:-22px}#app .ray{height:120px;margin-top:-60px}
+  #app .yd-scene ol.flags{gap:16px 28px;grid-template-columns:repeat(3,minmax(0,1fr))}#app .flags li::before{top:-16px;width:6px}#app .sigflag{min-height:0}#app .cloth{flex:none;height:clamp(48px,12.5cqh,130px);width:auto;max-width:100%;aspect-ratio:248/166;align-self:flex-start}
+  #app .word{flex:1 1 auto;padding:7px 12px 8px}
+
+  /* the Great Library */
+  #app .yd:has(.library){--gh:34px;--pb:33px;border-top-width:18px}#app .library{height:100%;display:flex;flex-direction:column;margin:0}#app .ontop{flex:none;width:auto;max-width:92%;height:clamp(58px,12cqw,104px);margin-bottom:5px}
+  #app .cabinet{flex:1;min-height:0;padding:20px 18px 16px}#app .cabinet::before{left:-10px;right:-10px;top:-12px;height:22px}#app .feet{display:none}#app .yd-scene ol.drawers{gap:12px 16px;grid-template-columns:repeat(3,minmax(0,1fr))}#app .drawers li{padding-top:15px}
+  #app .index{height:36px}#app .index i{height:36px}#app .front{padding:9px 11px 6px;border-top-width:2px}#app .plaque{border-width:4px;outline-width:2px;padding:6px 11px}#app .pull{flex:none;width:54px;height:14px;margin-top:7px;border-width:2px}
+
+  /* the Translator's Tower: two rooms on every floor */
+  #app .yd:has(.tower){--gh:30px}#app .tower{height:100%;width:100%;margin:0;display:flex;flex-direction:column}#app .drake{flex:none;width:auto;height:clamp(54px,34cqh - 84px,140px);margin:0 auto -3px}#app .cdgate{display:none}
+  #app .yd-scene ol.storeys{flex:1;height:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(100px,1fr)}#app .storeys li{width:auto;margin:0 0 -4px}#app .storeys li:nth-child(2n){margin-left:-4px}
+  #app .storeys li .storey.storey{height:100%;margin:0;padding:0 8px;grid-template-columns:minmax(0,51fr) minmax(0,49fr);grid-template-rows:minmax(0,1fr)}#app .storeys li:nth-child(2n) .storey.storey{grid-template-columns:minmax(0,49fr) minmax(0,51fr)}#app .cell{min-height:0;border-bottom-width:8px;overflow:hidden}#app .cell svg{max-height:none}
+  #app .plate2{min-height:0;margin:10px 10px;align-self:stretch;padding:7px 8px 7px 11px;border-width:2px;box-shadow:0 0 0 3px #B9783F,0 0 0 5px var(--ink)}#app .plate2 .ttl{font-size:clamp(17px,2.2cqw,21px)}
+
+  /* the Robot Theatre */
+  #app .yd:has(.theatre){--gh:74px;--pb:58px;--bh:98px;padding-top:32px}#app .theatre{height:100%;width:100%;margin:0;transform:none;display:flex;flex-direction:column}
+  #app .stage3{flex:1 1 0;min-height:0;padding:0 30px 11px;background:linear-gradient(#4A1733 0 calc(100% - var(--bh) - 34px),#B9783F calc(100% - var(--bh) - 34px) calc(100% - var(--bh) - 24px),#8F5626 calc(100% - var(--bh) - 24px))}#app .drape{width:28px}
+  #app .yd-scene ol.acts{gap:0 10px;grid-template-columns:repeat(4,minmax(0,1fr))}#app .act{min-height:0}#app .booth{flex:1 1 0;min-height:84px;height:auto}#app .booth svg{height:100%;max-height:none}
+  #app .board3{flex:none;height:var(--bh);margin-top:12px;padding:8px 10px}#app .board3 .ttl{font-size:clamp(17px,2.2cqw,22px)}#app .board3::before{top:-13px;height:11px}#app .limes{flex:none;height:14px;background-size:40px 14px;background-image:radial-gradient(circle at 50% 100%,#FFC72C 0 8px,#14284B 8px 10px,transparent 10px)}
+
+  /* the Standing Stones */
+  #app .yd:has(.henge){--gh:calc(100% - 52px);--pb:24px}#app .yd-ground:has(.dawn){display:flex;flex-direction:column}#app .yd-ground .dawn{flex:none;height:auto;aspect-ratio:1400/230}#app .lawn{flex:1;margin-top:-2px;background:#7BAF3A}
+  #app .henge{height:100%;width:100%;margin:0}#app .yd-scene ol.slabs{background:none;gap:22px 30px;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr))}#app .slabs li{position:relative}
+  #app .slabs li .slab.slab{flex:1;min-height:0!important;display:grid;grid-template:"c c" minmax(0,1fr) "t f" auto/minmax(0,1fr) auto;gap:4px 8px;padding:13px 24px 10px 16px;border-width:3px;box-shadow:inset -10px 0 0 #8E9A8B}
+  #app .slabs li .slab.lit{box-shadow:inset -10px 0 0 #A9B99B}#app .slabs li .slab.nextup{box-shadow:inset -10px 0 0 #EBC25A}#app .slab.on{transform:translateY(-4px)}
+  #app .carv{grid-area:c;width:auto;margin:0;min-height:0}#app .carv svg{width:100%;height:100%}#app .slab .ttl{grid-area:t;align-self:end;padding:0}#app .slab .foot{grid-area:f;align-self:end;flex-direction:column;align-items:flex-end;gap:2px}#app .turf{position:absolute;inset:auto 0 -15px;margin:0;height:28px}
+
+  /* the Observatory */
+  #app .yd:has(.sky){--gh:clamp(100px,16vh,190px);--pb:calc(var(--gh) - 6px)}#app .sky{height:100%;width:100%;margin:0}#app .yd-scene ol.astrs{gap:10px 20px;grid-template-columns:repeat(3,minmax(0,1fr))}#app .astrs li:nth-child(n){margin:0}
+  #app .astr{height:100%;padding:0 4px 4px}#app .lens{position:relative;flex:1 1 70px;min-height:0;width:100%;height:auto;border-radius:0}#app .lens svg{position:absolute;inset:3px 0;width:100%;height:calc(100% - 6px);max-width:none;margin:auto}#app .astr.nextup .lens{width:auto;height:auto;aspect-ratio:1;margin:0 0 6px;border:7px solid #E8A400;border-radius:50%;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink)}#app .astr.nextup .lens svg{inset:9%;width:82%;height:82%}
+  #app .astr .foot{justify-content:center;margin-top:4px}#app .astr.on .lens{transform:translateY(-4px) scale(1.05)}
+
+  /* Lantern Town */
+  #app .yd:has(.town){--gh:clamp(98px,16vh,190px);--pb:calc(var(--gh) - 12px)}#app .town{height:100%;width:100%;margin:0;overflow:visible}#app .yd-scene ol.huts{gap:14px 26px;grid-template-columns:repeat(3,minmax(0,1fr))}#app .huts li{padding-bottom:9px}#app .huts li::after{height:9px}
+  #app .hut{min-height:0}#app .rooftop{flex:1 1 50px;min-height:44px;max-height:120px}#app .hface{flex:0 1 auto;margin:0 4%;padding:9px 14px 0;border-width:3px;display:grid;grid-template:"t f" auto "d d" auto/minmax(0,1fr) auto;gap:4px 8px}#app .hface .ttl{grid-area:t}#app .hface .foot{grid-area:f;align-self:start}#app .hface .door{grid-area:d;height:clamp(30px,8cqh,76px);margin:0}
+}
+
+/* ---------- wide windows: the island fills the window, and nothing scrolls ---------- */
+@media(min-width:1000px) and (min-height:600px){
+  body:has(#app>.yd){height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}body:has(#app>.yd)>:not(#app){flex:none}body:has(#app>.yd)>#app{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #app>.yd{flex:1 1 0;min-height:0}#app .yd-one{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+  #app .yd-scene{min-height:0;container-type:size}#app .yd-scene ol,#app .yd-scene .floors ol,#app .yd-scene ol.storeys{grid-auto-rows:minmax(0,1fr)}#app .yd-side{min-height:0}
+  #app .yd-topic,#app .yd-tiles{flex:none}#app .yd-boss{flex:0 1 auto;min-height:0}#app .yd-side{container:side/inline-size}#app .yd-pic{flex:1 1 230px;min-height:0;max-height:calc(68cqw - 8px)}#app .yd-exam{flex:none}
+  /* where the ground is high, the column at the side stands on it */
+  #app .yd:has(.sky,.town) .yd-side{margin-bottom:calc(30px - var(--gh))}#app .yd:has(.point) .yd-side{margin-bottom:-44px}#app .yd:has(.theatre) .yd-side{margin-bottom:-34px}
+}
+/* tablets: the card, then the scene over the whole width, then the exam and the tiles */
+@media(min-width:701px) and (max-width:999px){
+  #app .yd-one{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"top plate" "card card" "scene scene" "boss tiles";grid-template-rows:none}#app .yd-side{display:contents}
+  #app .yd-topic{grid-area:card;height:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:0 26px;align-items:center}#app .yd-topic>:is(.tc-k,h2,.tc-tag){grid-column:1}#app .tc-bars{grid-area:1/2/4/3;margin:0;padding:0}#app .yd-topic .btn{grid-area:1/3/4/4;margin:0;min-width:150px}
+  #app .yd-scene .stage3{flex:none}#app .yd-scene ol.acts{height:auto}#app .yd-scene .booth{flex:none;height:128px}
+  #app .yd-boss{grid-area:boss;flex-direction:row}#app .yd-pic{flex:0 0 42%;border:0;border-right:4px solid var(--ink)}#app .yd-pic svg{width:auto;height:100%;min-height:130px}#app .yd-exam{align-self:center}#app .yd-tiles{grid-area:tiles}
+}
+/* small laptops: the story line goes, the boss stands beside his words */
+@media(min-width:1000px) and (min-height:600px) and (max-height:700px){
+  #app .yd{padding-top:12px}#app .yd-one{row-gap:12px}#app .yd .lead{display:none}#app .yd .yard-top h1{font-size:34px}#app .yd .yard-top{align-self:center}#app .yd .plate div{padding:4px 14px 3px}
+  #app .yd-side{gap:10px}#app .yd-topic{height:232px;padding-block:7px 12px}#app .yd-topic h2{font-size:21px}#app .tc-tag{font-size:15.5px}#app .yd-topic .btn{min-height:44px;margin-top:10px;padding-block:5px}
+  #app .yd-boss{flex-direction:row;flex:1 1 110px;min-height:104px;max-height:170px}#app .yd-pic{flex:0 0 112px;max-height:none;border:0;border-right:4px solid var(--ink)}#app .yd-pic svg{width:auto;height:100%;min-height:140px}#app .yd-exam{flex:1;align-self:center;padding:7px 13px 9px}#app .yd-exam h2{font-size:20px}#app .yd-exam p{font-size:15px;line-height:1.3}#app .yd-tile{min-height:66px;padding-block:6px}
+  #app .yd-scene .ttl{font-size:17.5px}#app .box{padding-top:11px}#app .stall{padding-top:31px}#app .stall::before{height:36px}#app .stall .num{bottom:1px;width:25px;height:25px;font-size:15px}#app .yd-scene ol.bazaar{gap:18px 22px}
+  #app .yd-scene .pits li:nth-child(n){padding-top:50px}#app .stop{top:24px}#app .pit{padding:6px 13px 7px}#app .pit>svg{width:58px;height:24px}
+  #app .works{--lh:76px}#app .label{padding-block:6px 7px}#app .yd:has(.theatre){--gh:58px;--pb:44px;--bh:86px;padding-top:26px}#app .board3{padding-block:6px}
+  #app .ontop{height:58px}#app .yd-scene ol.drawers{gap:9px 16px}#app .drawers li{padding-top:10px}#app .front{padding:6px 9px 4px}#app .plaque{padding-block:3px}#app .pull{height:11px;margin-top:5px}#app .cabinet{padding:16px 16px 11px}
+  #app .yd:has(.point){--gh:64px;--pb:40px}#app .yd-scene ol.flags{gap:12px 28px}#app .cloth{height:44px}#app .word{padding-block:5px 6px}#app .yd:has(.point) .yd-side{margin-bottom:-20px}
+  #app .plate2{margin:7px 9px;padding-block:4px 5px}#app .floors{padding-block:9px 11px}#app .yd-scene .floors ol{row-gap:8px}#app .slabs li .slab.slab{padding-block:9px 7px}#app .hface .door{height:24px}
+}
+
+/* ---------- phones: the card first, then every topic as one low row with its drawing ---------- */
+@media(max-width:700px){
+  #app .yd{padding-top:12px}#app .yd-one{display:flex;flex-direction:column;gap:12px}#app .yd-side{display:contents}#app .yd-topic{order:1}#app .yd-scene{order:2;margin-top:4px}#app .yd-boss{order:3;margin-top:4px}#app .yd-tiles{order:4}
+  #app .yd .lead{display:none}#app .yd .yard-top h1{margin-right:10px;font-size:29px}#app .yd-name{font-size:16.5px}
+  #app .yd .plate{align-self:stretch;grid-template-columns:auto auto;border-radius:10px}#app .yd .plate div{display:flex;gap:7px;align-items:baseline;justify-content:center;padding:4px 8px 3px}#app .yd .plate dt{font-size:14.5px}#app .yd .plate dd{font-size:17px}
+  #app .yd-topic{padding:10px 15px 15px}#app .yd-topic h2{font-size:22px}#app .tc-tag{display:none}#app .yd-topic .btn{min-height:50px}
+  #app .yd-scene ol{margin:0;padding:0;grid-template-columns:minmax(0,1fr);gap:8px}#app .yd-scene .ttl{margin:0;font-size:18px;line-height:1.14}#app .yd-scene .foot{justify-content:flex-end}
+  #app :is(.box,.stall,.pit,.board3,.plaque,.word,.plate2),#app .slabs li .slab.slab{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;min-height:0!important;height:auto}
+  #app .yd-scene :is(.box,.stall,.pit) .meter{flex:none;width:52px}
+  /* Stackyard, Bazaar */
+  #app .yd:has(.stackyard,.bazaar){--gh:24px}#app .yd-scene :is(.crane,.bunting){display:none}#app :is(.box,.stall){grid-template-columns:34px minmax(0,1fr) auto;min-height:58px!important;padding:9px 14px 8px 12px}#app :is(.box,.stall) .num{width:auto;height:auto;padding:0;border:0;background:none;font-size:26px;line-height:1;text-align:center;opacity:.55}
+  #app .box{border-top-width:5px;border-bottom-width:7px}#app .box .num{color:#fff}#app .stall{padding-top:20px;box-shadow:0 4px 0 #0000004d}#app .yd-scene ol.bazaar{gap:13px}#app .awning{left:-5px;right:-5px;top:-5px;height:15px;border-width:2px;border-radius:6px 6px 0 0}#app .awning::after{bottom:-8px;height:7px;background-size:26px 7px}
+  #app .yd-scene .flag{top:-13px;right:46px;padding:4px 8px 2px;border:3px solid var(--ink);border-radius:7px;clip-path:none;font-size:13.5px}#app .yd-scene .stamp{top:50%;right:12px;padding:4px 8px 2px;border-width:3px;font-size:16px;translate:0 -50%}#app :is(.box,.stall):has(.stamp) .foot{visibility:hidden}
+  /* Speedway */
+  #app .circuit{margin:0;padding:0 0 10px}#app .yd-scene .pits li:nth-child(n){padding:0 0 0 50px}#app .stop{left:21px}#app .pit{min-height:56px!important;padding:8px 14px 7px;border-width:3px;border-radius:12px;box-shadow:0 4px 0 var(--ink)}#app .pit>svg{display:none}#app .gone{top:-12px;right:46px;padding:4px 8px 2px;border:3px solid var(--ink);font-size:13.5px}
+  /* Standing Stones */
+  #app .yd:has(.henge){--gh:calc(100% - 92px);--pb:20px}#app .yd-ground:has(.dawn){display:flex;flex-direction:column}#app .yd-ground .dawn{flex:none;height:120px}#app .lawn{flex:1;margin-top:-2px;background:#7BAF3A}#app .henge{width:100%;margin:0}#app .yd-scene ol.slabs{background:none}#app :is(.turf,.walker){display:none}
+  #app .slabs li .slab.slab{grid-template-columns:70px minmax(0,1fr) auto;padding:7px 20px 6px 10px;border-width:3px;border-radius:30px 22px 9px 9px/22px 15px 9px 9px;box-shadow:inset -8px 0 0 #0000001c}#app .carv{width:70px;margin:0}#app .slab .ttl{padding:0}
+  /* Theatre */
+  #app .yd:has(.theatre){--gh:52px;padding-top:28px}#app .theatre{width:100%;margin:0;transform:none}#app .stage3{padding:9px 25px;background:#4A1733}#app .drape{width:19px}#app .act{flex-direction:row}#app .booth{flex:0 0 74px;height:auto;padding:3px;background:#5F2244;border:3px solid var(--ink);border-right:0;border-radius:7px 0 0 7px}#app .booth svg{height:54px;max-height:none}#app .beam{display:none}#app :is(.nextup,.encore) .booth{background:#FFE39A}
+  #app .board3{margin:0;padding:6px 10px;border-radius:0 7px 7px 0}#app .board3::before{display:none}#app .limes{height:14px;background-size:40px 14px;background-image:radial-gradient(circle at 50% 100%,#FFC72C 0 8px,#14284B 8px 10px,transparent 10px)}
+  /* Tower */
+  #app .yd:has(.tower){--gh:24px}#app .tower{width:100%;margin:0}#app .drake{width:auto;height:92px;margin:0 auto -3px}#app .cdgate{display:none}#app .yd-scene ol.storeys{gap:0}#app .storeys li{width:100%;margin:0 0 -3px}#app .storeys li .storey.storey{grid-template-columns:128px minmax(0,1fr);margin:0;padding:0 6px;border-width:3px}#app .storeys li:nth-child(2n) .storey.storey{grid-template-columns:minmax(0,1fr) 128px}#app .storeys li:nth-child(2n) .cell{order:2}#app .cell{border-width:0 3px;border-bottom:7px solid #7A4A1E;overflow:hidden}#app .cell svg{width:100%;height:64px;max-height:none}
+  #app .plate2{grid-template-columns:minmax(0,1fr);align-content:center;gap:3px;margin:8px 9px;padding:5px 9px;border-width:2px;box-shadow:0 0 0 3px #B9783F,0 0 0 5px var(--ink)}#app .plate2 .ttl{font-size:16.5px}#app .plate2 .foot{justify-content:flex-start}
+  /* Lantern Town: two houses side by side */
+  #app .yd:has(.town){--gh:84px}#app .town{width:100%;margin:0;overflow:visible}#app .yd-scene ol.huts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}#app .huts li{padding-bottom:8px}#app .huts li::after{height:8px}#app .rooftop{height:46px}#app .hface{margin:0 4%;padding:6px 10px 7px;border-width:3px}#app .hface .door{display:none}#app .hface .ttl{font-size:17px}#app .hface .foot{justify-content:flex-start;margin-top:4px}
+  /* Steamworks: two machines on the belt */
+  #app .works{margin:0}#app .yd-scene ol.line{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0}#app .line li{padding-inline:5px}#app .mach-pic{height:92px}#app .label{margin-top:29px;padding:7px 10px;border-width:3px}#app .label::before{left:-8px;right:-8px;top:-32px;height:29px;background:radial-gradient(circle,#E3A63A 0 4px,var(--ink) 5px 7px,#0000 8px) 0 4px/22px 21px repeat-x,var(--ink)}#app .label .foot{justify-content:space-between;margin-top:auto;padding-top:4px}#app .parcel{width:30px;height:22px;background:linear-gradient(90deg,#0000 11px,#FFF3DC 11px 17px,#0000 17px) #C98445}
+  /* Hotel */
+  #app .yd:has(.hotel){--gh:22px}#app .hotel{margin:0}#app .roof{height:auto;aspect-ratio:1000/112}#app .floors{padding:10px 10px 12px 54px;border-inline-width:4px}#app .shaft{left:0;width:44px;border-inline-width:4px;border-left:0}#app .cab{left:2px;right:2px;height:42px;border-width:3px}#app .suite{display:grid;grid-template-columns:118px minmax(0,1fr);gap:11px;align-items:center}#app .plate-os{display:block;padding:0}#app .plate-os .nr{display:none}#app .plate-os .foot{justify-content:flex-start;margin-top:3px}
+  /* Library */
+  #app .yd:has(.library){--gh:28px;border-top-width:16px}#app .library{margin:0}#app .ontop{width:auto;height:62px;max-width:100%;margin:0 auto 4px}#app .cabinet{padding:16px 10px 11px;border-width:3px}#app .cabinet::before{left:-7px;right:-7px;top:-10px;height:19px;border-width:3px}#app .feet{display:none}#app .drawers li{padding-top:8px;border-width:2px}#app .index,#app .index i{height:28px}#app .front{flex-direction:row;gap:10px;padding:6px 10px 6px 7px;border-top-width:2px}#app .plaque{border-width:3px;outline-width:2px;padding:7px 10px}#app .pull{flex:none;width:34px;height:11px;margin:0;border-width:2px}
+  /* Signal Point */
+  #app .yd:has(.point){--gh:66px}#app .point{grid-template-columns:34px minmax(0,1fr);gap:18px;margin:0}#app .lhouse{margin-bottom:0}#app :is(.lamp,.stem){width:46px}#app .reefs{width:66px;margin-top:-10px}#app .stem::after{inset:0 3px;background:repeating-linear-gradient(#fff 0 44px,#E5432F 44px 88px)}#app .ray{height:70px;margin-top:-35px}#app .flags li{padding-left:11px}#app .flags li::before{top:-8px;width:5px}#app .sigflag{flex-direction:row;align-items:center;gap:9px}#app .cloth{flex:none;width:62px}#app .word{flex:1;margin:0;padding:8px 11px;min-height:50px!important}
+  /* Observatory */
+  #app .yd:has(.sky){--gh:104px}#app .sky{width:100%;margin:0}#app .astrs li:nth-child(n){margin:0}#app .astr{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:1px 0;text-align:left}#app .lens{width:92px;height:56px;border-radius:0}#app .lens svg{height:100%}#app .astr.nextup .lens{width:64px;height:64px;margin:0 auto;border:5px solid #E8A400;border-radius:50%;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink)}#app .astr .foot{flex-direction:column;align-items:flex-end;gap:2px}
+  /* the exam and the tiles */
+  #app .yd-boss{flex-direction:row;min-height:124px}#app .yd-pic{flex:0 0 116px;border:0;border-right:4px solid var(--ink)}#app .yd-pic svg{width:auto;height:100%;min-height:160px}#app .yd-exam{flex:1;align-self:center;padding:10px 14px 12px}#app .yd-exam h2{font-size:21px}
+  #app .yd-tiles{gap:10px}#app .yd-tile{padding-inline:9px}
+}
+@media(max-width:340px){#app .booth{flex-basis:60px}#app .board3{padding-inline:8px;gap:0 5px}#app .yd .plate dt{font-size:13.5px}#app .yd .plate dd{font-size:16px;white-space:nowrap}#app .yd .plate div{gap:5px;padding-inline:5px}}
+
+/* ---------- the doodles, and titles that stay in their frames ---------- */
+#app .yd-scene{position:relative}
+#app .walker{z-index:3}#app .walker .w-flip{scale:none;transform-origin:50% 50%}
+.walker .wing{transform-box:fill-box;transform-origin:30% 100%}.walker .wing.far{transform-origin:20% 100%}.walker .wings .wing{transform-origin:0 50%}.walker .wings .wing.far{transform-origin:100% 50%}
+@media(prefers-reduced-motion:no-preference){
+  .walker.fly.walking svg{animation:none}.walker.fly .wing{animation:flap 1.5s ease-in-out infinite}.walker.fly.walking .wing{animation-duration:.24s}@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+  .walker.fly:not(.walking) .wings .wing{animation:none}.walker.fly .w-flip svg{translate:0 0}.walker.fly:not(.walking) .w-flip{animation:none}
+}
+/* the lamplighter lights the house it comes to */
+.litup{opacity:0;transition:opacity .25s}.hut.on .litup{opacity:1;transition-delay:.35s}
+/* the library cat is either asleep on top or on its way */
+.library .kip{transition:opacity .2s}.library.awake .kip{opacity:0}#app .yd-scene:has(.library) .walker{opacity:0}#app .yd-scene:has(.library.awake) .walker{opacity:1}
+/* the telescope */
+.scope{transform-origin:705px 150px;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+/* one spotlight per stage */
+.spotl{position:absolute;left:0;top:0;z-index:0;background:#FFE39A;clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .25s}.spotl.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.spotl,.scope,.litup{transition:none}}
+@media(min-width:701px){
+  #app .stage3{position:relative}#app .acts{position:relative;z-index:1}#app .drape{z-index:2}#app .nextup .beam{opacity:.25;background:linear-gradient(#ffe39a59,#ffe39a1f)}#app .act.on .booth svg{filter:none}#app .act:hover .beam{opacity:.25}
+  .homeowl{display:none}
+  /* what a cleared topic shows without words leaves the room to the title */
+  #app :is(.hut.gold,.act.encore,.storey.bright) .st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#app .stall .stamp{bottom:7px;padding:3px 9px 1px;font-size:15px;transform:rotate(-3deg)}#app .stall:not(:has(.hot)) .stamp{left:14px}#app .stall:has(.stamp) .foot{visibility:visible}#app .stall:has(.stamp) .meter{visibility:hidden}
+  /* the frame decides, not the text */
+  #app .plaque{flex:1 1 0;min-height:0}#app .hface{min-height:0}
+}
+@media(max-width:700px){.spotl{display:none}#app .walker{display:none}#app .act.encore .st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(min-width:701px){#app .gone{margin-top:-4px}}
+@media(min-width:701px) and (max-height:636px){#app .hface .door,#app .pull{display:none}#app .plaque{margin-bottom:3px}#app .yd-scene .booth{min-height:58px}#app .stage3{padding-bottom:7px}#app .yd:has(.theatre){--bh:80px}}
+@media(min-width:701px) and (max-width:1160px){#app .suite{grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:10px}#app .yd-scene .floors ol{column-gap:80px}}
+@media(max-width:700px){#app .yd-scene .flag{margin-top:-4px}}
+@media(max-width:380px){#app :is(.word,.plaque,.board3) .foot{flex-direction:column;align-items:flex-end;gap:1px}}
+@media(max-width:340px){#app .suite{grid-template-columns:88px minmax(0,1fr)}}
+@media(min-width:701px){#app .board3 .st{top:auto;right:9px;bottom:5px;color:#14284B;font-size:14.5px}}

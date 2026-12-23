@@ -1,5 +1,5 @@
 /* Longer words for the quick revision cards.
-   GC.ask[card id] = [the full question, why it is so]. The card itself (cards-1.js to cards-3.js) keeps its short name.
+   GC.ask[card id] = [the full question, why it is so]. The card itself (decks-1.js to decks-3.js) keeps its short name.
    The same small language works here: ^{ } is raised, _{ } is lowered. Never give the answer away in the question. */
 {
 const A = GC.ask = {}, put = (sid, o) => { for (const k in o) A[sid + '-' + k] = o[k]; };

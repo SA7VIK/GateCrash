@@ -1,0 +1,40 @@
+/* The card table (#revise). */
+/* ================= Revise: the card table =================
+   Twelve decks on green cloth. Today's ten keeps its place, and below it lies one card of the deck you point at */
+.rvx{background:repeating-linear-gradient(45deg,#ffffff0b 0 2px,#0000 2px 22px),repeating-linear-gradient(-45deg,#ffffff0b 0 2px,#0000 2px 22px),#11746B}
+.rvx-top .lead{margin:0;max-width:none}
+.rvx .dk-scene{gap:14px 16px}
+.rvx .dk-tag{min-width:112px;padding:5px 12px 8px}.rvx .dk-tag b{font-size:17px;line-height:1.15}
+.rvx-m{display:block;width:100%;min-width:76px;height:6px;margin-top:5px;border-radius:3px;background:#14284b2b;overflow:hidden}.rvx-m i{display:block;height:100%;border-radius:3px;background:#12805C}
+.rvx .dk-thing{justify-content:center}.rvx .dk-thing>svg{flex:0 1 auto;aspect-ratio:130/132}.rvx .dk-thing em{top:-27px;right:-18px;padding:5px 9px 3px;font-size:14.5px;line-height:1}
+.rvx-b1,.rvx-b2,.rvx-b3{transform-origin:65px 128px;transition:transform .32s cubic-bezier(.3,1.5,.5,1)}.rvx-b1{transform:rotate(9deg)}.rvx-b2{transform:rotate(-6deg)}
+.dk-thing:is(.on,:hover,:focus-visible) .rvx-b1{transform:rotate(21deg)}.dk-thing:is(.on,:hover,:focus-visible) .rvx-b2{transform:rotate(-18deg)}
+.rvx-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.rvx-day{flex:none;padding:13px 20px 18px;border:4px solid #14284B;border-radius:18px;background:var(--yel);color:#14284B}.rvx-day h2{margin:0;font-size:25px;line-height:1.1}.rvx-day p{margin:4px 0 0;font-size:16.5px;line-height:1.4}.rvx-day .dk-act{padding-top:12px}.rvx-day .btn{background:#fff}
+.rvx .rvx-deck{flex:1 1 auto}.rvx-deck h2{font-size:23px}
+.rvx-flip{flex:1 1 200px;min-height:168px;max-height:460px;margin-top:12px!important;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;perspective:1100px}
+.rvx-in{display:grid;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.35,1.25,.5,1)}.rvx-flip.open .rvx-in{transform:rotateY(180deg)}
+.rvx-q,.rvx-a{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;padding:16px 14px;border-radius:15px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.rvx-q{background:var(--c);color:#fff;box-shadow:inset 0 0 0 5px var(--c),inset 0 0 0 7px #ffffff59,0 5px 0 #14284b2e}.rvx-a{transform:rotateY(180deg);border:3px solid #14284B;background:#fff;box-shadow:0 5px 0 #14284b2e}
+.rvx-t{margin-block:auto;font:700 25px/1.2 var(--disp);text-wrap:balance}.rvx-t.long{font-size:19px;line-height:1.28;font-weight:600}.rvx-turn{padding:3px 12px;border-radius:8px;background:#ffffff2b;font-size:15px;line-height:1.4}.rvx-flip:hover .rvx-turn{background:#ffffff47}
+.rvx-a .rv-f{font-size:24px;line-height:1.4}.rvx-hook{font-size:15.5px;line-height:1.35}
+.rvx-n{margin-top:13px!important;font-size:16px;line-height:1.3;color:#33456A}.rvx-deck .dk-act{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-top:12px}.rvx-deck .dk-act .btn{justify-content:center;padding-inline:6px;text-align:center}
+html[data-theme=dark] .rvx{background:repeating-linear-gradient(45deg,#ffffff08 0 2px,#0000 2px 22px),repeating-linear-gradient(-45deg,#ffffff08 0 2px,#0000 2px 22px),#0B3F3E}html[data-theme=dark] .rvx-day{filter:brightness(.88)}
+@media(prefers-reduced-motion:reduce){.rvx *{transition:none!important}}
+@media(min-width:1000px) and (min-height:850px){.rvx-t.long{font-size:23px}.rvx-a .rv-f{font-size:30px}.rvx-hook{font-size:17.5px;line-height:1.45}}
+@media(min-width:701px){.rvx .dk-tag b{white-space:nowrap}.rvx .dk-scene{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(168px,1fr)}}
+@media(min-width:1000px){.quest-top.rvx-top{padding-block:11px 13px!important}.rvx-top .wrap{display:flex;align-items:baseline;gap:26px}.quest-top.rvx-top .wrap>h1{flex:none;margin:0;font-size:34px;line-height:1.1}.rvx-top .lead{font-size:16.5px;line-height:1.4;opacity:.9}}
+@media(min-width:1000px) and (min-height:600px){.rvx .dk-scene{grid-auto-rows:minmax(0,1fr)}.rvx-side{min-height:0}}
+@media(min-width:1000px) and (max-height:700px){.rvx-side{gap:12px}.rvx-day{padding:9px 17px 13px}.rvx-day h2{font-size:22px}.rvx-day p{margin-top:1px;font-size:15.5px}.rvx-day .dk-act{padding-top:8px}.rvx-flip{min-height:140px;margin-top:8px!important}.rvx-n{margin-top:10px!important}.rvx-t.long{font-size:17px;line-height:1.22}.rvx-q,.rvx-a{gap:5px;padding:12px}.rvx-a .rv-f{font-size:21px}.rvx-hook{font-size:14.5px}.rvx .dk-one{padding-block:14px}.rvx .dk-scene{gap:9px 12px}.rvx .dk-tag{min-width:96px;padding:3px 10px 6px}.rvx .dk-tag b{font-size:15.5px}.rvx .rvx-deck{padding-block:9px 12px}.rvx .rvx-deck h2{font-size:21px}}
+@media(min-width:1000px) and (max-height:636px){.rvx-n{display:none}}
+@media(min-width:1000px) and (max-width:1120px){.rvx-top .lead span{display:none}.rvx .dk-tag b{font-size:14.5px}}
+@media(max-width:340px){.rvx .dk-tag b{font-size:13.5px!important}}
+@media(min-width:701px) and (max-width:999px){.quest-top.rvx-top{padding-bottom:16px!important}.quest-top.rvx-top h1{margin:0;font-size:36px}.rvx-top .lead{margin-top:4px;font-size:17px;line-height:1.4}}
+@media(max-width:999px){.rvx-side{order:-1}.rvx .rvx-deck{display:none}}
+@media(max-width:700px){
+  .quest-top.rvx-top{padding-bottom:13px!important}.rvx-top .lead span{display:none}
+  .rvx .dk-scene{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 9px}.rvx .dk-thing>svg{height:88px}.rvx .dk-tag{flex:1 0 auto;min-width:0;justify-content:space-between;padding:4px 5px 7px;border-width:2.5px}.rvx .dk-tag b{font-size:15px;line-height:1.12}.rvx .dk-thing em{top:-22px;right:-4px;padding:4px 7px 2px;border-width:2.5px;font-size:13px}
+  .rvx-day{padding:11px 16px 15px;border-width:3px}
+}
+/* below a short page the table goes on */
+body:has(#app>.dk){background:#B9783F}body:has(#app>.rvx){background:#11746B}html[data-theme=dark] body:has(#app>.dk){background:#5B3A1C}html[data-theme=dark] body:has(#app>.rvx){background:#0B3F3E}

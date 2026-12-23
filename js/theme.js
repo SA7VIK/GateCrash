@@ -1,7 +1,7 @@
 /* Dark mode. Two parts:
-   1. Reading areas (lessons, questions, dialogs, revision): every colour in style.css gets a night version by rule, so new islands need no extra work.
+   1. Reading areas (lessons, questions, dialogs, revision): every colour in the style files marked data-night in index.html gets a night version by rule, so new islands need no extra work.
    2. Drawings inside those areas: pale shapes turn dark, bright shapes stay bright, and each label is checked against the shape below it.
-   The big scenes (sea, island yards) have hand-made night colours at the end of style.css. */
+   The big scenes (sea, island yards) have hand-made night colours in css/night.css. */
 {
 const root = document.documentElement, KEY = 'gatecrash.theme', sys = matchMedia('(prefers-color-scheme: dark)');
 const NAVY = '#14284B', LIGHT = '#E9EFFB', CARD = '#1B2946', NIGHT = '#0A1225', SLATE = '#42598D', LINE = '#B4C3E2', GRID = '#3B4C74';
@@ -44,9 +44,9 @@ const where = `:where(${READ.flatMap(s => [s, s + ' *'])}):not(:where(${ART.flat
 const nightSel = text => { const L = []; let d = 0, s = ''; for (const ch of text) { if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === ',' && !d) { L.push(s); s = ''; } else s += ch; } L.push(s);
   return L.map(x => x.trim()).filter(x => !/^(:root|html|body|\*)/.test(x)).map(x => { const m = x.match(/::?(before|after|placeholder|backdrop|marker|-webkit[\w-]*|-moz[\w-]*)\b.*$/), k = m ? m.index : x.length; return `html[data-theme=dark] ${x.slice(0, k)}${where}${x.slice(k)}`; }).join(','); };
 const nightSheet = () => { let out = ''; const walk = (rules, wrap) => { let s = ''; for (const r of rules) { if (r.selectorText) { const css = nightRule(r.style.cssText), sel = css && nightSel(r.selectorText); if (css && sel) s += `${sel}{${css}}\n`; } else if (r.media && r.cssRules) s += walk(r.cssRules, r.media.mediaText); } return wrap && s ? `@media ${wrap}{${s}}` : s; };
-  for (const sh of document.styleSheets) { if (!/style\.css/.test(sh.href || '')) continue; try { const R = [...sh.cssRules], cut = R.findIndex(r => r.selectorText === '.night-starts-here'); out += walk(cut < 0 ? R : R.slice(0, cut)); } catch (e) {} } return out; };
+  for (const sh of document.styleSheets) { if (!sh.ownerNode?.matches?.('[data-night]')) continue; try { out += walk([...sh.cssRules]); } catch (e) {} } return out; };
 let sheet;
-const makeSheet = () => { if (sheet) return; sheet = document.createElement('style'); sheet.id = 'night'; sheet.textContent = nightSheet(); const own = [...document.querySelectorAll('link[rel=stylesheet]')].pop(); own.before(sheet); };
+const makeSheet = () => { if (sheet) return; sheet = document.createElement('style'); sheet.id = 'night'; sheet.textContent = nightSheet(); document.querySelector('link[href^="css/"]').before(sheet); };
 
 /* ---- 2. drawings ---- */
 const SHAPES = 'rect,circle,ellipse,path,polygon,polyline,line,text,g,tspan';

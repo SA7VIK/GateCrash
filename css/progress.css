@@ -1,0 +1,102 @@
+/* Progress in one window, the crew and the boat race. */
+/* ================= Progress in one window =================
+   The figures stand in the header. On the sea your ship sails towards the next one, and below it the crew looks out of twelve portholes */
+.pgx{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='170' fill='none' stroke='%23fff' stroke-opacity='.4' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M30 40q8-8 16 0t16 0M190 118q8-8 16 0t16 0M236 26q6-6 12 0t12 0M92 146q6-6 12 0t12 0'/%3E%3C/svg%3E"),#25AEB9}
+.pgx-fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}.pgx-fig p{display:flex;flex-direction:column;margin:0}.pgx-fig b{font:800 29px/1.05 var(--disp);color:var(--yel)}.pgx-fig span{font-size:14.5px;line-height:1.3}
+.pgx-r{display:flex;flex-direction:column;gap:18px;min-width:0}
+/* the ship */
+.pgx-sea{position:relative;display:grid;align-items:center;--ink:#14284B}
+.pgx-ship h2{margin:0;line-height:1.05}.pgx-ship p{line-height:1.35;font-weight:600}
+.pgx-way{position:relative;align-self:stretch}
+.pgx-way>i{position:absolute;left:4%;right:calc(var(--n)*.6);bottom:20px;height:5px;background:repeating-linear-gradient(90deg,#fff 0 3px,#0000 3px 17px);border-radius:3px}
+.pgx-way svg{display:block;width:100%;height:auto;overflow:visible}
+.pgx-boat{position:absolute;bottom:6px;left:calc((100% - var(--w) - var(--n) - 8px)*var(--p));width:var(--w);padding:0;border:0;background:none;color:inherit;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 88%}.pgx-boat:hover{transform:rotate(-3deg)}
+.pgx-boat.hop{animation:pgx-hop .75s cubic-bezier(.3,.7,.4,1)}@keyframes pgx-hop{30%{transform:translateY(-20px) rotate(-6deg)}62%{transform:translateY(5px) rotate(3deg)}80%{transform:translateY(-4px)}}
+.pgx-next{position:absolute;right:0;bottom:10px;width:var(--n);filter:brightness(0) invert(1);opacity:.62}
+/* the crew */
+.pgx-crew{color:#fff;--ink:#14284B}
+.pgx-ch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px}.pgx-ch h2{margin:0;font-size:23px;line-height:1.15}.pgx-ch h2 span{margin-left:8px;font:500 16px var(--body)}
+.pgx-crew .honours{margin:0;gap:4px 22px}.pgx-crew .honours li{column-gap:9px}.pgx-crew .honours b{font-size:15.5px;line-height:1.15}.pgx-crew .honours span{font-size:14px;line-height:1.2}.pgx-crew .honours li:not(.got) :is(b,span,svg){opacity:1;color:#fff}
+.pgx-holes{list-style:none;margin:11px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;justify-items:center}
+.pgx-hole{position:relative;display:block;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;box-shadow:0 0 0 5px #C98F3A,0 0 0 8px #14284B;margin:8px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .15s}.pgx-hole .crewpic{width:clamp(44px,8.2vh,66px);height:auto}
+.pgx-hole:is(:hover,.on){transform:scale(1.09)}.pgx-hole.on{box-shadow:0 0 0 5px var(--yel),0 0 0 8px #14284B}
+.pgx-hole:is(.open,.gold)::after{content:"";position:absolute;right:-7px;top:-6px;width:19px;height:19px;border:3px solid #14284B;border-radius:50%;background:var(--yel)}.pgx-hole.gold::after{background:#35B57A}
+.pgx-say{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;margin-top:15px;padding:8px 12px 9px 16px;border:3px solid #14284B;border-radius:14px;background:#FFF8E6;color:#14284B}.pgx-say p{display:flex;flex-direction:column;margin:0}.pgx-say b{font:800 18px/1.2 var(--disp)}.pgx-say span{font-size:15.5px;line-height:1.35}.pgx-say .btn{flex:none}
+.pgx-say::before{content:"";position:absolute;left:calc(100%*var(--at) - 9px);top:-11px;width:15px;height:15px;border:3px solid #14284B;border-right:0;border-bottom:0;background:#FFF8E6;transform:rotate(45deg)}
+/* the two cards */
+.pgx-card{display:flex;flex-direction:column;min-width:0;padding:13px 20px 16px;border:4px solid #14284B;border-radius:18px;background:#fff;color:#14284B;--ink:#14284B}.pgx-card h2{flex:none;margin:0 0 8px;font-size:23px;line-height:1.15}
+.pgx-weeks{flex:none}.pgx-weeks p{margin:0;min-height:1.4em;font-size:15.5px;line-height:1.4}.pgx-weeks .weeks{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:none;margin:0 0 9px}.pgx-weeks .weeks small{font-size:13px;line-height:1.2;text-align:center;color:#4A5A78}
+.pgx .pgx-weeks .weeks i{aspect-ratio:auto;height:clamp(20px,4.3vh,36px);border-radius:7px;background:#E6EBF3}.pgx .pgx-weeks .weeks i.l1{background:#F9B35C}.pgx .pgx-weeks .weeks i.l2{background:#EC7324}.pgx .pgx-weeks .weeks i.l3{background:#A3290F}.pgx .pgx-weeks .weeks i:last-child{outline-color:#14284B}.pgx-weeks .weeks i:hover{box-shadow:0 0 0 3px #14284B}
+html[data-theme=dark] .pgx{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='170' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M30 40q8-8 16 0t16 0M190 118q8-8 16 0t16 0M236 26q6-6 12 0t12 0M92 146q6-6 12 0t12 0'/%3E%3C/svg%3E"),#123A5E}html[data-theme=dark] .pgx-ship{color:#E9EFFB}html[data-theme=dark] .pgx :is(.pgx-card,.pgx-crew){filter:brightness(.88)}html[data-theme=dark] body:has(#app>.pgx){background:#123A5E!important}
+body:has(#app>.pgx){background:#25AEB9!important}
+@media(prefers-reduced-motion:reduce){.pgx-boat,.pgx-hole{transition:none!important;animation:none!important}}
+@media(min-width:1000px){.quest-top.pgx-top{padding-block:10px 13px!important}.pgx-top .wrap{display:flex;align-items:center;gap:clamp(20px,3.4vw,46px)}.quest-top.pgx-top .wrap>h1{flex:none;margin:0;font-size:32px;line-height:1.1}.pgx-fig{flex:1;display:flex;justify-content:space-between;gap:12px}.pgx-fig b{font-size:27px}.pgx-fig span{white-space:nowrap}
+  .pgx .dk-one{grid-template-columns:minmax(0,1fr) clamp(320px,33%,392px);gap:clamp(20px,2.6vw,34px)}}
+@media(min-width:1000px) and (min-height:600px){.pgx-r{min-height:0}}
+@media(min-width:1000px) and (max-width:1120px){.pgx-crew .honours{gap:4px 14px}.pgx-crew .honours span{display:none}.pgx-crew .honours b{font-size:14px;grid-row:1/3}.pgx-crew .honours svg{width:22px}}
+@media(min-width:1000px) and (min-height:850px){.pgx-holes{gap:16px 6px}}
+@media(min-width:1000px) and (max-height:700px){.pgx .dk-one{padding-block:14px}.pgx-r{gap:12px}.pgx-holes{gap:2px 6px;margin-top:5px}.pgx-say{min-height:56px;margin-top:10px;padding-block:5px 6px}.pgx-say span{font-size:14.5px;line-height:1.28}.pgx-card{padding:9px 16px 12px}.pgx-card h2{margin-bottom:5px;font-size:21px}}
+@media(min-width:701px) and (max-width:999px){.quest-top.pgx-top{padding-bottom:18px!important}.quest-top.pgx-top h1{margin:0 0 12px;font-size:36px}.pgx-fig{grid-template-columns:repeat(6,minmax(0,1fr))}.pgx-r{grid-template-columns:repeat(2,minmax(0,1fr))}.pgx-weeks .weeks i{height:32px!important}.pgx-hole .crewpic{width:72px}}
+@media(max-width:700px){
+  .quest-top.pgx-top{padding-bottom:15px!important}.quest-top.pgx-top h1{margin-bottom:10px}
+
+  .pgx-crew .honours{width:100%;justify-content:space-between;gap:4px 8px;margin-top:2px}.pgx-crew .honours li{column-gap:7px}.pgx-crew .honours svg{width:22px}.pgx-crew .honours b{font-size:14px}.pgx-crew .honours span{font-size:13px!important}
+  .pgx-holes{gap:5px 0}.pgx-hole{margin:7px;box-shadow:0 0 0 4px #C98F3A,0 0 0 6.5px #14284B}.pgx-hole.on{box-shadow:0 0 0 4px var(--yel),0 0 0 6.5px #14284B}.pgx-hole .crewpic{width:min(42px,10.4vw)}.pgx-hole:is(.open,.gold)::after{right:-6px;top:-5px;width:11px;height:11px;border-width:2.5px}
+  .pgx-say{flex-direction:column;align-items:stretch;gap:9px;min-height:143px;box-sizing:border-box;padding:9px 13px 12px}.pgx-say .btn{margin-top:auto}
+  .pgx-card{padding:12px 15px 15px;border-width:3px}.pgx-weeks .weeks i{height:24px!important}
+}
+
+/* ================= The deck: the crew or the race =================
+   One panel with two halves of a switch. Each half wears its own material: wood for the crew, deep water for the race */
+.pgx-deck{display:flex;flex-direction:column;min-width:0;border:4px solid #14284B;border-radius:18px;overflow:hidden;--ink:#14284B;--wood:repeating-linear-gradient(#0000 0 44px,#00000038 44px 47px),#7A4A22;--deepsea:#0B5563}
+.pgx-deck [hidden]{display:none!important}
+.pgx-tabs{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pgx-tabs button{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 11px;min-height:54px;padding:12px 14px 9px;border:0;border-bottom:4px solid #14284B;color:#fff;cursor:pointer;opacity:1}
+#tab-crew{background:var(--wood);border-right:4px solid #14284B}#tab-leaderboard{background:var(--deepsea)}
+.pgx-tabs b{font:800 21px/1.1 var(--disp)}.pgx-tabs span{font-size:15.5px;line-height:1.2}
+.pgx-tabs [aria-selected=true]{border-bottom-color:#0000}#tab-crew[aria-selected=false]{background:linear-gradient(#00000059,#00000059),#7A4A22}.pgx-tabs [aria-selected=false]:hover{filter:brightness(1.35)}
+.pgx-tabs button:focus-visible{outline-offset:-7px;outline-color:var(--yel)}
+.pgx-deck>.pgx-crew,.pgx-race{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;box-sizing:border-box;border:0;border-radius:0}
+.pgx-deck>.pgx-crew{padding:8px 22px 20px;background:var(--wood)}.pgx-crew .pgx-ch{justify-content:center}.pgx-crew .pgx-holes{flex:1 1 auto;align-content:space-evenly}
+/* the race: a lane for everybody, the ship as far along it as its sailor has got */
+.pgx-race{padding:4px 18px 14px;background:var(--deepsea);color:#fff}#board{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.rc-top{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 20px;padding:4px 6px 8px}.rc-top p{margin:0}.rc-you{font:700 18px/1.35 var(--body);color:var(--yel)}.rc-all{font-size:15.5px;line-height:1.4}
+.rc-t{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;--cols:38px minmax(96px,1.05fr) minmax(110px,2fr) 74px 70px 78px}
+.rc-h,.rc-r{display:grid;grid-template-columns:var(--cols);gap:0 8px;align-items:center;padding-inline:8px}
+.rc-h{flex:none;padding-bottom:7px;font-size:15px;line-height:1.2}.rc-hp{grid-column:1/3}.rc-hn{display:none}.rc-h>span:has(button){text-align:right}
+.rc-h button{min-height:32px;padding:4px 11px 3px;border:2px solid #ffffff73;border-radius:9px;background:none;color:#fff;font:700 15px/1.2 var(--body);cursor:pointer}.rc-h button:hover{border-color:#fff}.rc-h button.on{border-color:var(--yel);background:var(--yel);color:#14284B}
+.rc-b{flex:1 1 auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff80 #0000}
+.rc-r{position:relative;min-height:42px;border-radius:9px;font-size:16px;line-height:1.2;background:radial-gradient(circle,#ffffff66 1.3px,#0000 1.8px) 0 100%/11px 4px repeat-x}
+.rc-p{font:800 19px/1 var(--disp);text-align:center;padding-top:2px}.rc-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.rc-v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.82}.rc-v.on{font-weight:700;opacity:1}
+.rc-l{position:relative;align-self:stretch;border-left:2px solid #ffffff8c;--b:40px}.rc-boat{position:absolute;bottom:2px;left:calc((100% - var(--b))*var(--p,0));width:var(--b);transition:left .8s cubic-bezier(.25,.7,.3,1)}.rc-boat svg{display:block;width:100%;height:auto;overflow:visible}
+.rc-l>i{position:absolute;left:0;bottom:7px;width:calc((100% - var(--b))*var(--p,0) + var(--b)*.4);height:11px;background:#7FE3E8;opacity:.5;clip-path:polygon(0 0,100% 42%,100% 58%,0 100%);transition:width .8s cubic-bezier(.25,.7,.3,1)}
+.rc-r.me{position:sticky;top:0;bottom:0;z-index:2;background:var(--yel);color:#14284B}.rc-r.me .rc-n{font-weight:800}.rc-r.me .rc-v{opacity:1}.rc-r.me .rc-l{border-color:#14284B}.rc-r.me .rc-l>i{background:#14284B;opacity:.3}
+.rc-foot{flex:none;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:7px 6px 0}.rc-foot:empty{display:none}.rc-foot .linky{min-height:32px;color:#fff;font-size:15.5px}.rc-more{display:none}
+.rc-say{margin:auto;padding:30px 10px;text-align:center;font-size:18px}
+.rc-join{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 8px;padding:11px 14px 13px;border-radius:12px;background:#ffffff1f}.rc-join p{flex:1 0 100%;margin:0;max-width:none;font-size:15.5px;line-height:1.42}.rc-join label{display:flex;align-items:center;gap:9px;font-weight:600}.rc-join input{width:190px;max-width:46vw;height:42px;padding:0 12px;border:3px solid #14284B;border-radius:10px;background:#fff;color:#14284B;font:600 16px var(--body)}
+.rc-in{padding:26px 10px 24px;text-align:center}.rc-in h3{margin:0;font-size:27px}.rc-in p{max-width:46ch;margin:8px auto 17px;font-size:17px;line-height:1.45}.rc-in+.rc-b .rc-r{grid-template-columns:38px minmax(70px,.7fr) minmax(110px,2fr) 74px}.rc-in+.rc-b .free{opacity:.5}.rc-in+.rc-b .free .rc-l{grid-column:3}.rc-in+.rc-b .me{position:relative}
+/* the right side: your ship above the weeks */
+.pgx-r .pgx-sea{flex:1 1 150px;min-height:128px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0}.pgx-r .pgx-ship{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}.pgx-r .pgx-ship h2{font-size:26px}.pgx-r .pgx-ship p{margin:2px 0 0;font-size:16px}.pgx-r .pgx-ship .btn{grid-area:1/2/3/3}
+.pgx-r .pgx-way{min-height:80px;--w:min(38%,118px);--n:min(22%,72px)}
+.pgx-r:has(.bk-note) .pgx-way{--w:min(30%,90px);--n:min(18%,58px)}
+.pgx-r .bk-note{flex:none;margin:0;padding:9px 12px 12px 18px;border:4px solid #14284B;border-radius:18px;background:#FFF8E6;color:#14284B;--ink:#14284B;flex-wrap:nowrap;justify-content:space-between;gap:12px;font-size:15.5px;line-height:1.3}.pgx-r .bk-note .btn{flex:none}
+html[data-theme=dark] .pgx :is(.pgx-deck>.pgx-crew,.bk-note){filter:brightness(.88)}html[data-theme=dark] .pgx .pgx-deck{--deepsea:#08323F;border-color:#4A5F8C}html[data-theme=dark] .pgx-tabs button{border-color:#4A5F8C}html[data-theme=dark] .pgx-tabs [aria-selected=true]{border-bottom-color:#0000}
+@media(prefers-reduced-motion:reduce){.rc-boat,.rc-l>i{transition:none}}
+@media(min-width:1000px) and (min-height:600px){.pgx-deck{min-height:0}.rc-b{flex:1 1 0;overflow-y:auto}
+  .pgx-hole .crewpic{width:clamp(50px,min(12.6vh,7.4vw),95px)}.pgx-deck .pgx-holes{margin-block:4px}}
+@media(min-width:1000px) and (max-height:700px){.pgx-tabs button{min-height:46px;padding-block:9px 6px}.pgx-tabs b{font-size:19px}.pgx-deck>.pgx-crew{padding-block:4px 13px}.rc-r{min-height:39px}.rc-l{--b:35px}.pgx-r .pgx-sea{min-height:104px}.pgx-r .pgx-ship h2{font-size:22px}.pgx-r .pgx-ship p{font-size:15px}.pgx-r .pgx-way{min-height:60px;--w:min(28%,78px);--n:min(17%,50px)}.pgx-r:has(.bk-note) .pgx-way{min-height:48px;--w:min(20%,56px);--n:min(13%,38px)}.pgx-r .bk-note{padding-block:5px 8px;font-size:14.5px}}
+@media(min-width:1000px) and (min-height:850px){.pgx-r .pgx-way.pgx-way{--w:min(52%,200px);--n:min(28%,108px)}.pgx-r .pgx-ship h2{font-size:27px;white-space:nowrap}.pgx-r .pgx-ship p{font-size:17.5px}}
+@media(min-width:1000px) and (max-width:1160px){.rc-t{--cols:32px minmax(84px,1fr) minmax(90px,1.4fr) 62px 62px 70px}.rc-r{font-size:15px}.rc-h button{padding-inline:7px}.pgx-r .pgx-ship h2{font-size:20px;white-space:nowrap}.pgx-r .pgx-ship p{font-size:14.5px}.pgx-r .pgx-ship .btn{padding-inline:9px;font-size:14.5px}}
+@media(min-width:1000px) and (max-height:639px){.pgx-r .pgx-sea{min-height:92px}.pgx .pgx-r .pgx-weeks .weeks i{height:20px}.pgx-r .pgx-card{padding-block:7px 9px}}
+@media(max-width:999px){.pgx .dk-one{display:flex;flex-direction:column;gap:20px}.pgx-r{display:contents!important}.pgx-r>.pgx-sea.pgx-sea{order:-1;flex:none}.pgx-deck{order:0}.rc-t:not(.all) .late{display:none}.rc-more{display:inline-flex}.rc-t.all~.rc-foot .rc-more{display:none}.rc-r.me{position:relative}.pgx-r .pgx-way.pgx-way{height:122px;--w:116px;--n:70px}}
+@media(max-width:700px){
+  .pgx-deck{border-width:3px;border-radius:16px}.pgx-tabs button{flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:9px 6px 6px;border-bottom-width:3px}#tab-crew{border-right-width:3px}.pgx-tabs b{font-size:18.5px}.pgx-tabs span{min-height:1.2em;font-size:14px}
+  .pgx-deck>.pgx-crew{padding:8px 11px 13px}.pgx-race{padding:2px 9px 12px}
+  .rc-top{padding:7px 5px 9px}.rc-you{font-size:16.5px}.rc-all{font-size:14.5px}
+  .rc-h{display:flex;gap:7px;padding-inline:4px}.rc-hp,.rc-hl{display:none}.rc-h>span:has(button){flex:1}.rc-h button{width:100%;min-height:42px;font-size:16px}
+  .rc-r{grid-template-columns:30px minmax(0,1fr) auto;gap:0 7px;min-height:0;padding:8px 6px 6px}.rc-v:not(.on){display:none}.rc-p{grid-row:1/3}.rc-n{grid-column:2;font-size:16px}.rc-v{grid-area:1/3}.rc-l{grid-area:2/2/3/4;height:31px;--b:33px}.rc-l>i{bottom:5px;height:9px}
+  .rc-foot{flex-direction:column;align-items:stretch;padding-inline:4px}.rc-more{justify-content:center}.rc-foot .linky{align-self:center;min-height:44px}
+  .rc-join input{flex:1;width:auto;min-width:0;max-width:none}.rc-join label{flex:1 0 100%}.rc-join .btn{width:100%;justify-content:center}
+  .rc-in{padding:18px 8px}.rc-in h3{font-size:23px}.rc-in p{font-size:16px}.rc-in+.rc-b .rc-r{grid-template-columns:30px minmax(0,1fr) auto}.rc-in+.rc-b .free{padding-block:3px}.rc-in+.rc-b .free .rc-l{grid-area:1/2/2/4;height:26px}
+  .pgx-r .bk-note{border-width:3px;padding:9px 11px 11px 14px}
+}

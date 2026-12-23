@@ -58,74 +58,16 @@ The page promises that every gift passed on is listed there. So each time you ha
 { date: '2027-03-14', place: 'Name of the home, city', amount: 1200, note: 'What it paid for' }
 ```
 
-## Files
+## For whoever works on the code
 
-- `js/config.js`: settings
-- `js/core.js`: saved progress, XP, study timer, sound, confetti, sync
-- `js/world.js`: the 12 subjects (11 computer science and General Aptitude), their topics, marks per year, map art
-- `js/lesson.js`: island page, topic page, quizzes, final exam, certificate
-- `js/stuck.js`: the "I'm stuck" steps and the hearts. `js/clue.js`: clues for questions whose explanation starts with the answer; every other question makes its own clue
-- `js/revise.js`: quick revision. The hub (#revise) is a card table: twelve decks (`GC.landmark` draws the island on top), today's ten and one sample card. `js/cards-1.js` to `js/cards-3.js`: all the cards
-- `js/cards-ask.js`: for every card the full question on the front and the reason on the back
-- `js/plan.js`: mistake book and study next. `js/mock.js`: mock test and calculator
-- `js/exam.js`: the box "What GATE asks here" at the end of every lesson
-- `js/theme.js`: makes the night colours from the day colours in `css/style.css`
-- `js/account.js`: sign-in, and fetching the leaderboard. `js/lamp.js`: giving page and QR code
-- The home page is two windows: the map, then the day (`.hmx`): the countdown with your boat, today's list (after the fifth item a long day folds) and one quick question (`GC.quickOne` in `js/revise.js`) whose explanation takes the place of its choices, so nothing moves. Phones get a map with three islands in a row (`lay.tall` in `js/world.js`). The marks per subject open from the line under the title
-- The lamp page (`js/lamp.js`) is one window too: the river behind, the words and the payment paper in front. The note on who gets the money always stands there, the details open in a window
-- Every island has a doodle that comes to the topic you point at or tab to: `GC.runner` in `js/lesson.js` moves it (the sheep, the lamplighter, the library cat, the little dragon, the owl, the parrot), and the other scenes move their own thing (crane, car, spotlight, parcel, lift, light)
-- Titles on the islands never leave their frame: `GC.fitTitles` sets a title a little smaller until nothing sticks out and nothing is covered. The frame decides its size, not the text
-- The progress page (`progressPage` in `js/app.js`): figures in the header, one deck with a switch between the crew and the leaderboard (`GC.deck`), your ship on its way to the next one and the last five weeks. Scenes with a card beside them use `GC.pointAt`, so the card waits until the pointer rests
-- `js/board.js`: the leaderboard as a boat race. Everybody has a lane and sails their own ship, in three races (XP, solved, time). Firebase sends the best 50 of a race, the number of people and your own place; the names of others are only ever set as text
-- `js/practice.js`: the Practice overview (#practice), a captain's desk with six things and one card about the thing you point at, and the tabs shared by its pages. Those pages are sheets of paper on the same desk (`.dk-p`, `.dk-sheet` in `css/style.css`): the page stands still, and only a full sheet (`.dk-roll`) scrolls
-- `js/find.js`: search (the magnifier, `/` or Ctrl/Cmd + K). It builds its list from the lessons, cards and questions by itself. Short forms and other names students type are in `ALSO` at the top
-- `js/drill.js`: Build a set (#drill): practice across subjects by topic, kind of question and source, checked one by one or timed. Timed sets run on the paper screen of `js/mock.js`
-- `js/backup.js`: saving a copy of the progress as a file, and bringing it back
-- `js/omock.js`: the slot for this year's official GATE mock test (#pyq-mock27-1 and -2). Each year, update the links and year in `OM` at the top
-- `js/remind.js`, `tools/reminders/`, `.github/workflows/reminders.yml`: the daily reminder. Switched off until you follow `tools/reminders/README.md`
-- `js/feedback.js`: the "Did this help?" buttons under lesson pages, solved examples, puzzles and answer explanations. Votes of signed-in students go to `feedback/<uid>`; run the **Feedback tally** workflow (Actions tab) to see them counted, worst first. It reads them with the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders, and the rules in `firestore.rules` must be published again for votes to be saved
-- `js/<id>-sets.js` (all twelve subjects): extra lesson pages and practice sets 2 and 3 for that subject
-- `js/menu.js`: the profile menu (progress, plan, exam date, night colours, sound, install, account)
-- `js/app.js`: top bar and its sections (Map, Practice, Revise, Progress), home page, progress page, page addresses
-- `js/install.js`, `sw.js`, `manifest.webmanifest`, `icons/`: the installable app and offline use. `sw.js` reads its file list from `index.html`, so a new script needs nothing extra
-- `tools/stamp.py`: adds `?v=<hash of the file>` to every script and stylesheet link in `index.html`, so a visitor never runs an old file next to a new one. Run `python3 tools/stamp.py` before each commit, or install the hook once with `cp tools/pre-commit .git/hooks/pre-commit` and it runs for you. Write new links without `?v=`; the script adds it
+- `CLAUDE.md`: where everything is, how to add a lesson, question, puzzle or card, and the traps
+- `docs/ARCHITECTURE.md`: how the site is built, why, and what is weak about it
+- `tests/`: `node tests/run.mjs` uses the whole site in a hidden Chrome and works the answers out again; `node tests/compare.mjs` shows what a change did to every page
+- `tools/stamp.py`: run it after every change to a script or style. It gives each link in `index.html` a stamp, so that a visitor never runs an old file next to a new one. Installed once as a git hook, it runs by itself: `cp tools/pre-commit .git/hooks/pre-commit`
 
-Each island has three files:
+Two things that are not switched on by themselves:
 
-- `<id>.js`: lessons, solved examples, questions (`GC.content.<id> = { topics, bossQs }`)
-- `<id>-theme.js`: its scene, its boss and its wording (`GC.content.<id>.theme`)
-- `<id>-play.js`: its toys (`GC.toys`) and puzzles (`GC.play`, which call `win()`). Puzzles with rounds use `GC.rounds` from `js/core.js`: a solved round stays on the screen until the student presses Next round
+- **Daily reminders**: follow `tools/reminders/README.md`
+- **"Did this help?" votes**: run the **Feedback tally** workflow in the Actions tab to see them counted, worst first. It needs the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders
 
-## Add an island
-
-Write those three files, set `open: true` for the subject in `js/world.js`, add the scripts to `index.html`, and put its colours in `css/style.css` under `[data-isle=<id>]`.
-
-Question and topic ids must be unique across all islands and must never change, because saved progress uses them.
-
-## Add a practice set
-
-A topic can carry `sets: [{ h, sub, note, qs }]` next to its `qs`. Set 1 is always `qs` and decides whether the topic is cleared; extra sets only add XP and fill the mistake book. Put a subject's extra pages and sets in `<id>-sets.js`, loaded right after `<id>.js`, like `js/pds-sets.js`. New CSS class names must not clash with the ones already there.
-
-## Pages with one job
-
-Questions, solved examples, puzzles, lesson pages, flip cards and exams fill the window exactly, and their buttons stay at the bottom edge in every state, so nothing jumps. A new page of this kind needs its button row in `.qz-go`, `.pz-go`, `.pager` or `.mx-btns`.
-
-On wide windows, questions, examples, exams and puzzles are a **desk**: the page never moves. The question, the explanation and the toy (`.rolls`) scroll on their own, only when they hold more than fits, and fade out where there is more. The mouse wheel and the up and down keys reach them from anywhere on the page. The rules are under "the desk" in `css/style.css` and `js/core.js`.
-
-A puzzle does not draw its own Next button: `GC.rounds` lights up the one in the row. A puzzle without `GC.rounds` may draw `data-a="next"`, and the row's button stands in for it.
-
-The ring around a focused button (`--ring`) is for people who use the Tab key. After a click there is none. A chosen thing is yellow with a thicker border. Red means wrong, so nothing else is red.
-
-## An island page in one look
-
-`GC.subjectPage` in `js/lesson.js` puts the whole island into one picture that fills the window. The scene names the topics, marks the ones GATE asks often with a star, and shows progress once there is some. The card beside it tells the rest about one topic: it follows the pointer and the Tab key. The keys 1 to 9 open a topic, Enter opens the one on the card.
-
-A theme (`<id>-theme.js`) gives `scene(L)`, the drawing with one `<li><a>` per topic, and `ground`, the strip that runs along the foot of the window (street, sea, grass). `after(app)` moves the crane, the car or the lift. The sizes are in `css/style.css` under "an island in one look": tablets and up, wide windows, small laptops, phones. `--gh` is the height of the ground.
-
-## Add a revision card
-
-Each card is one line in `js/cards-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» is the piece that gets hidden. `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. Two more fields can add sliders and say what the numbers give. The id starts with the topic, and it must never change. Add the same id to `js/cards-ask.js` with the full question and the reason.
-
-## Add a lesson page
-
-A page is `{ h, b, fig }`, or `toy` instead of `fig`, or `film: { h, alt, s: [[drawing, words], …] }` for a picture in steps. Give a new page a short name `n`, for example `n: 'n2'`, unique in its topic. Then the read marks of the older pages stay right.
+Each year, the links and the year of the official GATE mock test go into `OM` at the top of `js/omock.js`.
