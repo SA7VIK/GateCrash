@@ -103,7 +103,7 @@ const wake = host => { const p = $('#wake', host); if (!p) return; const V = GC.
   b.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${M.k})`); b.classList.toggle('passed', ahead); b.style.display = '';
   $('title', b).textContent = ahead ? 'The steady-pace buoy. You are on course.' : `The steady-pace buoy. About ${V.perDay} topic${V.perDay === 1 ? '' : 's'} a day reaches it.`; };
 
-let M, at, sailing = false, raf, stops = [];
+let M, at, raf, stops = [];
 /* one smooth lane through every stop: a Catmull-Rom curve written as cubic Béziers, so turns swing wide like a ship rounding a headland */
 const f = v => v.toFixed(1);
 const lane = P => P.slice(0, -1).map((b, k) => { const a = P[k - 1] || b, c = P[k + 1], d = P[k + 2] || c, t = 1 / 5;

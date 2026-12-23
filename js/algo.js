@@ -1,6 +1,6 @@
 /* Subject 2: Algorithms. Lessons, worked examples and questions. */
 {
-const { C, T, code, arr, fig, esc } = GC;
+const { C, T, code, arr, fig } = GC;
 const G = { grass: '#5DBE6A', road: '#2B3350', red: '#E23B1E', white: '#fff', green: '#12805C', plum: '#7A3E8E' };
 /* drawing kit: a racing car from the side, a number plate, a strip of road, a road network */
 const car = GC.car = (x, y, n = '', f = C.red, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 4h14v5h-5v10h-6v-10h-3z" fill="${C.navy}"/><path d="M2 28v-7q1-4 9-5l16-2 13-11h20l12 12 13 3q7 2 7 7v3z" fill="${f}"/><path d="M34 14l10-8h5v8zM53 6h6l8 8h-14z" fill="#DDF3F5"/><circle cx="22" cy="29" r="9" fill="${C.navy}"/><circle cx="22" cy="29" r="3.500" fill="#fff"/><circle cx="72" cy="29" r="9" fill="${C.navy}"/><circle cx="72" cy="29" r="3.500" fill="#fff"/>${n !== '' ? `<rect x="35" y="15" width="${String(n).length > 1 ? 24 : 17}" height="14" rx="4" fill="#fff"/>${T(35 + (String(n).length > 1 ? 12 : 8.5), 27, n, { s: 14, w: 800 })}` : ''}</g>`;

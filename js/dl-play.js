@@ -1,6 +1,6 @@
 /* Lantern Town toys (free play inside lessons) and puzzles (call win() when solved) */
 {
-const { $, C, T, arr, fig, sfx, blk, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
+const { $, C, T, arr, fig, sfx, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
 const N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`;
 const chips = (list, cur, p) => `<div class="row">${list.map((t, i) => `<button type="button" class="chip" data-a="${p}${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</div>`;
 const slide = (id, t, min, max, v, show) => `<label class="slide"><span>${t}</span><input type="range" data-s="${id}" min="${min}" max="${max}" value="${v}"><b>${show ?? v}</b></label>`;
@@ -25,7 +25,7 @@ const X = GC.dlFx = {
   race: (L, g) => { const a = [...L]; while (a.length > 1) { a.sort((x, y) => x - y); a.splice(0, 2, a[1] + g); } return a[0]; }
 };
 /* drawing helpers */
-const TX = (x, y, t, o) => T(x, y, t, { s: 16, w: 600, ...o }), neg = v => String(v).replace('-', '−'), kl = [0, 1];
+const TX = (x, y, t, o) => T(x, y, t, { s: 16, w: 600, ...o }), neg = v => String(v).replace('-', '−');
 const pic = (w, h, alt, inner) => fig(w, h, alt, inner).replace('role="img"', 'role="group"');
 const focus = (el, a) => $(`[data-a="${a}"]:not(:disabled)`, el)?.focus();
 const toy = (el, st, draw, act) => { const go = () => { el.innerHTML = draw(st); }; keys(el); on(el, a => { act(st, a); sfx('tap'); go(); focus(el, a); }); go(); };

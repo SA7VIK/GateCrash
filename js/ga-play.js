@@ -1,10 +1,9 @@
 /* Bazaar puzzles (call win() when every round is solved). The rounds live in GC.gaData, so the checker can test them */
 {
-const { $, $$, C, T, fig, sfx, esc, play, kit: { on, pips } } = GC, { M, tag, paper, box } = GC.gaKit, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
+const { $, C, T, fig, sfx, esc, play, kit: { on, pips } } = GC, { M, tag, paper, box } = GC.gaKit, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
 const rounds = GC.rounds;
 const numIn = (lab = 'Your answer') => `<form class="row ga-ans"><label class="nat">${lab} <input type="text" inputmode="decimal" autocomplete="off"></label><button class="btn sm hot">Check</button></form>`;
 const readNum = el => { const v = $('.ga-ans input', el).value.trim().replace('−', '-').replace(/,/g, ''); return v === '' || isNaN(+v) ? null : +v; };
-const sayIt = (el, t, k = '') => { const s = $('.say', el); s.className = 'say ' + k; s.innerHTML = t; };
 const adj = (o, a, b) => Math.abs(o.indexOf(a) - o.indexOf(b)) === 1;
 
 const D = GC.gaData = {

@@ -3,11 +3,11 @@
    Each subject gets questions in line with its marks in past papers. Questions not seen before come first.
    A paper in progress is saved in mockRun, so it survives a reload; the clock stops while the paper is not on screen. */
 {
-const { $, $$, esc } = GC, S = () => GC.state();
+const { $, esc } = GC, S = () => GC.state();
 const KIND = { full: { name: 'Full paper', ga: [5, 5], cs: [25, 30], secs: 10800 }, half: { name: 'Half paper', ga: [3, 2], cs: [13, 15], secs: 5400 } };
 const kindWords = { mcq: 'Choose one', msq: 'Choose all that apply', nat: 'Type a number' };
 const hms = s => { s = Math.max(0, Math.round(s)); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = s % 60; return `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; };
-const r2 = x => Math.round(x * 100) / 100, sign = x => (x > 0 ? '+' : '') + String(r2(x)).replace('-', '−');
+const r2 = x => Math.round(x * 100) / 100;
 let tick = null;
 GC.leaveMock = () => { clearInterval(tick); tick = null; closeCalc(); };
 

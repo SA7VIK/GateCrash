@@ -3,7 +3,7 @@
    and "timed" (#drill-go, the exam hall's own paper screen, kept in s.drillRun until it is handed in).
    s.drillOpt remembers the last choices. */
 {
-const { $, $$, esc } = GC, S = () => GC.state();
+const { $, esc } = GC, S = () => GC.state();
 const BLANK = { subs: [], tops: [], t: '', d: '', seen: '', n: 10 };
 const opt = () => ({ ...BLANK, ...(S().drillOpt || {}) });
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;

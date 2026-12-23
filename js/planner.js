@@ -2,7 +2,7 @@
    draws it as a timeline, and turns each day into a short checklist that ticks itself as you study. Estimates switch to your own
    pace once you have cleared a few topics. Missed days are simply spread over the days that are left. */
 {
-const { $, $$, esc } = GC, S = () => GC.state();
+const { $, esc } = GC, S = () => GC.state();
 const CALM = 2, UPKEEP = 15, EXAM = 25, PAPER = 270, CARD = 1 / 3, TOPIC = 45, CHIPS = [30, 60, 90, 120, 180, 240], MAXMIN = 16 * 60;
 const P = () => S().plan || (S().plan = {});
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -111,7 +111,6 @@ const openDrawer = () => { if (!drawer) makeDrawer(); if (!drawer.isConnected) d
   dRaf = requestAnimationFrame(() => { dRaf = requestAnimationFrame(() => { drawer.classList.add('in'); dTimer = setTimeout(() => { if (dState === 'opening') dState = 'open'; }, SLIDE()); }); }); };
 GC.planDrawerState = () => dState;
 GC.planDrawerOpen = openDrawer;
-GC.planDrawerClose = closeDrawer;
 
 /* ---------- today ---------- */
 const keyOf = c => [c.o.mins, c.o.syllabus, c.o.exams, c.o.papers, c.o.passes, c.o.rest, c.phase, isRest(c.n)].join('|');

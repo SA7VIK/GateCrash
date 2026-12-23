@@ -1,7 +1,7 @@
 /* Observatory toys (free play inside lessons) and puzzles (call win() when solved) */
 {
 const { $, C, T, arr, fig, sfx, blk, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
-const GO = '#12805C', GREY = '#C9D4E0', SEA = '#1769B0', VI = '#5B3A7A', N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`;
+const GO = '#12805C', SEA = '#1769B0', N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`;
 const chips = (list, cur, p) => `<div class="row">${list.map((t, i) => `<button type="button" class="chip" data-a="${p}${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</div>`;
 const slide = (id, t, min, max, v, show) => `<label class="slide"><span>${t}</span><input type="range" data-s="${id}" min="${min}" max="${max}" value="${v}"><b>${show ?? v}</b></label>`;
 const sliders = (el, st, f) => { el.oninput = e => { const k = e.target.dataset.s; if (!k) return; st[k] = +e.target.value; f(e.target); }; };

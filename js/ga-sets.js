@@ -9,7 +9,7 @@ const page = (id, after, card) => { const t = topic(id), i = t.cards.findIndex(c
 const q = (id, t, m, d, text, o, a, e, y, tol) => ({ id: 'ga-' + id, t, m, d, q: text, o, a, e, y, ...(tol ? { tol } : {}) });
 const say = (x, y, t, o) => T(x, y, t, { s: 16, w: 600, ...o });
 const facts = (h, r) => `<div class="scroll"><table class="facts"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(x => `<tr>${x.map((y, i) => i ? `<td>${y}</td>` : `<th>${y}</th>`).join('')}</tr>`).join('')}</table></div>`;
-const W = '#fff', ROSE = '#B8409C', PINK = '#F7D3EA', MINT = '#CFEFD9', SKY = '#D3E6FA', SAND = '#FFE9B8', GREEN = '#12805C', N = `stroke="${C.navy}" stroke-width="3"`;
+const W = '#fff', ROSE = '#B8409C', PINK = '#F7D3EA', SKY = '#D3E6FA', SAND = '#FFE9B8', GREEN = '#12805C', N = `stroke="${C.navy}" stroke-width="3"`;
 const SHOPS = facts(['Shop', '2021', '2022', '2023', '2024'], [['A', '120', '150', '135', '190'], ['B', '200', '210', '240', '260'], ['C', '80', '100', '130', '140']]);
 const SHOPS_NOTE = '<p>Yearly sales of three shops, in thousand rupees:</p>' + SHOPS;
 

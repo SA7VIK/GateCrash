@@ -67,7 +67,7 @@ GC.trialPage = (app, sub) => { const c = GC.content[sub.id], st = GC.trialState(
   qs = GC.shuffle(qs).slice(0, LEN);
   const P = GC.qParts(), V = {}, seen = {}, t0 = Date.now(); let i = 0, right = 0, over = false, counted = false;
   const top = (h, sub2, run) => `<section class="quest-top trial-top${run ? ' qz-run' : ''}"><div class="wrap"><a class="back" href="#${sub.id}">Back to ${esc(sub.place)}</a><h1>${h}</h1>${sub2}</div></section>`;
-  const end = () => { if (over) return; over = true; $('dialog.gc-dlg')?.close(); right = qs.filter(q => GC.isRight(q, V[q.id])).length; const n = GC.dayN(), was = GC.gold(sub.id), win = right >= PASS && !practice, h0 = GC.title();
+  const end = () => { if (over) return; over = true; $('dialog.gc-dlg')?.close(); right = qs.filter(q => GC.isRight(q, V[q.id])).length; const n = GC.dayN(), win = right >= PASS && !practice, h0 = GC.title();
     if (!practice) GC.earn(s => { const x = (s.mastery || (s.mastery = {}))[sub.id] || {}; x.best = Math.max(x.best ?? 0, right); x.last = n; if (win && !x.gold) x.gold = Date.now(); s.mastery[sub.id] = x; }, win ? 'Gold star' : '');
     else { const x = M()[sub.id]; x.best = Math.max(x.best ?? 0, right); GC.save(); }
     GC.earn(s => GC.handIn(s, qs.map(q => ({ q, v: V[q.id], ok: GC.isRight(q, V[q.id]), secs: seen[q.id] ? 99 : 0 }))), 'Trial finished');

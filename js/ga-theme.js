@@ -1,6 +1,6 @@
 /* The Bazaar scene: a street of market stalls under bunting, a parrot that flies to the stall you point at, and the Haggler, a parrot who never pays full price */
 {
-const { $, $$, C, T } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red;
+const { $, C, T } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red;
 const FLAG = ['#B8409C', '#F58A1F', '#3A93E0', '#12805C', '#FFC72C', '#E23B1E'];
 /* the Haggler: a parrot in a turban with a pair of scales. won: the scales tip to your side and it smiles */
 const parrot = won => `<g transform="translate(220 44)">

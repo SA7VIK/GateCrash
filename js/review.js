@@ -3,7 +3,7 @@
    GC.notes[question id] = a reason for each option, in the order of the options ('' = nothing to add). They live in js/why-*.js.
    s.tries keeps each exam that was handed in: { at, k: boss | trial | full | half | set, s: subject, n: name of a set, ids, a: answers in the same order, sc, tot, secs, t: seconds on each question }. */
 {
-const { $, $$, esc } = GC, S = () => GC.state();
+const { $, esc } = GC, S = () => GC.state();
 const r2 = x => Math.round(x * 100) / 100, neat = x => String(r2(x)).replace('-', '−'), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const KEEP = 120;
 

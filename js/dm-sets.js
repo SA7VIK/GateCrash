@@ -3,7 +3,7 @@
    Set 3 is GATE-style: a small story first, and the idea to use is only hinted.
    Every answer was computed by a program: truth tables, brute force over relations, orders, colourings and matchings, and counting. */
 {
-const { C, T, fig, arr } = GC, { up, lo } = GC.dmKit;
+const { C, T, fig } = GC, { up, lo } = GC.dmKit;
 const P = GC.content.dm.topics, topic = id => P.find(t => t.id === id);
 const page = (id, after, card) => { const t = topic(id), i = t.cards.findIndex(c => c.h === after); t.cards.splice(i < 0 ? t.cards.length : i + 1, 0, card); };
 const q = (id, t, m, d, text, o, a, e, y) => ({ id: 'dm-' + id, t, m, d, q: text, o, a, e, y });

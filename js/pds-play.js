@@ -1,6 +1,6 @@
 /* Stackyard toys (free play inside lessons) and puzzles (call win() when solved) */
 {
-const { $, $$, C, T, crate, arr, fig, sfx, treePos, treeSvg } = GC;
+const { $, C, T, crate, arr, fig, sfx, treePos, treeSvg } = GC;
 const btn = (a, t, x = '') => `<button type="button" class="btn sm ${x}" data-a="${a}" ${x === 'off' ? 'disabled' : ''}>${t}</button>`;
 const say = (el, t, k = '') => { const s = $('.say', el); s.className = 'say ' + k; s.innerHTML = t; };
 const on = (el, f) => el.onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) f(b.dataset.a, b); };

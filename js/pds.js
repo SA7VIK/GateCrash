@@ -19,7 +19,7 @@ const tree = GC.treeSvg = (a, w = 440, o = {}) => { const p = GC.treePos(a.lengt
   a.forEach((v, i) => { if (v != null) s += `<circle cx="${p[i][0]}" cy="${p[i][1]}" r="20" fill="${o.col ? o.col(i, v) : K.teal}" stroke="${K.navy}" stroke-width="3"/>${T(p[i][0], p[i][1] + 6, v, { f: o.txt ? o.txt(i, v) : '#fff' })}`; }); return s; };
 const wheel = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="${K.navy}"/><circle cx="${x}" cy="${y}" r="2.500" fill="#fff"/>`;
 const wagon = GC.wagon = (x, y, v, f = K.blue) => `${crate(x, y, 64, 40, v, f)}${wheel(x + 15, y + 46)}${wheel(x + 49, y + 46)}`;
-const loco = GC.loco = (x, y) => `<path d="M${x} ${y + 40}v-18h24v-24h30v42z" fill="${K.red}"/><path d="M${x + 30} ${y + 4}h18v13h-18z" fill="#DDF3F5"/><path d="M${x + 6} ${y + 22}v-14h9v14z" fill="${K.navy}"/>${wheel(x + 13, y + 46)}${wheel(x + 41, y + 46)}`;
+const loco = (x, y) => `<path d="M${x} ${y + 40}v-18h24v-24h30v42z" fill="${K.red}"/><path d="M${x + 30} ${y + 4}h18v13h-18z" fill="#DDF3F5"/><path d="M${x + 6} ${y + 22}v-14h9v14z" fill="${K.navy}"/>${wheel(x + 13, y + 46)}${wheel(x + 41, y + 46)}`;
 
 const q = (id, t, m, d, text, o, a, e, y) => ({ id, t, m, d, q: text, o, a, e, y });
 

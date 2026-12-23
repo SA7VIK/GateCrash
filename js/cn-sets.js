@@ -9,7 +9,7 @@ const page = (id, after, card) => { const t = topic(id), i = t.cards.findIndex(c
 const q = (id, t, m, d, text, o, a, e, y, tol) => ({ id: 'cn-' + id, t, m, d, q: text, o, a, e, y, ...(tol ? { tol } : {}) });
 const say = (x, y, t, o) => T(x, y, t, { s: 16, w: 600, ...o });
 const facts = (h, r) => `<div class="scroll"><table class="facts"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(x => `<tr>${x.map((y, i) => i ? `<td>${y}</td>` : `<th>${y}</th>`).join('')}</tr>`).join('')}</table></div>`;
-const W = '#fff', SEA = '#1769B0', DEEP = '#0E3F70', SKY = '#BFE3F5', GREEN = '#12805C', N = `stroke="${C.navy}" stroke-width="3"`;
+const W = '#fff', SEA = '#1769B0', SKY = '#BFE3F5', GREEN = '#12805C', N = `stroke="${C.navy}" stroke-width="3"`;
 
 /* ------------------------------------------------------------------ new pages */
 page('cn-error', 'What does a CRC catch?', { n: 'f1', h: 'Where does a frame end? Stuffing',

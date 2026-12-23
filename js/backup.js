@@ -1,7 +1,7 @@
 /* A copy of your progress as a file: save it, bring it back, or carry it to another device without an account.
    Bringing a file back adds to what is here (GC.merge), so nothing is lost by it. */
 {
-const { $, esc } = GC, S = () => GC.state();
+const { $ } = GC, S = () => GC.state();
 const used = () => Object.keys(S().q).length + Object.keys(S().cards).length;
 const signedIn = () => GC.account?.state === 'in' && GC.cloud;
 /* ask the browser not to clear this site when space runs low. Firefox would open a question for it, so it is left out */

@@ -1,6 +1,6 @@
 /* Speedway toys (free play inside lessons) and puzzles (call win() when solved) */
 {
-const { $, $$, C, T, arr, fig, sfx, car, plate, road, net, code, chk, maps: M, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
+const { $, $$, C, T, fig, sfx, car, plate, road, net, code, chk, maps: M, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
 const GO = '#12805C', GREY = '#8FA3BC', chips = (list, cur, p) => `<div class="row">${list.map((t, i) => `<button type="button" class="chip" data-a="${p}${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</div>`;
 const liv = [C.red, C.blue, C.teal, C.org, '#7A3E8E', GO, '#8F2D3B', '#27517F', '#B3260F', '#0F7F86'];
 const rounds = GC.rounds;

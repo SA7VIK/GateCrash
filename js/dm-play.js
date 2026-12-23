@@ -1,7 +1,7 @@
 /* Standing Stones toys (free play inside lessons) and puzzles (call win() when solved) */
 {
-const { $, C, T, arr, fig, sfx, blk, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
-const GO = '#12805C', GREY = '#C9D4E0', SEA = '#1769B0', VI = '#5B3A7A', N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`;
+const { $, C, T, arr, fig, sfx, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
+const N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`;
 const chips = (list, cur, p) => `<div class="row">${list.map((t, i) => `<button type="button" class="chip" data-a="${p}${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</div>`;
 const rounds = GC.rounds;
 const s1 = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`, sum = a => a.reduce((x, y) => x + y, 0);

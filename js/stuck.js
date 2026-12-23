@@ -6,14 +6,13 @@
    Hearts: five every day. One comes back for three right answers in a row without help, or for a question solved again out of the mistake book.
    So nobody is ever locked out: hearts save time, and work replaces hearts. */
 {
-const { $, esc } = GC, S = () => GC.state(), MAX = 5;
+const { $ } = GC, S = () => GC.state(), MAX = 5;
 
 /* ---------- hearts: state.hp = { d: day, u: used today, e: earned back today } ---------- */
 const hp = () => { const h = S().hp, d = GC.dayN(); return h && h.d === d ? h : (S().hp = { d, u: 0, e: 0 }); };
 GC.hearts = () => { const h = S().hp; return h && h.d === GC.dayN() ? Math.max(0, Math.min(MAX, MAX - h.u + h.e)) : MAX; };
 GC.heartBack = () => { if (GC.hearts() >= MAX) return; hp().e++; GC.save(); GC.toast('+1 heart', `You have ${GC.hearts()} of ${MAX} now`); };
 const heart = (full, w = 22) => `<svg class="ht${full ? '' : ' off'}" viewBox="0 0 24 22" width="${w}" aria-hidden="true"><path d="M12 20.300C4.800 15.300 1.800 11.500 1.800 7.500 1.800 4.200 4.300 1.900 7.100 1.900c2 0 3.800 1.100 4.900 2.900 1.100-1.800 2.900-2.900 4.900-2.900 2.800 0 5.300 2.300 5.300 5.600 0 4-3 7.800-10.200 12.800z" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/></svg>`;
-GC.heart = heart;
 GC.heartRow = () => { const n = GC.hearts(); return `<span class="ht-row" role="img" aria-label="${n} of ${MAX} hearts left today">${Array.from({ length: MAX }, (_, i) => heart(i < n)).join('')}</span>`; };
 
 /* ---------- the working clock: seconds with this question open and unsolved ---------- */

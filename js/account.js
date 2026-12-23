@@ -1,7 +1,7 @@
 /* Accounts: Google or email sign-in through Firebase, so progress follows a person to any device.
    Does nothing until config.js has Firebase settings. On claude.ai the host already knows the reader, so it stays out of the way. */
 {
-const { $, esc } = GC, cfg = GC.config.firebase, local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const { $ } = GC, cfg = GC.config.firebase, local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 /* state: none (no sign-in here), off (not set up yet, shown to the owner on localhost only), wait, out, in, down */
 const A = GC.account = { state: window.claude?.use ? 'none' : cfg ? 'wait' : local ? 'off' : 'none', user: null };
 let F, box, mode = 'in', note = '', busy = false, sure = '';
@@ -35,9 +35,6 @@ GC.initAccount = async () => {
 let asked = {};
 GC.loadBoard = async (now, key = 'xp') => { const c = GC.cloud; if (!c || !c.rows || (!now && Date.now() - (asked[key] || 0) < 300000)) return; if (now) asked = {}; asked[key] = Date.now();
   try { const b = await c.rows(key); if (GC.cloud !== c) return; if (now) GC.boards = {}; (GC.boards || (GC.boards = {}))[key] = b; GC.boardFail = false; } catch (e) { asked[key] = 0; GC.boardFail = true; } GC.onBoard(); };
-
-const face = '<svg viewBox="0 0 24 24" width="22" aria-hidden="true"><circle cx="12" cy="8" r="4.500" fill="currentColor"/><path d="M3.500 21q0-7 8.500-7t8.500 7z" fill="currentColor"/></svg>';
-GC.accountButton = b => { if (!b) return; b.hidden = A.state === 'none'; const on = A.state === 'in' && A.user, who = on && (A.user.displayName || A.user.email || '?'); b.className = on ? 'acc on' : 'acc'; b.setAttribute('aria-label', on ? 'My account' : 'Sign in'); if (on) b.textContent = who.trim()[0].toUpperCase(); else b.innerHTML = face + '<span>Sign in</span>'; };
 
 const WHY = { 'popup-closed-by-user': 'The Google window was closed before you finished. Try again when you are ready.', 'cancelled-popup-request': '', 'popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site, then try again.', 'invalid-credential': 'That email and password do not match. Try again, or reset your password.', 'wrong-password': 'That email and password do not match. Try again, or reset your password.', 'user-not-found': 'That email and password do not match. Try again, or reset your password.', 'email-already-in-use': 'This email already has an account. Choose “I have an account” instead.', 'invalid-email': 'That does not look like an email address. Check it once more.', 'weak-password': 'Choose a longer password, with at least 8 characters.', 'too-many-requests': 'Too many tries. Wait a few minutes, or reset your password.', 'network-request-failed': 'The internet dropped out. Check your connection and try again.', 'unauthorized-domain': 'Sign-in is not allowed from this web address yet. The site owner has to add it in Firebase.', 'operation-not-allowed': 'This way of signing in is not switched on yet. Try the other one.', 'requires-recent-login': 'For safety, sign out and sign in again, then delete the account straight away.' };
 const why = e => { const k = String(e && e.code || '').replace('auth/', ''); return k in WHY ? WHY[k] : /^api-key|^invalid-api|configuration-not-found/.test(k) ? 'Sign-in is not set up correctly yet. The site owner should check the Firebase settings in js/config.js.' : 'That did not work. Try again in a minute.'; };

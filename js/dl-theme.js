@@ -1,6 +1,6 @@
 /* The Lantern Town scene: nine houses at blue hour. Cleared topics have their lights on, and a cat with a long pole comes to the door you point at */
 {
-const { C, T } = GC, { lamp } = GC.dlKit, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, N4 = `stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`, W = '#fff', Y = C.yel, R = C.red;
+const { C } = GC, { lamp } = GC.dlKit, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, N4 = `stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`, W = '#fff', Y = C.yel, R = C.red;
 const ROOF = ['#E2603A', '#17858F', '#8C4A9E'], SHADE = '#3B4F8F', GLOW = '#FFE08A', DARK = '#22315F';
 /* the lamplighter. Its feet are at x, y. m: awake, glad. pole: with the burning stick */
 const cat = GC.cat = (x, y, o = {}) => { const k = o.k || 1, F = `stroke="${K}" stroke-width="${(3 / k).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"`, fur = o.fur || '#E88A3C';

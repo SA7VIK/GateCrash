@@ -4,7 +4,7 @@ const { C, T, arr, fig, blk, code } = GC;
 const S = { plum: '#5B3A7A', sea: '#1769B0', green: '#12805C', grey: '#C9D4E0', brick: '#B9783F' }, N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`, W = '#fff';
 const dark = f => [W, C.yel, S.grey, C.pale].includes(f) ? C.navy : W;
 /* drawing kit: a strip of word cards, a tree from nested lists ['E', 'a', ['T', …]], a stack of boxes */
-const strip = GC.strip = (x, y, L, o = {}) => { let p = x; return L.map(t => { const [v, f] = Array.isArray(t) ? t : [t, o.f || W], w = o.w || Math.max(34, String(v).length * 11 + 18), g = blk(p, y, w, o.h || 42, v, f, { s: o.s || 19, r: 5 }); p += w + (o.gap ?? 6); return g; }).join(''); };
+const strip = (x, y, L, o = {}) => { let p = x; return L.map(t => { const [v, f] = Array.isArray(t) ? t : [t, o.f || W], w = o.w || Math.max(34, String(v).length * 11 + 18), g = blk(p, y, w, o.h || 42, v, f, { s: o.s || 19, r: 5 }); p += w + (o.gap ?? 6); return g; }).join(''); };
 const sprout = GC.sprout = (t, o = {}) => { const w = o.w || 440, gap = o.gap || 56, P = [], count = t => typeof t === 'string' || t.length < 2 ? 1 : t.slice(1).reduce((a, c) => a + count(c), 0), n = count(t); let k = 0;
   const go = (t, d) => { const kids = typeof t === 'string' ? [] : t.slice(1).map(c => go(c, d + 1)), me = { t: typeof t === 'string' ? t : t[0], leaf: !kids.length, kids, y: (o.y || 24) + d * gap }; me.x = kids.length ? (kids[0].x + kids.at(-1).x) / 2 : (o.x || 0) + w * (k++ + .5) / n; me.i = P.push(me) - 1; return me; };
   go(t, 0); const fill = o.col || (m => m.leaf ? S.sea : C.yel), bw = m => Math.max(34, m.t.length * 11 + 14);

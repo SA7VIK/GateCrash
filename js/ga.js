@@ -1,7 +1,7 @@
 /* Island 12: General Aptitude, the Bazaar. 15 marks in every GATE paper: 5 one-mark and 5 two-mark questions.
    Syllabus: verbal (grammar, words, reading, order), quantitative (numbers, percentages, counting, shapes, charts), analytical (logic) and spatial (turning, mirrors, folding). */
 {
-const { C, T, fig, esc } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red;
+const { C, T, fig } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red;
 const M = { rose: '#B8409C', pink: '#F7D3EA', mint: '#CFEFD9', sky: '#D3E6FA', sand: '#FFE9B8', board: '#2F4A3E', chalk: '#FFF6DF', green: '#12805C', grey: '#8C97A8' };
 const q = (id, t, m, d, text, o, a, e, y) => ({ id: 'ga-' + id, t, m, d, q: text, o, a, e, y });
 

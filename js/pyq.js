@@ -127,7 +127,7 @@ GC.leavePyq = () => { clearInterval(tick); if (viewer) { viewer.close(); viewer 
 
 /* ---------- marking ---------- */
 const finish = (app, late) => { const R = S().pyqRun; if (!R) return; clearInterval(tick); const p = byId(R.id), Q = parse(p); let ga = 0, cs = 0, neg = 0, n = 0;
-  const rows = Q.map((q, i) => { const v = R.V[i], m = score(q, v); if (q.ga) ga += m; else cs += m; if (m < 0) neg += m; if (v != null) n++; return m; });
+  
   const r2 = x => Math.round(x * 100) / 100, rec = { id: p.id, at: Date.now(), sc: r2(ga + cs), ga: r2(ga), cs: r2(cs), neg: r2(-neg), n, secs: Math.round(SECS - Math.max(0, R.left)), V: { ...R.V }, t: Q.map((q, i) => Math.round(R.tm?.[i] || 0)) };
   GC.earn(s => { s.pyqDone = [...(s.pyqDone || []), rec].slice(-60); delete s.pyqRun; }, 'Real paper marked');
   GC.sfx('win'); location.hash = 'pyq-result' + (done().length - 1); };

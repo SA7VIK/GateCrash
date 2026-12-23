@@ -1,6 +1,6 @@
 /* The Observatory scene: nine constellations over a hill with a telescope. The telescope turns to the one you point at, and an owl flies there. Cleared topics shine in gold, the next one is in the lens */
 {
-const { C, T } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red, SKY = '#231A45', DIM = '#A99BDB';
+const { C } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red, SKY = '#231A45', DIM = '#A99BDB';
 const r1 = v => +v.toFixed(1);
 const star = (x, y, r, f, x2 = '') => `<path d="M${x} ${r1(y - r)}Q${x} ${y} ${r1(x + r)} ${y}Q${x} ${y} ${x} ${r1(y + r)}Q${x} ${y} ${r1(x - r)} ${y}Q${x} ${y} ${x} ${r1(y - r)}z" fill="${f}" stroke="${f}" stroke-width="3" stroke-linejoin="round" ${x2}/>`;
 /* an owl that stands at x, y (its feet). m: awake, glad or asleep */

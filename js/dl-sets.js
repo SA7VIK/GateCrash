@@ -10,7 +10,7 @@ const q = (id, t, m, d, text, o, a, e, y, tol) => ({ id: 'dl-' + id, t, m, d, q:
 const say = (x, y, t, o) => T(x, y, t, { s: 16, w: 600, ...o });
 const facts = (h, r) => `<div class="scroll"><table class="facts"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(x => `<tr>${x.map((y, i) => i ? `<td>${y}</td>` : `<th>${y}</th>`).join('')}</tr>`).join('')}</table></div>`;
 const states = r => facts(['State', 'x = 0', 'x = 1'], r);
-const W = '#fff', TEAL = '#0E7C86', PLUM = '#7A3E8E', CORAL = '#F2693C', BLUE = '#2B62C4';
+const W = '#fff', TEAL = '#0E7C86', CORAL = '#F2693C', BLUE = '#2B62C4';
 
 /* ------------------------------------------------------------------ new pages */
 page('dl-add', 'One column of a sum', { n: 's1', h: 'One adder for plus and minus',

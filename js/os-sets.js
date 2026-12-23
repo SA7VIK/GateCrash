@@ -3,7 +3,7 @@
    Every answer was computed by a program: fork trees, every order of two racing processes, mailbox timelines,
    the banker's safety check, CPU schedulers with I/O, disk arm walks, page replacement and the file-system formulas. */
 {
-const { C, T, fig, blk, arr, code, guest, gantt } = GC;
+const { C, T, fig, blk, arr, code, guest } = GC;
 const P = GC.content.os.topics, topic = id => P.find(t => t.id === id);
 const page = (id, after, card) => { const t = topic(id), i = t.cards.findIndex(c => c.h === after); t.cards.splice(i < 0 ? t.cards.length : i + 1, 0, card); };
 const q = (id, t, m, d, text, o, a, e, y, tol) => ({ id: 'os-' + id, t, m, d, q: text, o, a, e, y, ...(tol ? { tol } : {}) });

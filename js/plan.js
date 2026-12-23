@@ -1,7 +1,7 @@
 /* Planning: the mistake book (#mistakes), "Study next" (#focus) and the plan for today on the map page.
    Topic worth = the subject's marks per paper shared over its topics; topics asked often count one and a half times. */
 {
-const { $, $$, esc } = GC, S = () => GC.state();
+const { $, esc } = GC, S = () => GC.state();
 
 /* where a question lives: { s: subject, t: topic or null for exam-only questions } */
 let QI;
@@ -28,9 +28,6 @@ const reason = f => { const mv = m1(f.worth), w = `worth ${mv} mark${mv === 'abo
   return `You know it well${f.acc != null ? ` (${Math.round(f.acc * 100)}% on the first try)` : ''}. Keep it fresh.`; };
 
 /* the same facts, short, for the rows below the top three */
-const brief = f => { const mv = m1(f.worth).replace('about ', ''), w = `${mv} mark${mv === '1' ? '' : 's'}`;
-  const st = f.fresh ? 'Not started' : f.acc != null && f.acc < .6 ? `${f.first} of ${f.tried} right first try` : f.miss ? `${per(f.miss)} in your mistake book` : f.p.pct < 100 ? `${f.p.pct}% done` : 'Known well';
-  return `${st}, ${w}${f.t.hot ? ', asked often' : ''}`; };
 
 /* ================= the plan for today, on the map page ================= */
 GC.todayPanel = () => { GC.missSeed(); const st = S(), F = GC.focus(), ph = GC.phase(), sharp = ph !== 'voyage', weak = F.find(f => !f.fresh && (f.acc != null ? f.acc < .7 : f.p.pct < 100)) || (sharp && F.find(f => !f.fresh)) || F[0], due = GC.missDue().length, wait = Object.keys(st.miss).length, last = (st.mocks || []).slice(-1)[0], run = st.mockRun;
