@@ -7,12 +7,12 @@ const rounds = GC.rounds;
 const adjOf = E => { const A = {}; E.forEach(([a, b, w]) => { (A[a] = A[a] || []).push([b, w]); (A[b] = A[b] || []).push([a, w]); }); for (const k in A) A[k].sort(); return A; };
 
 /* ================= toys ================= */
-toys.race = el => { const N = [4, 8, 16, 64], F = [['log n', n => Math.log2(n)], ['n', n => n], ['n log n', n => n * Math.log2(n)], ['n²', n => n * n], ['2ⁿ', n => 2 ** n]]; let ni = 0, raf, run = 0;
+toys.race = el => { const N = [4, 8, 16, 64], F = [['log n', n => Math.log2(n)], ['n', n => n], ['n log n', n => n * Math.log2(n)], ['n²', n => n * n], ['2ⁿ', n => 2 ** n]]; let ni = 0, run = 0;
   const nice = v => v > 1e15 ? '18 billion billion' : v.toLocaleString('en');
   const draw = () => { const n = N[ni]; el.innerHTML = `${chips(N.map(n => 'n = ' + n), ni, 'n')}${fig(440, 270, 'Five lanes for five cars', F.map(([t, f], i) => `${T(4, 20 + i * 54, `${t}: ${nice(f(n))} steps`, { a: 'start', s: 16 })}${road(0, 25 + i * 54, 440, 27)}${chk(424, 25 + i * 54, 12, 27, 6)}<g class="rc">${car(4, 23 + i * 54, '', [C.teal, C.blue, C.org, '#7A3E8E', C.red][i], .66)}</g>`).join(''))}<div class="row">${btn('go', 'Start the race', 'hot')}</div><p class="say">All cars do one step at the same speed. Who will finish?</p>`; };
   on(el, a => { if (a[0] === 'n') { run++; ni = +a[1]; sfx('tap'); return draw(); } const n = N[ni], cars = $$('.rc', el), me = ++run, t0 = performance.now(), unit = 1100 / n, order = []; sfx('clunk'); say(el, 'Go!');
     const end = () => { const late = F.filter(([, f]) => f(n) * unit > 7000).map(x => x[0]); say(el, n === 4 ? 'n² and 2ⁿ finish together at 16 steps. With a tiny n, everybody looks fine. Now try a bigger n.' : n === 64 ? `The 2ⁿ car needs 2⁶⁴ steps. Even at a billion steps every second, it would arrive after about <b>584 years</b>.` : `Finished: ${order.join(', ')}. ${late.length ? 'Still on the road: <b>' + late.join(', ') + '</b>.' : 'See how far apart they came in.'}`, 'good'); };
-    const f = now => { if (me !== run || !el.isConnected) return; const t = GC.calm ? 7000 : now - t0; F.forEach(([nm, f], i) => { const p = Math.min(1, t / (f(n) * unit)); cars[i].setAttribute('transform', `translate(${p * 360} 0)`); if (p >= 1 && !order.includes(nm)) order.push(nm); }); if (t >= 7000 || order.length === 5) return end(); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }); draw(); };
+    const f = now => { if (me !== run || !el.isConnected) return; const t = GC.calm ? 7000 : now - t0; F.forEach(([nm, f], i) => { const p = Math.min(1, t / (f(n) * unit)); cars[i].setAttribute('transform', `translate(${p * 360} 0)`); if (p >= 1 && !order.includes(nm)) order.push(nm); }); if (t >= 7000 || order.length === 5) return end(); requestAnimationFrame(f); }; requestAnimationFrame(f); }); draw(); };
 
 toys.loops = el => { const L = [
   ['for (i = 1; i <= 16; i++)\n  c++;', [4, 16, 32], 16, 'i goes up by 1, so 16 rounds. In general: <b>n</b>.'],

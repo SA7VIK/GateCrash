@@ -36,7 +36,7 @@ toys.recursion = el => {
       f(k - 1); if (mode === 'up') { o += k + ' '; add(`Back in f(${k}). Now it prints ${k}.`); } else add(`Back in f(${k}). Nothing left to do.`); s.pop(); };
     const r = f(n); add(mode === 'fact' ? `The pile is empty. The answer is ${r}.` : `The pile is empty. It printed: ${o}`); i = 0; };
   const src = { fact: ['if (n <= 1) return 1;', 'return n * f(n - 1);'], down: ['if (n == 0) return;', 'print(n);', 'f(n - 1);'], up: ['if (n == 0) return;', 'f(n - 1);', 'print(n);'] };
-  const draw = () => { const e = ev[i], H = 6;
+  const draw = () => { const e = ev[i];
     el.innerHTML = `<div class="row">${[['fact', 'Multiply down to 1'], ['down', 'Print, then call'], ['up', 'Call, then print']].map(([k, t]) => `<button class="chip" data-a="m-${k}" aria-pressed="${mode === k}">${t}</button>`).join('')}<label class="num">n <input type="range" id="rec-n" min="2" max="5" value="${n}"><b>${n}</b></label></div>
     <div class="two"><div><pre class="code"><code>f(n):\n  ${src[mode].join('\n  ')}</code></pre>${mode !== 'fact' ? `<p class="out">Printed: <b>${e.o || 'nothing yet'}</b></p>` : ''}</div>
     ${fig(440, 270, `Call stack with ${e.s.length} calls`, `<path d="M20 250h400v8h-400z" fill="#C99A4B"/>${e.s.map((x, k) => crate(70, 250 - (k + 1) * 40, 300, 38, `f(${x.n})${x.r ? '   ' + x.r : k < e.s.length - 1 ? '   waiting' : ''}`, k === e.s.length - 1 ? C.red : C.blue, { s: 19 })).join('')}${e.s.length ? '' : T(220, 200, 'the pile is empty')}`)}</div>
@@ -60,7 +60,7 @@ toys.stackqueue = el => { let n = 1, st = [], qu = [], so = [], qo = [];
   st = [1, 2, 3]; qu = [1, 2, 3]; n = 4; draw('Three containers are already here. What comes out first on each side? Guess, then press Remove.'); };
 
 toys.insert = el => { let s;
-  const draw = m => { const lost = s.p && !s.n0, ok = s.p && s.n0, half = s.n0 && !s.p, y = 100;
+  const draw = m => { const lost = s.p && !s.n0, ok = s.p && s.n0;
     el.innerHTML = fig(440, 250, 'A train of wagons 5, 8, 2, 6 and a new wagon N', `<path d="M0 196h${lost ? 216 : 440}v7h-${lost ? 216 : 440}z" fill="#C99A4B"/>${lost ? `<path d="M216 214q14-10 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v36h-224z" fill="#37C6CC"/>` : ''}
       ${GC.wagon(20, 140, 5, C.blue)}${GC.wagon(118, 140, 8, C.teal)}<path d="M84 170h34" stroke="${C.navy}" stroke-width="5"/><g ${lost ? 'transform="translate(20 40) rotate(9 330 160)"' : ''}>${GC.wagon(262, 140, 2, C.org)}${GC.wagon(360, 140, 6, C.blue)}<path d="M326 170h34" stroke="${C.navy}" stroke-width="5"/></g>${GC.wagon(188, 30, 'N', C.red)}
       ${!s.p ? arr(184, 160, 260, 160) : arr(160, 136, 186, 66, C.red)}${s.n0 ? arr(254, 56, 292, 136, C.red) : ''}${s.self ? `<path d="M252 40q40-30 0-34t-30 22" fill="none" stroke="${C.red}" stroke-width="4"/>` : ''}`)

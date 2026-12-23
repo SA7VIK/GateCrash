@@ -2,7 +2,7 @@
    The list is built once, on the first search, from the lessons themselves, so new pages and cards are found without any extra work here.
    It stays shut while an exam is on the screen. */
 {
-const { $, $$, esc } = GC, S = () => GC.state();
+const { $, $$, esc } = GC;
 /* short forms students type, and the words the lessons use */
 const ALSO = { mst: 'minimum spanning tree', bst: 'binary search tree', dp: 'dynamic programming', cfg: 'context free grammar', cfl: 'context free language', pda: 'pushdown', tm: 'turing machine', dfa: 'finite automat', nfa: 'finite automat', sjf: 'shortest job first', srtf: 'shortest remaining', rr: 'round robin', demorgan: 'de morgan', fcfs: 'first come first served', lru: 'least recently used', tlb: 'translation lookaside', fd: 'functional dependenc', pyq: 'previous year', kmap: 'k map', gbn: 'go back n', sr: 'selective repeat', lcs: 'longest common subsequence', os: 'operating systems', cn: 'computer networks', coa: 'computer organisation', dbms: 'databases', toc: 'theory of computation', ll1: 'll(1)', lr0: 'lr(0)', lr1: 'lr(1)', organization: 'organisation', amat: 'average access time|memory hierarchy', emat: 'average access time|note in your pocket', syllogism: 'conclusion', subnet: 'cidr', subnetting: 'cidr', cpm: 'critical path', synchronization: 'synchronisation', normalization: 'normal form', normalisation: 'normal form', paging: 'page table', probability: 'chance', permutation: 'counting', combination: 'counting', aptitude: 'general aptitude' };
 /* two words that mean one thing, and words that say nothing about the topic */

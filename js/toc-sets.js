@@ -2,7 +2,7 @@
    Set 2 asks new kinds of questions on the same ideas. Set 3 is GATE-style: a story first, and the idea to use is only hinted.
    State counts were checked with a Myhill–Nerode program, and the rest by brute force over all short words. */
 {
-const { C, T, fig, code, auto } = GC, { S, facts, say, q } = GC.tocKit;
+const { C, T, fig, code, auto } = GC, { S, say, q } = GC.tocKit;
 const P = GC.content.toc.topics, topic = id => P.find(t => t.id === id);
 const page = (id, after, card) => { const t = topic(id), i = t.cards.findIndex(c => c.h === after); t.cards.splice(i < 0 ? t.cards.length : i + 1, 0, card); };
 

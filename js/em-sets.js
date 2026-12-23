@@ -3,7 +3,7 @@
    Set 3 is GATE-style: a small story first, and the idea to use is only hinted.
    Every answer was computed by a program: exact fractions for determinants, ranks and systems, numbers for limits and integrals. */
 {
-const { C, T, fig, arr } = GC, { mx, up, lo } = GC.emKit;
+const { C, T, fig, arr } = GC, { mx, up } = GC.emKit;
 const P = GC.content.em.topics, topic = id => P.find(t => t.id === id);
 const page = (id, after, card) => { const t = topic(id), i = t.cards.findIndex(c => c.h === after); t.cards.splice(i < 0 ? t.cards.length : i + 1, 0, card); };
 const q = (id, t, m, d, text, o, a, e, y, tol) => ({ id: 'em-' + id, t, m, d, q: text, o, a, e, y, ...(tol ? { tol } : {}) });

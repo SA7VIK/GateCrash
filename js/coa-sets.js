@@ -3,7 +3,7 @@
    Every answer was computed by a program: a stack machine, an adder with its flags, a cache simulator with LRU and FIFO,
    and the timing formulas for memory, disks, DMA and pipelines. */
 {
-const { C, T, fig, blk, arr, code } = GC;
+const { T, fig, blk, arr, code } = GC;
 const P = GC.content.coa.topics, topic = id => P.find(t => t.id === id);
 const page = (id, after, card) => { const t = topic(id), i = t.cards.findIndex(c => c.h === after); t.cards.splice(i < 0 ? t.cards.length : i + 1, 0, card); };
 const q = (id, t, m, d, text, o, a, e, y, tol) => ({ id: 'co-' + id, t, m, d, q: text, o, a, e, y, ...(tol ? { tol } : {}) });

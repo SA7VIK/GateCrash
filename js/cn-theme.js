@@ -1,6 +1,6 @@
 /* Signal Point scene: a lighthouse whose beam turns to the flag you point at, nine real signal flags, and the Pelican that swallows the post */
 {
-const { $, $$, C, T, mail } = GC, N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`, B = '#1F5FBF', R = C.red, Y = C.yel, W = '#fff', K = C.navy;
+const { $, $$, C, mail } = GC, N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`, B = '#1F5FBF', R = C.red, Y = C.yel, W = '#fff', K = C.navy;
 /* each topic flies the international signal flag of its first letter, drawn in a 240 x 150 space */
 const flag = {
   'cn-layer': ['L', `<path d="M0 0h240v170H0z" fill="${Y}"/><path d="M120 0h120v80H120zM0 80h120v90H0z" fill="${K}"/>`],

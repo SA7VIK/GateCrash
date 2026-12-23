@@ -326,7 +326,7 @@ async function pushCloud() {
     if (S.board) { const s = GC.stats(); await c.post({ name: (S.name || 'A sailor').slice(0, 24), xp: GC.xp(), solved: s.solved, secs: Math.round(s.secs), cleared: s.cleared }); }
     c.savedAt = Date.now();
   } catch (e) { dirty = true; ok = false; }
-  c.failed = !ok; writing = false; GC.onSaved && GC.onSaved(); return ok;
+  c.failed = !ok; writing = false; return ok;
 }
 GC.pushCloud = pushCloud;
 /* join this browser's progress with the account's. If the browser still holds someone else's progress, theirs is never mixed in. */

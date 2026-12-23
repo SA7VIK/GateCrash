@@ -1,6 +1,6 @@
 /* Subject yard, topic quest (learn, examples, puzzle, questions), quiz engine and the final exam */
 {
-const { $, $$, esc, T } = GC;
+const { $, $$, esc } = GC;
 const S = () => GC.state();
 
 /* a picture in steps: film = { h, alt, s: [[drawing, words], …] }, 440 wide */

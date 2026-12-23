@@ -7,9 +7,8 @@ const slide = (id, t, min, max, v, show) => `<label class="slide"><span>${t}</sp
 const sliders = (el, st, f) => { el.oninput = e => { const k = e.target.dataset.s; if (!k) return; st[k] = +e.target.value; f(e.target); }; };
 const rounds = GC.rounds;
 const s1 = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`, sum = a => a.reduce((x, y) => x + y, 0);
-const table = (h, r) => `<div class="scroll"><table class="facts logbook"><tr>${[...h].map(x => `<th>${x}</th>`).join('')}</tr>${r.map(x => `<tr>${x.map(y => `<td>${y}</td>`).join('')}</tr>`).join('')}</table></div>`;
 /* ================= rules that toys, puzzles and the checker share ================= */
-const KIT = GC.dlKit, { wire, gate, lamp, bit, bits, fits, cells, word, lits, primes, must, kmap, fill } = KIT, INK = KIT.S, W = '#fff';
+const KIT = GC.dlKit, { wire, gate, lamp, bit, fits, cells, word, lits, primes, must, kmap, fill } = KIT, INK = KIT.S, W = '#fff';
 const X = GC.dlFx = {
   op: (k, a, b) => +({ AND: a && b, OR: a || b, NAND: !(a && b), NOR: !(a || b), XOR: a !== b, XNOR: a === b }[k]),
   b: (v, n) => (v & 2 ** n - 1).toString(2).padStart(n, '0'),

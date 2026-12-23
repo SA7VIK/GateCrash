@@ -1,6 +1,6 @@
 /* The Great Library scene: a card catalogue whose drawers fill with index cards, a sleeping cat on top that jumps to the drawer you point at, and the Bookworm */
 {
-const { C, T } = GC, N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`, K = C.navy, W = '#fff', Y = C.yel, R = C.red, G = '#1F7A6B', WOOD = '#A9743A';
+const { C, T } = GC, N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`, K = C.navy, W = '#fff', Y = C.yel, R = C.red, WOOD = '#A9743A';
 const book = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f}" ${N}/>${w > h ? `<path d="M${x + 14} ${y + 2}v${h - 4}M${x + w - 14} ${y + 2}v${h - 4}" stroke="${Y}" stroke-width="4"/>` : `<path d="M${x + 2} ${y + 13}h${w - 4}M${x + 2} ${y + h - 13}h${w - 4}" stroke="${Y}" stroke-width="4"/>`}`;
 const lines = s => s.split(' ').reduce((L, w) => { (L.at(-1) + ' ' + w).trim().length > 19 ? L.push(w) : L[L.length - 1] = (L.at(-1) + ' ' + w).trim(); return L; }, ['']);
 const top = `<svg class="ontop" viewBox="0 0 900 190" aria-hidden="true">

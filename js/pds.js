@@ -1,7 +1,7 @@
 /* Subject 1: Programming & Data Structures. Lessons, worked examples and questions. */
 {
 const K = { red: '#E5432F', blue: '#1F5FBF', teal: '#0F7F86', yel: '#FFC72C', org: '#F58A1F', navy: '#14284B', pale: '#DDE7EF', wood: '#B9783F' };
-const C = GC.C = K;
+GC.C = K;
 const esc = GC.esc;
 const code = GC.code = s => `<pre class="code"><code>${esc(s.trim()).replace(/(\/\/[^\n]*)|(&quot;.*?&quot;)|\b(int|char|void|return|if|else|while|for|static|struct|unsigned|NULL|node)\b|(?<!&#)\b(\d+)\b/g, (m, c, q, k, n) => c ? `<i>${c}</i>` : q ? `<s>${q}</s>` : k ? `<b>${k}</b>` : `<u>${n}</u>`)}</code></pre>`;
 /* drawing kit: a shipping container, an arrow, a word */

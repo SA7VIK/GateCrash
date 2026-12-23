@@ -1,6 +1,6 @@
 /* Robot Theatre toys (free play inside lessons) and puzzles (call win() when solved) */
 {
-const { $, C, T, arr, fig, sfx, blk, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
+const { $, C, T, arr, fig, sfx, blk, toys, play, kit: { btn, on, keys, tap, pips } } = GC;
 const SEA = '#1769B0', N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`;
 const chips = (list, cur, p) => `<div class="row">${list.map((t, i) => `<button type="button" class="chip" data-a="${p}${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</div>`;
 const rounds = GC.rounds;

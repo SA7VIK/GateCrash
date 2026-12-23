@@ -69,7 +69,7 @@ const paper = GC.paperPage = (app, key = 'mockRun') => { const st = S(), R = st[
 
 /* ---- marking ---- */
 const finish = (app, late, key) => { const st = S(), R = st[key]; if (!R) return; GC.leaveMock(); GC.$('dialog.gc-dlg')?.close();
-  const Q = R.ids.map(GC.qById), P = GC.qParts(), K = kindOf(R); let sc = 0, tot = 0, neg = 0, right = 0, wrong = 0; const by = {};
+  const Q = R.ids.map(GC.qById), K = kindOf(R); let sc = 0, tot = 0, neg = 0, right = 0, wrong = 0; const by = {};
   const rows = Q.map(q => { const v = R.V[q.id], ok = v != null && GC.isRight(q, v), m = v == null ? 0 : ok ? q.m : q.t === 'mcq' ? -q.m / 3 : 0, w = GC.qHome(q.id), s = w ? w.s : null;
     sc += m; tot += q.m; if (m < 0) neg += m; if (v != null) ok ? right++ : wrong++; if (s) { const b = by[s.id] || (by[s.id] = [0, 0, 0, 0]); b[0] += m; b[1] += q.m; b[2] += ok ? 1 : 0; b[3]++; } return { q, v, ok, m, w }; });
   const rec = { at: Date.now(), full: R.k === 'full', sc: r2(sc), tot, n: right + wrong, of: Q.length, neg: r2(neg), secs: Math.round(K.secs - Math.max(0, R.left)), by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, [r2(v[0]), v[1]]])) };

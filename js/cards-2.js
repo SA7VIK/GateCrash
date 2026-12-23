@@ -1,6 +1,6 @@
 /* Quick revision cards, part 2: networks, databases, compilers, theory of computation */
 {
-const D = GC.decks, { l2, up, dn, f, c, r, T10 } = GC.sums, e = Math.exp;
+const D = GC.decks, { l2, up, dn, c, r, T10 } = GC.sums, e = Math.exp;
 
 D.cn = [
 ['layer.1', 'The five layers, from top to bottom', 'application, transport, «network», link, physical', 'A letter, its envelope, its address, the next stop, the road.', ['session', 'routing', 'socket']],
