@@ -65,7 +65,7 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/world.js`: the 12 subjects (11 computer science and General Aptitude), their topics, marks per year, map art
 - `js/lesson.js`: island page, topic page, quizzes, final exam, certificate
 - `js/stuck.js`: the "I'm stuck" steps and the hearts. `js/clue.js`: clues for questions whose explanation starts with the answer; every other question makes its own clue
-- `js/revise.js`: quick revision. `js/cards-1.js` to `js/cards-3.js`: all the cards
+- `js/revise.js`: quick revision. The hub (#revise) is a card table: twelve decks (`GC.landmark` draws the island on top), today's ten and one sample card. `js/cards-1.js` to `js/cards-3.js`: all the cards
 - `js/cards-ask.js`: for every card the full question on the front and the reason on the back
 - `js/plan.js`: mistake book and study next. `js/mock.js`: mock test and calculator
 - `js/exam.js`: the box "What GATE asks here" at the end of every lesson

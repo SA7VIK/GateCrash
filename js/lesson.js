@@ -41,7 +41,7 @@ GC.subjectPage = (app, sub) => {
   /* a topic nobody has started shows no "0%" */
   const A = $$('.yd-scene li>a', app); A.forEach((a, i) => { if (!L[i].p.pct) a.classList.add('fresh'); });
   const card = $('.yd-topic', app); let on = -1; const show = i => { if (i === on || !L[i]) return; on = i; card.innerHTML = about(L[i]); A.forEach((a, k) => a.classList.toggle('on', k === i)); };
-  A.forEach((a, i) => { a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(i); }); a.addEventListener('focus', () => show(i)); }); show(Math.max(0, L.findIndex(x => x.next)));
+  GC.pointAt(A, show); show(Math.max(0, L.findIndex(x => x.next)));
   th.after && th.after(app);
   $('#cert', app)?.addEventListener('click', () => certificate(sub)); $('[data-trial]', app)?.addEventListener('click', () => GC.trialInfo(sub));
   /* straight after a won exam: show the boss, now beaten, and let the picture pop once */

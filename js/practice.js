@@ -51,5 +51,5 @@ GC.practicePage = app => { GC.missSeed(); const st = S(), F = GC.focus().sort((a
     <section class="dk-card" aria-label="About this"></section></div></section>`;
   const card = app.querySelector('.dk-card'), A = [...app.querySelectorAll('.dk-thing')]; let on = -1;
   const show = i => { if (i === on) return; on = i; const x = L[i]; card.innerHTML = `<p class="tc-k">${i === now ? 'Do this now' : 'On your desk'}</p><h2>${x.h}</h2>${x.d ? `<p class="dk-d">${x.d}</p>` : ''}<div class="dk-more">${x.more}</div><div class="dk-act">${x.act}</div>`; A.forEach((a, k) => a.classList.toggle('on', k === i)); };
-  A.forEach((a, i) => { a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(i); }); a.addEventListener('focus', () => show(i)); }); show(now); };
+  GC.pointAt(A, show); show(now); };
 }

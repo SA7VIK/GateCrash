@@ -170,6 +170,12 @@ GC.signKey = '<button type="button" class="pm" data-pm aria-label="Switch betwee
 addEventListener('pointerdown', e => { if (e.target.closest?.('[data-pm]')) e.preventDefault(); });
 addEventListener('click', e => { const b = e.target.closest?.('[data-pm]'); if (!b) return; const i = b.parentElement.querySelector('input'), v = i.value.trim(); i.value = /^[-−]/.test(v) ? v.slice(1) : '−' + v; i.focus({ preventScroll: true }); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
 /* a key you can press instead of the button it stands in (hidden where there is no keyboard) */
+/* The card beside a scene follows the pointer, but not while the pointer only passes by on its way to that card. A finger opens things at once */
+GC.pointAt = (A, show) => { let t; A.forEach((a, i) => { const arm = () => { clearTimeout(t); t = setTimeout(show, 70, i); };
+  a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') arm(); });
+  a.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && Math.abs(e.movementX) + Math.abs(e.movementY) > 5) arm(); });
+  a.addEventListener('pointerleave', () => clearTimeout(t));
+  a.addEventListener('focus', () => { clearTimeout(t); show(i); }); }); };
 GC.key = (k, pre) => `<kbd class="kc${pre ? ' pre' : ''}" aria-hidden="true">${k}</kbd>`;
 /* the rounds of a puzzle. A solved round stays on the screen, with its message, until you press Next.
    The last round counts as soon as it is solved (win.solved), and Finish shows the closing words (win) */

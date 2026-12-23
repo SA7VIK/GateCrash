@@ -59,6 +59,7 @@ const L = {
   cn: `<path d="M-30 4q30-22 60 0z" fill="#7A8794"/><path d="M-15-4l5-62h20l5 62z" fill="#fff"/><path d="M-13.500-22l1.500-17h24l1.500 17zM-10.800-55l.8-11h20l.8 11z" fill="#E23B1E"/><path d="M6-66h4l5 62h-7z" fill="#000" opacity=".14"/><path d="M-14-70h28v5h-28z" fill="${N}"/><rect x="-9" y="-84" width="18" height="14" fill="#FFE27A"/><path d="M-12-84l12-12 12 12z" fill="${N}"/><path d="M18-88q8 11 0 22M27-95q13 18 0 36M-18-88q-8 11 0 22M-27-95q-13 18 0 36" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   em: `<path d="M-34 0v-32h68v32z" fill="#EDE4F7"/><path d="M14-32h20v32h-20z" fill="#C9B5E0"/><path d="M-38-32q0-40 38-40t38 40z" fill="#7A57AE"/><path d="M14-69q24 8 24 37h-14q0-24-10-37z" fill="#5E3F8D"/><path d="M-10-34l-4-34 12-4 12 2-2 36z" fill="${N}"/><path d="M-8-50l20-44 14 7-20 44z" fill="#FFC72C"/><path d="M10-97l19 9-3 6-19-9z" fill="#E23B1E"/><path d="M-8 0v-18h16v18z" fill="#5F3210"/>${win(-27, -22)}${win(20, -22)}`
 };
+GC.landmark = id => L[id];
 const NS = GC.subjects.length;
 const gateArt = keys => `
   <path d="M-110 26q110-36 220 0l-12 26q-98 22-196 0z" fill="#6B5A4C"/><path d="M-110 26q110-36 220 0q-110 34-220 0z" fill="#8F7B68"/>
