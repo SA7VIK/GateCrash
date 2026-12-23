@@ -89,11 +89,15 @@ GC.trialPage = (app, sub) => { const c = GC.content[sub.id], st = GC.trialState(
     else if ('end' in b.dataset) { keep(); draw(); const n = LEN - Object.keys(V).length, d = GC.dialog(`<h2>Hand in your trial?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer yet.` : 'Every question has an answer.'} You see all the answers next.</p><button class="btn" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); end(); }; } };
   draw(); };
 
-/* ---------- the crew in the logbook ---------- */
-GC.crewPanel = () => { const g = GC.golds(), ids = GC.subjects.filter(s => GC.crew[s.id]);
-  const next = GC.honours.find(h => g < h.n);
-  return `<div class="vy-card vy-crew" id="crew"><div class="vy-crewhead"><h3>Your crew <span>${g} of ${ids.length} aboard</span></h3><ol class="honours">${GC.honours.map(h => `<li class="${g >= h.n ? 'got' : ''}"><svg viewBox="-20 -20 40 40" width="32" aria-hidden="true"><path d="M0-17l5 10 11 1.600-8 7.800 2 11-10-5.300-10 5.300 2-11-8-7.800 11-1.600z" fill="${g >= h.n ? '#FFC72C' : 'none'}" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>${h.name}</b><span>${g >= h.n ? 'Yours' : `${h.n} gold stars`}</span></li>`).join('')}</ol></div>
-    <p class="vy-lead">Every island sends one sailor once you earn its gold star in a mastery trial.${next ? ` ${next.n} gold stars make you <b>${next.name}</b>.` : ' You hold every honour on the sea.'}</p>
-    <ul class="crew-grid">${ids.map(s => { const on = GC.gold(s.id), st = GC.trialState(s.id), c = GC.crew[s.id];
-      return `<li class="${on ? 'on' : ''}">${GC.crewPic(s.id, 64, on)}<b>${on ? `${esc(c.name)} the ${c.kind}` : esc(s.place)}</b><span>${on ? esc(c.job) : st.k === 'open' ? `<a href="#${s.id}-trial">Trial open now</a>` : st.k === 'wait' ? `Trial opens ${when(st.from)}` : 'Win its exam first'}</span></li>`; }).join('')}</ul></div>`; };
+/* ---------- the crew on the progress page: twelve portholes, and one line about the sailor you point at ---------- */
+const SAY = { gold: (s, st, c) => [`${c.name} the ${c.kind}`, `Sails with you now, and ${c.job}.`, `#${s.id}`, 'Visit the island'], open: s => [s.place, `The trial is open. Get ${PASS} of ${LEN} right and this sailor joins you.`, `#${s.id}-trial`, 'Start the trial'],
+  wait: (s, st) => [s.place, `You won the exam. The mastery trial opens ${when(st.from)}.`, `#${s.id}`, 'Visit the island'], none: s => [s.place, 'Win its exam and, a week later, its mastery trial. Then this sailor joins you.', `#${s.id}`, 'Go to the island'] };
+GC.crewCabin = () => { const g = GC.golds(), ids = GC.subjects.filter(s => GC.crew[s.id]);
+  return `<section class="pgx-crew" id="crew"><div class="pgx-ch"><h2>Your crew <span>${g} of ${ids.length} aboard</span></h2><ol class="honours">${GC.honours.map(h => `<li class="${g >= h.n ? 'got' : ''}" title="${h.n} gold stars"><svg viewBox="-20 -20 40 40" width="28" aria-hidden="true"><path d="M0-17l5 10 11 1.600-8 7.800 2 11-10-5.300-10 5.300 2-11-8-7.800 11-1.600z" fill="${g >= h.n ? '#FFC72C' : 'none'}" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b>${h.name}</b><span>${g >= h.n ? 'Yours' : `${h.n} gold stars`}</span></li>`).join('')}</ol></div>
+    <ul class="pgx-holes">${ids.map(s => { const k = GC.trialState(s.id).k; return `<li><button class="pgx-hole ${k}" type="button" data-c="${s.id}" aria-label="${esc(k === 'gold' ? `${GC.crew[s.id].name} from ${s.place}` : `${s.place}: ${{ open: 'trial open now', wait: 'trial opens soon', none: 'win its exam first' }[k]}`)}">${GC.crewPic(s.id, 72, k === 'gold')}</button></li>`; }).join('')}</ul>
+    <div class="pgx-say" aria-live="polite"></div></section>`; };
+GC.crewCabinOn = root => { const A = [...root.querySelectorAll('.pgx-hole')], el = root.querySelector('.pgx-say'); let on = -1; if (!el) return;
+  const show = i => { if (i === on) return; on = i; const s = GC.sub(A[i].dataset.c), st = GC.trialState(s.id), [h, p, to, t] = SAY[st.k](s, st, GC.crew[s.id]); el.innerHTML = `<p><b>${esc(h)}</b><span>${esc(p)}</span></p><a class="btn sm${st.k === 'open' ? '' : ' ghost'}" href="${to}">${t}</a>`; el.style.setProperty('--at', (i % 6 + .5) / 6); A.forEach((a, k) => a.classList.toggle('on', k === i)); };
+  GC.pointAt(A, show); A.forEach((a, i) => a.onclick = () => { GC.sfx('tap'); show(i); });
+  const st = A.map(a => GC.trialState(a.dataset.c).k), first = ['open', 'wait', 'none', 'gold'].map(k => st.indexOf(k)).find(i => i >= 0); show(Math.max(0, first)); };
 }
