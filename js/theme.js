@@ -5,7 +5,7 @@
 {
 const root = document.documentElement, KEY = 'gatecrash.theme', sys = matchMedia('(prefers-color-scheme: dark)');
 const NAVY = '#14284B', LIGHT = '#E9EFFB', CARD = '#1B2946', NIGHT = '#0A1225', SLATE = '#42598D', LINE = '#B4C3E2', GRID = '#3B4C74';
-const READ = ['.quest', '.dlg', '.sheet', '.log', '.marks', '.revise'], ART = ['.cert', '.prize', '.stamped', '.google', '.artful'];
+const READ = ['.quest', '.dlg', '.sheet', '.revise'], ART = ['.cert', '.prize', '.stamped', '.google'];
 
 /* ---- colours ---- */
 const clamp = v => Math.max(0, Math.min(1, v)), lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, gam = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
@@ -58,7 +58,7 @@ const paint = svg => {
   const under = r => { const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; for (let i = R.length; i--;) if (hits(R[i], x, y)) return R[i]; return null; };
   const late = [];
   for (const el of svg.querySelectorAll(SHAPES)) {
-    if (el.closest('defs,.artful')) continue;
+    if (el.closest('defs')) continue;
     const tag = el.tagName, fs = inh(el, 'fill'), ss = inh(el, 'stroke'), f = fs && fs !== 'none' ? parse(fs) : null, k = ss && ss !== 'none' ? parse(ss) : null;
     if (tag === 'g') continue;
     const r = el.getBoundingClientRect();
