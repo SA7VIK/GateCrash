@@ -1,5 +1,5 @@
 /* Practice (#practice): one place for Study next, the mistake book, the exam hall and the real papers.
-   The overview shows where each one stands and the one thing to do there; the tabs move between them. */
+   The overview is the captain's desk: six things lie on it, and one card tells about the thing you point at. It opens on what to do now. The tabs move between the pages. */
 {
 const { esc } = GC, S = () => GC.state();
 const TABS = [['practice', 'Overview'], ['focus', 'Study next'], ['drill', 'Build a set'], ['mistakes', 'Mistake book'], ['mock', 'Exam hall'], ['pyq', 'Real papers'], ['history', 'Exam history']];
@@ -10,13 +10,17 @@ GC.practiceTabs = on => { const due = GC.missDue().length;
 
 const ago = t => { const n = Math.round((Date.now() - t) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 const short = t => new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-const ic = d => `<span class="pr-ic" aria-hidden="true"><svg viewBox="0 0 32 32" width="30">${d}</svg></span>`;
-const ICON = {
-  focus: ic('<circle cx="16" cy="16" r="12" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M16 7l4 9-4 9-4-9z" fill="#E23B1E"/><circle cx="16" cy="16" r="2" fill="currentColor"/>'),
-  mist: ic('<path d="M6 6h14l6 6v14H6z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M11 14l8 8M19 14l-8 8" stroke="#E23B1E" stroke-width="3" stroke-linecap="round"/>'),
-  mock: ic('<rect x="6" y="4" width="20" height="25" rx="2" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M11 11h10M11 16h10M11 21h6" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/>'),
-  pyq: ic('<rect x="6" y="4" width="20" height="25" rx="2" fill="#fff" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="22" r="5" fill="#FFC72C" stroke="currentColor" stroke-width="2"/><path d="M11 10h10M11 15h7" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/>') };
+const N = 'stroke="#14284B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"', shade = (x, w) => `<ellipse cx="${x}" cy="140" rx="${w}" ry="7" fill="#14284B" opacity=".18"/>`;
+/* the six things on the desk, drawn in a 200 x 150 space. The parts with a class move when you point at them */
+const THING = {
+  focus: () => `${shade(100, 62)}<circle cx="100" cy="16" r="10" fill="none" ${N}/><circle cx="100" cy="80" r="58" fill="#E3A63A" ${N}/><circle cx="100" cy="80" r="45" fill="#FFF8E6" ${N}/><path d="M100 41v9M100 110v9M61 80h9M130 80h9" ${N}/><g class="dk-needle"><path d="M100 46l12 34h-24z" fill="#E23B1E" ${N}/><path d="M100 114l12-34h-24z" fill="#fff" ${N}/></g><circle cx="100" cy="80" r="6" fill="#14284B"/>`,
+  mistakes: () => `${shade(100, 86)}<path d="M12 38v94q50-8 88 8 38-16 88-8v-94z" fill="#C2283F" ${N}/><path d="M100 44q-34-20-80-12v90q46-8 80 10z" fill="#FFF8E6" ${N}/><path d="M100 44q34-20 80-12v90q-46-8-80 10z" fill="#FFF8E6" ${N}/><path d="M36 56l16 16M52 56l-16 16M36 88l16 16M52 88l-16 16" stroke="#E23B1E" stroke-width="6" stroke-linecap="round"/><path d="M66 64q12 0 20 4M66 96q12 0 20 4M150 64q-16-1-34 6M150 82q-16-1-34 6M150 100q-16-1-34 6" stroke="#14284B" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" fill="none"/><path class="dk-page" d="M100 44q34-20 80-12v90q-46-8-80 10z" fill="#fff" ${N}/><path class="dk-tick" d="M126 80l12 12 22-26" stroke="#12805C" stroke-width="7" stroke-linecap="round" fill="none"/>`,
+  drill: () => `${shade(100, 76)}${[[44, 24, -9, '#1F6FC2', 'A'], [76, 12, 4, '#FFC72C', '?'], [108, 20, -3, '#12908A', '7'], [136, 28, 10, '#E8573F', 'B']].map(([x, y, a, f, t], i) => `<g class="dk-slip" style="--i:${i}"><g transform="rotate(${a} ${x + 16} 80)"><rect x="${x - 6}" y="${y}" width="44" height="84" rx="6" fill="${f}" ${N}/><text x="${x + 16}" y="${y + 36}" text-anchor="middle" font-size="27" font-weight="800" fill="${f === '#FFC72C' ? '#14284B' : '#fff'}">${t}</text></g></g>`).join('')}<path d="M24 78h152l-8 60H32z" fill="#A9743A" ${N}/><path d="M22 74h156v16H22z" fill="#C98F55" ${N}/><path d="M80 112h40" ${N}/>`,
+  mock: () => `${shade(100, 72)}<g transform="rotate(-4 90 76)"><rect x="34" y="10" width="104" height="126" rx="5" fill="#fff" ${N}/><path d="M50 32h72M50 46h48" ${N}/>${[66, 86, 106].map((y, i) => `<circle cx="56" cy="${y}" r="6" fill="${i === 1 ? '#14284B' : '#fff'}" ${N}/><path d="M72 ${y}h${[46, 34, 42][i]}" stroke="#14284B" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/>`).join('')}</g><path d="M142 60v-10M132 50h20" ${N}/><circle cx="142" cy="96" r="36" fill="#E23B1E" ${N}/><circle cx="142" cy="96" r="26" fill="#FFF8E6" ${N}/><path class="dk-hand" d="M142 96V78" ${N}/><circle cx="142" cy="96" r="4" fill="#14284B"/>`,
+  pyq: done => `${shade(100, 88)}${GC.pyqs.map(p => p.year).filter((y, i, A) => A.indexOf(y) === i).slice(0, 6).reverse().map((y, i) => { const h = [104, 116, 98, 112, 106, 120][i], f = ['#1F6F62', '#5B3A7A', '#1769B0', '#C2410C', '#8F2D3B', '#14284B'][i], x = 16 + i * 28; return `<g class="dk-spine" style="--i:${i}"><rect x="${x}" y="${138 - h}" width="28" height="${h}" rx="3" fill="${f}" ${N}/><path d="M${x + 2} ${138 - h + 14}h24M${x + 2} 124h24" stroke="${done.has(y) ? '#FFC72C' : '#ffffff66'}" stroke-width="5"/><text transform="translate(${x + 20} ${138 - h / 2 + 18}) rotate(-90)" font-size="17" font-weight="700" fill="#fff">${y}</text></g>`; }).join('')}`,
+  history: P => { const L = P.slice(-6); return `${shade(100, 78)}<rect x="18" y="12" width="164" height="122" rx="8" fill="#0B5563" ${N}/><rect x="30" y="24" width="140" height="98" rx="3" fill="#FFF8E6" ${N}/>${L.length ? L.map((p, i) => { const h = Math.max(6, p.pct * 78), w = 16, x = 42 + i * 21; return `<rect class="dk-bar" style="--i:${i}" x="${x}" y="${114 - h}" width="${w}" height="${h}" fill="${p.real ? '#1CA9B7' : '#FFC72C'}" ${N}/>`; }).join('') : '<path class="dk-line" d="M44 104l30-20 26 8 28-30 26-18" fill="none" stroke="#14284B" stroke-width="5" stroke-dasharray="3 11" stroke-linecap="round"/>'}`; } };
 
+GC.deskThing = (k, ...a) => `<svg class="dk-pic" viewBox="0 0 200 150" aria-hidden="true">${THING[k](...a)}</svg>`;
 /* every paper you have sat, oldest first: mock papers and real ones, as a share of their marks */
 const papers = () => [...(S().mocks || []).filter(m => m.at && m.tot).map(m => ({ at: m.at, pct: m.sc / m.tot, sc: m.sc, tot: m.tot, kind: m.full ? 'Full paper' : 'Half paper', real: false })),
   ...(S().pyqDone || []).filter(d => d.at).map(d => ({ at: d.at, pct: d.sc / 100, sc: d.sc, tot: 100, kind: (GC.pyqs.find(p => p.id === d.id) || {}).name || 'Real paper', real: true }))].sort((a, b) => a.at - b.at);
@@ -27,34 +31,25 @@ const chart = () => { const L = papers().slice(-12); if (!L.length) return `<p c
   return `<p class="pr-trend">${line}</p><ol class="pr-chart" aria-label="Your last ${L.length} paper scores, as a percentage of their marks">${L.map(p => `<li class="${p.real ? 'real' : ''}" style="--h:${Math.max(2, Math.round(p.pct * 100))}%"><span class="pr-v">${Math.round(p.pct * 100)}%</span><i></i><small>${esc(p.kind.replace('GATE ', ''))}<br>${short(p.at)}</small><span class="vh">${esc(p.kind)}, ${short(p.at)}: ${r(p.sc)} of ${p.tot} marks</span></li>`).join('')}</ol>
     <p class="pr-key"><span><i></i>Exam hall</span><span class="real"><i></i>Real papers</span></p>`; };
 
-GC.practicePage = app => { GC.missSeed(); const st = S(), F = GC.focus().sort((a, b) => b.gain - a.gain).slice(0, 3), due = GC.missDue().length, all = Object.keys(st.miss).filter(GC.qById).length, beat = Object.keys(st.beat).length;
+GC.practicePage = app => { GC.missSeed(); const st = S(), F = GC.focus().sort((a, b) => b.gain - a.gain).slice(0, 3), due = GC.missDue().length, all = Object.keys(st.miss).filter(GC.qById).length, beat = Object.keys(st.beat).length, P = papers();
   /* where the waiting questions come from, the three biggest first */
   const from = {}; for (const id of Object.keys(st.miss)) { const w = GC.qById(id) && GC.qHome(id); if (w) (from[w.s.id] ??= { s: w.s, n: 0 }).n++; } const most = Object.values(from).sort((a, b) => b.n - a.n).slice(0, 3);
-  const mocks = (st.mocks || []).filter(m => m.at), lastMock = mocks[mocks.length - 1], run = st.mockRun;
+  const mocks = (st.mocks || []).filter(m => m.at), last = mocks[mocks.length - 1], run = st.mockRun, r2 = x => Math.round(x * 100) / 100;
   const D = st.pyqDone || [], sat = new Set(D.map(d => d.id)), next = GC.pyqs.find(p => !sat.has(p.id)), best = D.length ? Math.max(...D.map(d => d.sc)) : null, prun = st.pyqRun && GC.pyqs.find(p => p.id === st.pyqRun.id);
-  app.innerHTML = `<section class="quest-top pr-top"><div class="wrap">${GC.practiceTabs('practice')}<h1>Practice</h1><p class="lead">Find what to study next, win back the questions you got wrong, and sit papers the way the real exam runs.</p></div></section>
-  <section class="quest pr-hub"><div class="wrap">
-    <h2 class="pr-h">What to study</h2>
-    <div class="pr-grid">
-      <article class="pr-card">${ICON.focus}<h3>Study next</h3><p class="pr-what">The topics that can still win you the most marks.</p>
-        <ol class="pr-top3">${F.map(f => `<li><a href="#${f.t.id}"><b>${esc(f.t.name)}</b><span>${esc(f.s.name)}</span></a></li>`).join('')}</ol>
-        <div class="pr-act"><a class="btn sm" href="#focus">See every topic ranked</a></div></article>
-      <article class="pr-card">${ICON.mist}<h3>Mistake book</h3><p class="pr-what">Every wrong answer comes back after 1, 3 and 7 days until you beat it.</p>
-        <div class="pr-nums"><p><b>${due}</b><span>back today</span></p><p><b>${all - due}</b><span>waiting</span></p><p><b>${beat}</b><span>beaten</span></p></div>${most.length ? `<ul class="pr-most">${most.map(m => `<li><a href="#mistakes"><b>${esc(m.s.name)}</b><span>${m.n} question${m.n > 1 ? 's' : ''}</span></a></li>`).join('')}</ul>` : ''}
-        <div class="pr-act">${due ? `<a class="btn sm hot" href="#mistakes-go">Try the ${due === 1 ? 'one' : due} due now</a>` : `<p class="pr-note">${all ? 'Nothing is due today.' : 'Empty so far. A wrong answer anywhere lands here.'}</p>`}<a class="btn sm" href="#mistakes">Open the book</a></div></article>
-    </div>
-    ${GC.drillCard()}
-    <h2 class="pr-h">Sit a paper</h2>
-    <div class="pr-grid">
-      <article class="pr-card">${ICON.mock}<h3>Exam hall</h3><p class="pr-what">A full or half paper built like GATE CS, with minus marks and a calculator.</p>
-        <p class="pr-stat">${run ? `<b>A paper is waiting.</b> The clock stopped when you left it.` : lastMock ? `Last paper: <b>${Math.round(lastMock.sc * 100) / 100} of ${lastMock.tot}</b>, ${ago(lastMock.at)}. ${mocks.length} sat in all.` : 'No paper sat yet.'}</p>
-        <div class="pr-act">${run ? '<a class="btn sm hot" href="#mock-go">Go back to your paper</a>' : '<a class="btn sm hot" href="#mock">Choose a paper</a>'}</div></article>
-      <article class="pr-card">${ICON.pyq}<h3>Real papers</h3><p class="pr-what">The actual GATE CS papers from ${GC.pyqs[GC.pyqs.length - 1].year} to ${GC.pyqs[0].year}, marked with the official keys.</p>
-        <p class="pr-stat"><b>${sat.size} of ${GC.pyqs.length}</b> sat${best != null ? `. Best score <b>${Math.round(best * 100) / 100} of 100</b>` : ''}.</p>
-        <div class="pr-act">${prun ? `<a class="btn sm hot" href="#pyq-${prun.id}">Go back to ${esc(prun.name)}</a>` : next ? `<a class="btn sm hot" href="#pyq-${next.id}">Sit ${esc(next.name)}</a>` : ''}<a class="btn sm" href="#pyq">All real papers</a><a class="btn sm" href="#pyq">GATE ${GC.omocks.year} mock test</a></div></article>
-    </div>
-    <h2 class="pr-h">Your paper scores</h2>
-    <div class="pr-card pr-scores">${chart()}</div>
-    <p class="pr-hist"><a class="btn sm" href="#history">See every exam and its answers</a></p>
-  </div></section>`; };
+  const years = new Set(GC.pyqs.filter(p => sat.has(p.id)).map(p => p.year)), row = (href, a, b) => `<li><a href="#${href}"><b>${esc(a)}</b><span>${esc(b)}</span></a></li>`, go = (href, t, hot) => `<a class="btn${hot ? '' : ' sm'}" href="#${href}">${t}${hot ? GC.key('Enter') : ''}</a>`;
+  /* k = page, h = name, s = its state in a few words, d = what it is, more = what is inside, act = the buttons, the first one is the main one */
+  const L = [
+    { k: 'focus', h: 'Study next', s: F[0] ? F[0].t.name : 'All topics', d: 'The topics that can still win you the most marks.', more: `<ol class="dk-list num">${F.map(f => row(f.t.id, f.t.name, f.s.name)).join('')}</ol>`, act: go('focus', 'See the ranking', 1) },
+    { k: 'mistakes', h: 'Mistake book', s: due ? `${due} due today` : all ? `${all} waiting` : 'Empty so far', d: 'Every wrong answer comes back after 1, 3 and 7 days, until you beat it.', more: `<div class="dk-nums"><p><b>${due}</b>due today</p><p><b>${all - due}</b>waiting</p><p><b>${beat}</b>beaten</p></div>${most.length ? `<ul class="dk-list">${most.map(m => row('mistakes', m.s.name, String(m.n))).join('')}</ul>` : ''}`, act: due ? go('mistakes-go', due === 1 ? 'Try the one due now' : `Try the ${due} due now`, 1) + go('mistakes', 'Open the book') : go('mistakes', 'Open the book', 1) },
+    { k: 'drill', h: 'Build a set', s: `${GC.allQ().length.toLocaleString('en-IN')} questions`, d: 'Mix any subjects, pick the kind of question, and sit it with or without a clock.', more: `<ul class="dk-chips">${GC.drillSets().map(r => `<li><a class="btn sm" href="#drill-${r.k}">${r.h}</a></li>`).join('')}</ul>`, act: go('drill', 'Choose my own', 1) },
+    { k: 'mock', h: 'Exam hall', s: run ? 'A paper is waiting' : last ? `Last: ${r2(last.sc)} of ${last.tot}` : 'Full or half paper', d: 'A paper built like GATE CS, with minus marks and a calculator.', more: `<p class="dk-say">${run ? 'You left a paper in the middle. The clock stopped when you left.' : last ? `Your last paper: <b>${r2(last.sc)} of ${last.tot}</b>, ${ago(last.at)}. ${mocks.length} sat in all.` : 'Questions you have not seen come first. Your answers are kept if you leave.'}</p>`, act: run ? go('mock-go', 'Go back to your paper', 1) : go('mock', 'Choose a paper', 1) },
+    { k: 'pyq', h: 'Real papers', s: prun ? 'A paper is waiting' : `${sat.size} of ${GC.pyqs.length} sat`, d: `The actual GATE CS papers from ${GC.pyqs[GC.pyqs.length - 1].year} to ${GC.pyqs[0].year}, marked with the official keys.`, more: `<p class="dk-say">${best != null ? `Your best score: <b>${r2(best)} of 100</b>.` : 'None sat yet. Start with the newest.'}</p>`, act: (prun ? go(`pyq-${prun.id}`, `Go back to ${esc(prun.name)}`, 1) : next ? go(`pyq-${next.id}`, `Sit ${esc(next.name)}`, 1) : go('pyq', 'All real papers', 1)) + go('pyq', `All papers and the ${GC.omocks.year} mock`) },
+    { k: 'history', h: 'Your scores', s: P.length ? `${P.length} paper${P.length > 1 ? 's' : ''}` : 'No paper yet', d: '', more: chart(), act: go('history', 'See every exam', 1) }];
+  const now = run ? 3 : prun ? 4 : due ? 1 : 0;
+  app.innerHTML = `<section class="quest-top pr-top"><div class="wrap">${GC.practiceTabs('practice')}<h1>Practice</h1></div></section>
+  <section class="dk"><div class="wrap dk-one"><ul class="dk-scene">${L.map((x, i) => `<li><a class="dk-thing dk-${x.k}${i === now ? ' now' : ''}" href="#${x.k}"><svg viewBox="0 0 200 150" aria-hidden="true">${THING[x.k](x.k === 'pyq' ? years : P)}</svg><span class="dk-tag"><b>${x.h}</b><span>${esc(x.s)}</span></span>${i === now ? '<em>Do this now</em>' : ''}</a></li>`).join('')}</ul>
+    <section class="dk-card" aria-label="About this"></section></div></section>`;
+  const card = app.querySelector('.dk-card'), A = [...app.querySelectorAll('.dk-thing')]; let on = -1;
+  const show = i => { if (i === on) return; on = i; const x = L[i]; card.innerHTML = `<p class="tc-k">${i === now ? 'Do this now' : 'On your desk'}</p><h2>${x.h}</h2>${x.d ? `<p class="dk-d">${x.d}</p>` : ''}<div class="dk-more">${x.more}</div><div class="dk-act">${x.act}</div>`; A.forEach((a, k) => a.classList.toggle('on', k === i)); };
+  A.forEach((a, i) => { a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(i); }); a.addEventListener('focus', () => show(i)); }); show(now); };
 }

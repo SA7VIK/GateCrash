@@ -187,8 +187,8 @@ GC.rounds = (el, n, win, start) => { let r = 0; const pz = el.closest('.pz'), b 
   addEventListener('keydown', e => { const go = e.key === 'Enter' || e.key === ' ', t = e.target, busy = t.closest?.('button,a,input,select,textarea,summary,[contenteditable],[role=button]'), tick = /^(radio|checkbox)$/.test(t.type), retry = !!document.querySelector('.qz-f.open') && !!(t.closest?.('.qz-go') || !busy); /* retry: a wrong answer waits for the next try */
     if (go && e.repeat && t.closest?.('.qz-go,.pz-go,.an-next')) return e.preventDefault(); /* a key held down is one press */
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
-    /* an island: a digit opens that topic, Enter opens the one on the card */
-    if (document.querySelector('#app>.yd') && !busy && !e.repeat) { const a = /^[1-9]$/.test(e.key) ? document.querySelectorAll('.yd-scene li>a')[e.key - 1] : e.key === 'Enter' ? document.querySelector('.yd-topic .btn') : null; if (a) { e.preventDefault(); a.click(); return; } }
+    /* an island, and the desk of Practice: a digit opens that thing, Enter presses the first button of the card */
+    if (document.querySelector('#app>:is(.yd,.dk)') && !busy && !e.repeat) { const a = /^[1-9]$/.test(e.key) ? document.querySelectorAll(':is(.yd-scene,.dk-scene) li>a')[e.key - 1] : e.key === 'Enter' ? document.querySelector('.yd-topic .btn,.dk-act .btn') : null; if (a) { e.preventDefault(); a.click(); return; } }
     /* lesson pages: Enter goes on, the left arrow goes back. A button of a drawing keeps Enter only when Tab brought you to it */
     const pager = document.querySelector('#stage .pager'); if (pager && /^(Enter|ArrowLeft|ArrowRight)$/.test(e.key)) { const type = t.closest?.('input,select,textarea,[contenteditable]'), slide = /^(range|radio|checkbox)$/.test(type?.type);
       if (e.key === 'Enter' ? type && !slide || busy && document.documentElement.dataset.by === 'tab' : type || t.closest?.('[role=tab]')) return; e.preventDefault(); if (!e.repeat) pager.querySelector(`[data-p="${e.key === 'ArrowLeft' ? -1 : 1}"]:not(:disabled)`)?.click(); return; }

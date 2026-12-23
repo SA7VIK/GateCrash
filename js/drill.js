@@ -25,12 +25,12 @@ const marksOf = L => L.reduce((a, q) => a + q.m, 0), mins = m => Math.max(1, Mat
 /* ---------- sets that need no choosing ---------- */
 const weakTops = () => GC.focus().filter(f => f.tried >= 3 && f.know < .75).slice(0, 5);
 const READY = [
-  { k: 'pyq', h: 'Past-paper sprint', p: '20 previous-year questions from all over the syllabus, against the clock.', o: { d: 'pyq', n: 20 }, timed: true },
-  { k: 'msq', h: 'Choose all that apply', p: 'Ten in a row. A half-right answer earns nothing here, so check every option.', o: { t: 'msq', n: 10 } },
-  { k: 'nat', h: 'Type a number', p: 'Ten to work out on paper, with no options to lean on.', o: { t: 'nat', n: 10 } },
+  { k: 'pyq', h: 'Past-paper sprint', p: '20 previous-year questions, against the clock.', o: { d: 'pyq', n: 20 }, timed: true },
+  { k: 'msq', h: 'Choose all that apply', p: 'Ten in a row. A half-right answer earns nothing.', o: { t: 'msq', n: 10 } },
+  { k: 'nat', h: 'Type a number', p: 'Ten to work out on paper, with no options.', o: { t: 'nat', n: 10 } },
   { k: 'weak', h: 'My weak topics', p: '', o: { n: 15 } }];
-const readyList = () => READY.map(r => { if (r.k !== 'weak') return r; const W = weakTops(); return W.length ? { ...r, p: `15 questions from ${W.length === 1 ? W[0].t.name : `${W.slice(0, 2).map(f => f.t.name).join(', ')}${W.length > 2 ? ` and ${W.length - 2} more` : ''}`}.`, o: { ...r.o, tops: W.map(f => f.t.id) } } : null; }).filter(Boolean);
-GC.drillCard = () => `<div class="pr-card dr-card"><h3>Build a set</h3><p class="pr-what">Mix any subjects, pick the kind of question, and sit it with or without a clock.</p><div class="pr-act">${readyList().map(r => `<a class="btn sm${r.k === 'pyq' ? ' hot' : ''}" href="#drill-${r.k}">${r.h}</a>`).join('')}<a class="btn sm" href="#drill">Choose my own</a></div></div>`;
+const readyList = () => READY.map(r => { if (r.k !== 'weak') return r; const W = weakTops(); return W.length ? { ...r, p: `15 questions from ${W[0].t.name}${W.length > 1 ? ` and ${W.length - 1} more` : ''}.`, o: { ...r.o, tops: W.map(f => f.t.id) } } : null; }).filter(Boolean);
+GC.drillSets = () => readyList().map(r => ({ k: r.k, h: r.h }));
 
 /* ---------- starting ---------- */
 GC.startSet = (qs, name, o) => { if (!qs.length) return; S().drillSet = { ids: qs.map(q => q.id), done: {}, name, ...(o ? { opt: o } : {}) }; GC.save(); if (location.hash === '#drill-set') dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = 'drill-set'; };
@@ -50,20 +50,21 @@ GC.drillPage = (app, h) => { const st = S(), okIds = L => L?.ids?.length && L.id
   const o = opt(), run = st.drillRun, set = st.drillSet, setLeft = set ? set.ids.length - Object.keys(set.done).length : 0;
   const keep = () => { S().drillOpt = { ...o }; GC.save(); };
   const chips = (key, L, on) => L.map(([v, name, extra]) => `<button type="button" class="chip" data-o="${key}" data-v="${v}" aria-pressed="${on(v)}">${esc(name)}${extra ?? ''}</button>`).join('');
-  app.innerHTML = `<section class="quest-top pr-top dr-top"><div class="wrap">${GC.practiceTabs('drill')}<h1>Build a set</h1><p class="lead">Practise across subjects from ${GC.allQ().length.toLocaleString('en-IN')} questions. Pick a ready-made set, or choose exactly what goes in.</p></div></section>
-  <section class="quest"><div class="wrap">
-    ${run ? `<div class="mx-run"><h2>Your timed set is waiting</h2><p>${esc(run.name)}. ${Object.keys(run.V).length} of ${run.ids.length} answered, ${GC.mmss(run.left)} left on the clock.</p><div class="row"><a class="btn" href="#drill-go">Go back to it</a><button class="btn ghost" type="button" data-drop>Throw it away</button></div></div>` : ''}
-    ${setLeft && setLeft < set.ids.length ? `<p class="dr-left"><span><b>${esc(set.name)}:</b> ${many(setLeft, 'question')} left in this set.</span> <a class="btn sm" href="#drill-set">Carry on</a></p>` : ''}
-    <h2 class="dr-h">Ready to start</h2><ul class="dr-ready">${readyList().map(r => `<li><div><h3>${r.h}</h3><p>${esc(r.p)}</p></div><button type="button" class="btn sm${r.k === 'pyq' ? ' hot' : ''}" data-r="${r.k}" aria-label="Start: ${r.h}">Start</button></li>`).join('')}</ul>
-    <h2 class="dr-h">Choose what goes in</h2>
-    <div class="dr-cols"><div class="dr-form"></div><aside class="dr-sum" aria-live="polite"></aside></div></div></section>`;
+  app.innerHTML = `<section class="quest-top pr-top dr-top"><div class="wrap">${GC.practiceTabs('drill')}<h1>Build a set</h1><p class="lead">Practise across subjects from ${GC.allQ().length.toLocaleString('en-IN')} questions. Take a ready-made set, or choose what goes in.</p></div></section>
+  <section class="dk dk-p"><div class="wrap dk-cols drx">
+    <div class="drx-main">
+    ${run ? `<div class="dk-strip"><p><b>Your timed set is waiting.</b> ${esc(run.name)}: ${Object.keys(run.V).length} of ${run.ids.length} answered, ${GC.mmss(run.left)} left.</p><a class="btn sm hot" href="#drill-go">Go back to it</a><button class="btn sm" type="button" data-drop>Throw it away</button></div>` : ''}
+    ${setLeft && setLeft < set.ids.length ? `<div class="dk-strip"><p><b>${esc(set.name)}:</b> ${many(setLeft, 'question')} left in this set.</p><a class="btn sm hot" href="#drill-set">Carry on</a></div>` : ''}
+    <ul class="drx-ready">${readyList().map((r, i) => `<li style="--c:${['#FFC72C', '#9ADBF0', '#A8DDB5', '#FFB3A1'][i % 4]}"><button type="button" data-r="${r.k}" aria-label="Start: ${r.h}"><b>${r.h}</b><span>${esc(r.p)}</span></button></li>`).join('')}</ul>
+    <div class="dk-sheet"><h2>Or choose what goes in</h2><div class="dr-form dk-roll"></div></div></div>
+    <aside class="dk-sheet dr-sum" aria-live="polite"></aside></div></section>`;
   const form = $('.dr-form', app), sum = $('.dr-sum', app);
   const draw = () => { const one = o.subs.length === 1 ? GC.content[o.subs[0]] : null;
     form.innerHTML = `<fieldset><legend>Subjects</legend><div class="dr-chips">${chips('subs', [['', 'All subjects'], ...GC.subjects.map(s => [s.id, s.short || s.name])], v => v ? o.subs.includes(v) : !o.subs.length)}</div></fieldset>
       ${one ? `<fieldset><legend>Topics in ${esc(GC.sub(o.subs[0]).name)}</legend><div class="dr-chips">${chips('tops', [['', 'All of them'], ...one.topics.map(t => [t.id, t.name.replace(/<[^>]+>/g, '')])], v => v ? o.tops.includes(v) : !o.tops.length)}</div></fieldset>` : ''}
-      <fieldset><legend>Kind of question</legend><div class="dr-chips">${chips('t', KIND, v => o.t === v)}</div></fieldset>
-      <fieldset><legend>Where they come from</legend><div class="dr-chips">${chips('d', FROM, v => o.d === v)}</div></fieldset>
-      <fieldset><legend>Seen before?</legend><div class="dr-chips">${chips('seen', SEEN, v => o.seen === v)}</div></fieldset>
+      <fieldset><legend>Kind</legend><div class="dr-chips">${chips('t', KIND, v => o.t === v)}</div></fieldset>
+      <fieldset><legend>Source</legend><div class="dr-chips">${chips('d', FROM, v => o.d === v)}</div></fieldset>
+      <fieldset><legend>Seen before</legend><div class="dr-chips">${chips('seen', SEEN, v => o.seen === v)}</div></fieldset>
       <fieldset><legend>How many</legend><div class="dr-chips">${chips('n', SIZE.map(n => [n, String(n)]), v => o.n === v)}</div></fieldset>`;
     const L = pool(o), n = Math.min(o.n, L.length), m = L.length ? marksOf(L) / L.length * n : 0;
     sum.innerHTML = L.length ? `<p class="dr-n"><b>${n}</b> question${n === 1 ? '' : 's'}</p><p>From ${L.length.toLocaleString('en-IN')} that fit${L.length < o.n ? ', which is all there are' : ''}. About ${mins(m)} minutes at exam pace.</p>

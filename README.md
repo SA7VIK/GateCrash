@@ -71,7 +71,7 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/exam.js`: the box "What GATE asks here" at the end of every lesson
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
 - `js/account.js`: sign-in and leaderboard. `js/lamp.js`: giving page and QR code
-- `js/practice.js`: the Practice overview (#practice) and the tabs shared by Study next, the mistake book, the exam hall and real papers
+- `js/practice.js`: the Practice overview (#practice), a captain's desk with six things and one card about the thing you point at, and the tabs shared by its pages. Those pages are sheets of paper on the same desk (`.dk-p`, `.dk-sheet` in `css/style.css`): the page stands still, and only a full sheet (`.dk-roll`) scrolls
 - `js/find.js`: search (the magnifier, `/` or Ctrl/Cmd + K). It builds its list from the lessons, cards and questions by itself. Short forms and other names students type are in `ALSO` at the top
 - `js/drill.js`: Build a set (#drill): practice across subjects by topic, kind of question and source, checked one by one or timed. Timed sets run on the paper screen of `js/mock.js`
 - `js/backup.js`: saving a copy of the progress as a file, and bringing it back
