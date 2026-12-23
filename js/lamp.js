@@ -40,7 +40,7 @@ const river = (w, h, far) => `<defs><linearGradient id="dusk" x1="0" y1="0" x2="
   <path d="M0 ${h * .46}v-34h60v-22h26v-30l14-22 14 22v30h60v-16h50v-40h20v-26l16-26 16 26v26h20v40h70v30h120v12H${w}v22H0z" fill="#2A1C52"/><rect y="${h * .46}" width="${w}" height="${h * .54}" fill="url(#wat)"/>
   <g stroke="#FFD9A0" stroke-opacity=".35" stroke-width="3" stroke-linecap="round">${Array.from({ length: 26 }, (_, i) => `<path d="M${(i * 173 + 40) % w} ${h * .5 + (i * 61) % (h * .46)}h${24 + i * 7 % 40}"/>`).join('')}</g>${far.map(([x, y, s]) => diya(w * x, h * y, s, { c: 'far' })).join('')}`;
 
-GC.lampStrip = () => `<section class="lampstrip"><div class="wrap"><svg viewBox="0 0 300 170" aria-hidden="true">${diya(70, 70, .5, { c: 'far' })}${diya(240, 58, .42, { c: 'far' })}${diya(155, 108, 1.05)}</svg><div><h2>Learning is a light. Pass a little on.</h2><p>Some children grow up without parents, and some parents grow old without their children. You can send one small lamp to a home that looks after them.</p><a class="btn" href="#lamp">Light a lamp</a></div></div></section>`;
+GC.lampArt = () => `<svg class="hmx-art" viewBox="0 0 300 170" aria-hidden="true">${diya(70, 70, .5, { c: 'far' })}${diya(240, 58, .42, { c: 'far' })}${diya(155, 108, 1.05)}</svg>`;
 
 GC.lampPage = app => {
   let rs = 11, own = false; const AM = [1, 11, 51, 101], phone = matchMedia('(pointer:coarse)').matches, inr = n => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });

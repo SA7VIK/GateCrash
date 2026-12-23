@@ -52,7 +52,7 @@ const makeSheet = () => { if (sheet) return; sheet = document.createElement('sty
 const SHAPES = 'rect,circle,ellipse,path,polygon,polyline,line,text,g,tspan';
 const paint = svg => {
   const R = [], box = svg.getBoundingClientRect(); if (!box.width) return;
-  const set = (el, k, v) => { if (v) { el.style[k] = v; el.setAttribute('data-n', ''); } };
+  const set = (el, k, v) => { if (v) { el.style[k] = v; el.setAttribute('data-dusk', ''); } };
   const inh = (el, k) => { const p = el.closest(`[${k}]`); return p && svg.contains(p) ? p.getAttribute(k) : null; };
   const hits = (s, x, y) => { const r = s.r; if (x < r.left - .5 || x > r.right + .5 || y < r.top - .5 || y > r.bottom + .5) return false; if (!/^(path|polygon)$/.test(s.el.tagName)) return true; try { const p = new DOMPoint(x, y).matrixTransform(s.el.getScreenCTM().inverse()); return s.el.isPointInFill(p); } catch (e) { return true; } };
   const under = r => { const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; for (let i = R.length; i--;) if (hits(R[i], x, y)) return R[i]; return null; };
@@ -85,7 +85,7 @@ const inline = el => { if (!reading(el) || el.closest('svg') || el.hasAttribute(
 const work = nodes => { const S = new Set(); for (const n of nodes) { if (n.nodeType !== 1) continue; const o = n.closest('svg') && outer(n); if (o) S.add(o); else { for (const s of n.querySelectorAll('svg')) S.add(outer(s)); if (n.matches('[style*="background"],[style*="color"]')) inline(n); n.querySelectorAll('[style*="background"],[style*="color"]').forEach(inline); } }
   for (const s of S) if (s.isConnected && reading(s)) paint(s); };
 const eye = new MutationObserver(L => { const N = new Set(); for (const m of L) { if (m.type === 'attributes') N.add(m.target); else for (const n of m.addedNodes) N.add(n); } work(N); eye.takeRecords(); });
-const clean = () => { document.querySelectorAll('[data-n]').forEach(e => { e.style.removeProperty('fill'); e.style.removeProperty('stroke'); e.removeAttribute('data-n'); }); document.querySelectorAll('[data-os]').forEach(e => { e.setAttribute('style', e.getAttribute('data-os')); e.removeAttribute('data-os'); }); };
+const clean = () => { document.querySelectorAll('[data-dusk]').forEach(e => { e.style.removeProperty('fill'); e.style.removeProperty('stroke'); e.removeAttribute('data-dusk'); }); document.querySelectorAll('[data-os]').forEach(e => { e.setAttribute('style', e.getAttribute('data-os')); e.removeAttribute('data-os'); }); };
 
 /* ---- the switch ---- */
 let mode = null; try { mode = localStorage.getItem(KEY); } catch (e) {}

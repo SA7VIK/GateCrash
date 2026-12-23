@@ -78,7 +78,7 @@ const lay = {
      Islands step up and down inside each row so the lane has to twist; the top-left corner stays free for the title */
   wide: { w: 1600, h: 935, f: 24, pos: [[150, 800], [385, 735], [615, 805], [850, 730], [1085, 805], [1335, 740], [1460, 520], [1215, 470], [975, 540], [745, 470], [880, 225], [1140, 185]], gate: [1450, 190], bottle: [640, 668], whale: [1040, 372], moon: [960, 70], k: 1.02 },
   mid: { w: 1000, h: 1420, f: 26, pos: [[180, 170], [500, 225], [815, 165], [815, 475], [500, 420], [180, 480], [180, 760], [500, 705], [815, 765], [815, 1045], [500, 990], [180, 1050]], gate: [500, 1290], bottle: [345, 335], whale: [660, 600], moon: [660, 64], k: 1.02 },
-  tall: { w: 720, h: 2150, f: 31, pos: [[190, 210], [530, 300], [190, 500], [530, 590], [190, 790], [530, 880], [190, 1080], [530, 1170], [190, 1370], [530, 1460], [190, 1660], [530, 1750]], gate: [210, 1990], bottle: [380, 130], whale: [540, 1985], moon: [610, 92], k: 1.12 }
+  tall: { w: 720, h: 1462, f: 28, pos: [[138, 160], [360, 210], [586, 154], [586, 464], [360, 426], [134, 470], [134, 780], [360, 814], [586, 776], [586, 1086], [360, 1042], [134, 1090]], gate: [360, 1316], bottle: [120, 1316], whale: [596, 1316], moon: [664, 48], k: .8 }
 };
 const radius = (s, k) => (34 + (s.size || s.avg) * 3.9) * k; /* size: a smaller island where many marks would crowd the map */
 const blob = (r, seed) => {
@@ -111,7 +111,7 @@ const lane = P => P.slice(0, -1).map((b, k) => { const a = P[k - 1] || b, c = P[
 const dock = i => { const [x, y] = M.pos[i], r = radius(GC.subjects[i], M.k); return [x + r * 1.02, y + r * .62]; };
 
 GC.drawMap = (host, onPick) => {
-  const W = host.clientWidth; M = W >= 1200 ? lay.wide : W >= 560 ? lay.mid : lay.tall; host.dataset.w = W >= 1200 ? 'wide' : 'flow';
+  const W = host.clientWidth; M = W >= 1000 ? lay.wide : W >= 560 ? lay.mid : lay.tall; host.dataset.w = W >= 1000 ? 'wide' : 'flow';
   /* a wide, short window: widen the sea instead of letting the map run below the fold, and keep the islands in the middle */
   if (M === lay.wide) { const vw = Math.max(1600, Math.round(W * 935 / Math.max(560, innerHeight - 64))), dx = (vw - 1600) / 2, mv = ([x, y]) => [x + dx, y];
     if (dx) M = { ...lay.wide, w: vw, dx, pos: lay.wide.pos.map(mv), gate: mv(lay.wide.gate), bottle: mv(lay.wide.bottle), whale: mv(lay.wide.whale), moon: mv(lay.wide.moon) }; }

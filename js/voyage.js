@@ -50,8 +50,9 @@ const head = v => { const d = v.E.days, when = `${long(v.E.day)}${v.E.own ? ', y
   return `<h3 class="voy-days"><b>${d}</b> day${d === 1 ? '' : 's'} to ${esc(v.E.name)}</h3><p class="voy-when">${when}</p>`; };
 const tools = v => `<p class="voy-tools"><button class="linky" data-voy="date">Change the date</button><button class="linky" data-voy="hide">${v.hide ? 'Show the countdown' : 'Hide the countdown'}</button></p>`;
 
-let moreOpen = false;
-addEventListener('toggle', e => { if (e.target.matches?.('.voy-more')) moreOpen = e.target.open; }, true);
+/* the route to the exam and its two buttons, in a window */
+const route = redraw => { const v = GC.voyage(), P = GC.planParts && GC.planParts(); if (!v || !P) return; const d = GC.dialog(`<h2>The route and dates</h2>${P.timeline}${tools(v)}`);
+  d.addEventListener('click', e => { const b = e.target.closest('[data-voy]'); if (!b) return; GC.sfx('tap'); d.close(); if (b.dataset.voy === 'hide') { ex().hide = !ex().hide; GC.save(); redraw(); } else GC.askExamDate(redraw); }); };
 GC.voyageBand = () => { const v = GC.voyage(); if (!v) return ''; const T = topics(), pct = v.total ? v.done / v.total * 100 : 0;
   if (v.phase === 'day') return `<div class="voy voy-day"><h3>Good luck today. You’ve sailed this far.</h3><p>Read every question twice. Number and MSQ questions have no negative marks, so never leave one blank. Then go home and rest: the voyage is done.</p>${tools(v).replace(/<button class="linky" data-voy="hide">.*?<\/button>/, '')}</div>`;
   if (v.phase === 'calm') return calm(v);
@@ -59,11 +60,11 @@ GC.voyageBand = () => { const v = GC.voyage(); if (!v) return ''; const T = topi
   const plan = GC.planSummary ? GC.planSummary() : '', body = v.phase === 'sharpen'
     ? `<p class="voy-pace">Time to sharpen. No new islands now: revision cards, your mistake book and full papers win the most marks in the last weeks.</p>${plan}`
     : plan || `<p class="voy-pace">${paceLine(v)}</p>${todayLine(v)}`;
-  const P = GC.planParts && GC.planParts(), bar = `<div class="voy-bar" role="img" aria-label="${v.done} of ${T.length} topics cleared"><i style="width:${pct}%"></i></div>`;
+  const P = GC.planParts && GC.planParts(), bar = `<div class="voy-sail" style="--p:${(pct / 100).toFixed(3)}">${GC.boat(GC.rank(GC.xp()), 46)}<div class="voy-bar" role="img" aria-label="${v.done} of ${T.length} topics cleared"><i style="width:${pct}%"></i></div></div>`;
   if (P) return `<div class="voy voy-v3"><div class="voy-row"><div class="voy-clock">${head(v)}</div><div class="voy-done">${wins(true)}${bar}</div></div>
     ${v.phase === 'sharpen' ? '<p class="voy-pace">Time to sharpen. No new islands now: revision cards, your mistake book and full papers win the most marks in the last weeks.</p>' : ''}
     ${P.fits ? `<div class="voy-act"><p class="voy-line">${P.line}</p>${P.button}</div>` : `<div class="voy-warn">${P.verdict}${P.button}</div>`}
-    <details class="voy-more"${moreOpen ? ' open' : ''}><summary>See the route and dates</summary>${P.timeline}${tools(v)}</details></div>`;
+    <button class="linky voy-route" type="button" data-voy="route" aria-haspopup="dialog">${GC.two('See the route and dates', 'Route and dates')}</button></div>`;
   return `<div class="voy"><div class="voy-row"><div class="voy-clock">${head(v)}${tools(v)}</div><div class="voy-done">${wins(true)}<div class="voy-bar" role="img" aria-label="${v.done} of ${T.length} topics cleared"><i style="width:${pct}%"></i></div>${v.done ? '' : '<p class="voy-start">Nothing cleared yet. Your first topic is one click away.</p>'}</div></div><div class="voy-plan">${body}</div></div>`; };
 
 /* ---------- calm seas: the last two days ---------- */
@@ -76,6 +77,7 @@ const calm = v => { const r = ex().ready || {}, d = v.E.days;
 GC.voyageOn = (host, redraw) => { if (!host) return;
   host.addEventListener('change', e => { const k = e.target.dataset?.ready; if (!k) return; const r = ex().ready || (ex().ready = {}); if (e.target.checked) r[k] = 1; else delete r[k]; GC.save(); GC.sfx('tap'); });
   host.addEventListener('click', e => { const b = e.target.closest('[data-voy]'); if (!b) return; GC.sfx('tap');
+    if (b.dataset.voy === 'route') return route(redraw);
     if (b.dataset.voy === 'hide') { ex().hide = !ex().hide; GC.save(); return redraw(); }
     GC.askExamDate(redraw); }); };
 
