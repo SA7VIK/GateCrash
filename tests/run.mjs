@@ -1,7 +1,7 @@
 /* Does everything work? Opens the site in a hidden Chrome and uses it.
      node tests/run.mjs                 all tests, about a minute
      node tests/run.mjs questions keys  only these
-   Tests: files, answers, fit, titles, questions, puzzles, later, board, sound, keys. Each returns the list of what is wrong. */
+   Tests: files, answers, fit, titles, questions, puzzles, later, back, board, sound, keys. Each returns the list of what is wrong. */
 import { execFile } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -56,6 +56,12 @@ const TESTS = {
     /* one look at the first page, then no internet */
     const A = await serve(), p = await (await C.page(LAPTOP[0])).open(A.url); await p.run("await navigator.serviceWorker.ready;for(let i=0;i<60;i++){const k=(await caches.keys()).find(x=>x.startsWith('gatecrash-files'));if(k&&(await (await caches.open(k)).keys()).length>110)break;await w(100)}"); A.stop(); await p.open(A.url);
     for (const id of ids) { const n = await p.run(`try{await Promise.all(['puzzles','why'].map(k=>GC.bring('${id}',k)));return 1}catch(e){return 0}`); if (!n) out.push(`offline: ${id} has no puzzles or reasons`); } await p.close(); return out; },
+  /* every island has a way back to the sea, by mouse, finger and keyboard, and it takes no room from the drawing */
+  back: () => all([LAPTOP[0], LAPTOP[1], { w: 1050, h: 760 }, TABLET[0], ...PHONE], 3, v => visit(v, {}, async (p, bad) => { const link = v.w <= 700 ? '.hud-back' : '.yd-back'; for (const id of ids) { await p.go(id, 60);
+    const r = await p.run(`const a=q('${link}'),r=a.getBoundingClientRect(),h=q('.yd h1').getBoundingClientRect();return [r.width,r.height,r.left>=0&&r.top>=0&&r.right<=innerWidth,${v.w > 700}&&r.right>h.left,a.querySelectorAll('svg').length>0,a.getAttribute('aria-label')||a.textContent,document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('${link}')===a]`);
+    if (r[0] < 44 || r[1] < 44) bad.push(`${id}: the way back is only ${r[0]} x ${r[1]}`); if (!r[2] || !r[6]) bad.push(`${id}: the way back is covered or off the screen`); if (r[3]) bad.push(`${id}: the way back lies on the title`); if (!r[4] || !/back to the sea/i.test(r[5])) bad.push(`${id}: no ship or no words: ${r[5]}`);
+    await p.click(link); await sleep(80); if (await p.run("return location.hash.length>1||!q('#world')")) bad.push(`${id}: it does not lead to the sea`); }
+    if (v.w > 700) { await p.go('os', 60); await p.run("q('.yd-back').focus()"); await p.key('Enter'); await sleep(80); if (await p.run("return !q('#world')")) bad.push('Enter on it does nothing'); } })),
   /* the leaderboard, with a stand-in for Firebase: join, three races, offline, leave */
   board: () => all([0, 30, 239], 3, n => visit(LAPTOP[0], withFirebase, async (p, bad) => { const T = (c, t) => { if (!c) bad.push(`${n} people: ${t}`); }; await p.run(S.student); await p.go('leaderboard'); const rows = () => p.run("await w(500);return qa('#board .rc-b>*').length");
     T(await p.run("for(let i=0;i<60&&!GC.boards?.xp;i++)await w(50);return GC.boards?.xp?.rows.length") === Math.min(n, 50) || n > 50, 'the list did not load'); await p.run("q('[name=nick]').value='Sam';q('#join').requestSubmit();await w(900)"); T(await p.run("return window.__db.crew.me?.name==='Sam'&&!!q('.rc-r.me')"), 'joining does not work'); T(!await p.run('return window.__hit'), 'a nickname can run code'); T(!JSON.stringify(await p.run('return window.__db.crew.me')).includes('@'), 'the public line holds an email address');

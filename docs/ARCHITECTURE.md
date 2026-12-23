@@ -15,7 +15,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
  ┌───────────────────────┐   first visit   ┌──────────────────────────────────────┐
  │ index.html            │ ──────────────> │ sw.js keeps a copy for offline use   │
  │ css/  12 files        │                 │                                      │
- │ js/   app, 35 files   │                 │ window.GC                            │
+ │ js/   app, 37 files   │                 │ window.GC                            │
  │ js/subjects/  60      │                 │  content   lessons, questions        │
  │ js/cards/     4       │                 │  core.js   progress <─> localStorage │
  └───────────────────────┘                 │  ui.js     windows, keys, sound      │
@@ -49,7 +49,8 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 | Decision | What it gives | What it costs |
 | --- | --- | --- |
 | Plain scripts, no build | Edit, push, done. Nothing to update or to break | Shared names, load order matters, no minifying |
-| Everything is loaded on the first visit | Every page opens at once, offline use comes free, search and XP know all questions | About 1.3 MB compressed before the first use |
+| Lessons and questions are loaded on the first visit, puzzles and reasons when a subject opens | Every page opens at once, search and XP know all questions | About 1.05 MB compressed before the first use, and a puzzle on a slow line can be a moment late |
+| The offline helper fetches the rest in the background | Everything works without internet, also what nobody has opened | The first visit still moves 1.3 MB in all, only not before the page is ready |
 | The whole progress as one JSON text | One write per save, merging in one place, no migrations | Each save sends all of it: 228 KB at the very most (every question answered, a year of daily use) |
 | Merging in the browser | No server | The rules can check shape and size, not whether the XP was earned: a determined student can cheat on the leaderboard |
 | Pages drawn as text (`innerHTML`) | Short code, fast | Every text from a person must go through `GC.esc` or be set as text |
@@ -65,7 +66,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 
 ## 6. Still weak
 
-1. **Weight of the first visit.** Puzzles (224 KB compressed) and the reasons for wrong options (65 KB) are needed only inside a topic. Loading them when a topic opens would take about a fifth off the first visit. The search, the XP and the mock test need the questions themselves, so the lessons stay.
+1. **Weight of the first visit.** Measured on a slow phone line (1.6 Mbit/s) the map is ready after 6.4 s; before the puzzles and reasons were taken out it was 7.8 s. What is left is mostly lessons (480 KB) and question sets (160 KB). The search, the XP and the mock test need the questions, so the next step would be to split each lesson file into questions and pages.
 2. **Widths.** The styles ask for the window in 46 different ways, among them 620, 700, 900, 999, 1000, 1099 and 1100 px. Two would be enough for most of them. Worth doing file by file whenever a page is touched anyway.
 3. **`pages.css`** still holds the first form of pages that later files change again. New rules belong into the file of the page.
 4. **Two kinds of online copy.** `core.js` can still talk to Claude's own storage (`GC.initCloud`), from the time when the site ran there. It does nothing on GitHub Pages.

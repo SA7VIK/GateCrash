@@ -42,7 +42,7 @@ GC.subjectPage = (app, sub) => {
       <ul class="tc-bars">${R.map(([k, a, b]) => `<li>${k}<b>${a} of ${b}</b><span class="meter"><i style="width:${Math.min(100, a / b * 100)}%"></i></span></li>`).join('')}</ul>
       <a class="btn" href="#${t.id}">${done ? 'Open again' : R.some(r => r[1]) ? 'Continue' : 'Start'}${GC.key('Enter')}</a>`; };
   app.innerHTML = `<section class="yard yd">${th.ground ? `<div class="yd-ground" aria-hidden="true">${th.ground}</div>` : ''}<div class="wrap yd-one">
-    <div class="yard-top"><h1>${sub.place}</h1><p class="yd-name">${sub.name}</p><p class="lead">${sub.line}</p></div>
+    <div class="yard-top"><a class="yd-back" href="#"><span aria-hidden="true">${GC.boat(GC.rank(GC.xp()), 46)}</span><b><i>Back to </i>the sea</b></a><div><h1>${sub.place}</h1><p class="yd-name">${sub.name}</p></div><p class="lead">${sub.line}</p></div>
     <dl class="plate"><div><dt>Worth about</dt><dd>${Math.round(sub.avg)} marks</dd></div><div><dt>Cleared</dt><dd>${cleared} of ${c.topics.length}</dd></div></dl>
     <div class="yd-scene">${th.scene(L)}</div>
     <div class="yd-side"><section class="yd-topic" aria-label="About this topic"></section>

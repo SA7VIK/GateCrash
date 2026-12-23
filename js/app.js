@@ -69,9 +69,11 @@ const route = () => { const h = location.hash.slice(1); GC.leaveExam(); GC.leave
   document.body.dataset.solo = /-(boss|trial)$/.test(h) || /^(mock-|mistakes-|pyq-go|drill-go)/.test(h) ? 1 : '';
   document.querySelectorAll('.mainnav a').forEach(a => a.dataset.sec === sec ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (t) GC.topicPage(app, sub, t); else if (c && h === sid + '-boss') GC.bossPage(app, sub); else if (c && h === sid + '-trial') GC.trialPage(app, sub); else if (c) GC.subjectPage(app, sub); else if (h === 'lamp') GC.lampPage(app); else if (sid === 'revise') GC.revisePage(app, h); else if (sid === 'mistakes') GC.mistakePage(app, h); else if (h === 'focus') GC.focusPage(app); else if (sid === 'mock' && GC.mockPage) GC.mockPage(app, h); else if (sid === 'pyq' && GC.pyqPage) GC.pyqPage(app, h); else if (sid === 'history') GC.historyPage(app, h); else if (sid === 'drill') GC.drillPage(app, h); else if (h === 'practice') GC.practicePage(app); else if (PROG.includes(h)) { scrollTo(0, 0); return progressPage(h); } else home(); scrollTo(0, 0); phoneBar(h, sid, t); };
-/* phones: the page's own "Back to ..." link moves into the top bar, and the tab bar makes room on pages where you work on one thing */
-const phoneBar = (h, sid, t) => { phoneBar.now = [h, sid, t]; const a = $('.hud-back'), b = $('.quest-top .back, .rv-head .back', app), to = b ? [b.getAttribute('href'), b.textContent.trim()] : sid === 'revise' && h !== 'revise' ? ['#revise', 'Back to Revise'] : null;
+/* phones: the page's own "Back to ..." link moves into the top bar (an island: back to the sea), and the tab bar makes room on pages where you work on one thing */
+const phoneBar = (h, sid, t) => { phoneBar.now = [h, sid, t]; const a = $('.hud-back'), b = $('.quest-top .back, .rv-head .back, .yd-back', app), to = b ? [b.getAttribute('href'), b.textContent.trim()] : sid === 'revise' && h !== 'revise' ? ['#revise', 'Back to Revise'] : null;
   a.hidden = !to; document.body.dataset.back = to ? 1 : ''; if (to) { const s = to[1].replace(/^Back to /, ''); a.href = to[0]; a.setAttribute('aria-label', to[1]); $('b', a).textContent = s[0].toUpperCase() + s.slice(1); }
+  /* an island: the ship from its button comes along */
+  $('span', a)?.remove(); if (b?.matches('.yd-back')) $('b', a).before($('span', b).cloneNode(true));
   document.body.dataset.bare = t || h === 'drill-set' || (sid === 'revise' && h !== 'revise') ? 1 : '';
   /* the practice tabs scroll sideways on a phone: bring the open one into view */
   const tab = $('.pr-tabs [aria-current]', app), nav = tab && tab.closest('nav'); if (nav) nav.scrollLeft += tab.getBoundingClientRect().left - (nav.clientWidth - tab.offsetWidth) / 2; };

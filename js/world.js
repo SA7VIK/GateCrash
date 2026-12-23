@@ -3,7 +3,7 @@
 const { $, $$, esc } = GC;
 /* avg = average marks 2020-2026 worked out from gateexam.info's per-year estimates; yrs = 2020..2026 (midpoints where a year had two shifts) */
 GC.subjects = [
-  { id: 'pds', name: 'Programming & Data Structures', short: 'Programming & DS', place: 'The Stackyard', avg: 10.9, yrs: [12, 6, 9, 11, 13, 14, 11], col: '#F58A1F', open: true, line: 'A busy cargo port. Containers are stacks, trains are linked lists, and the heaviest crate is always the boss.',
+  { id: 'pds', name: 'Programming & Data Structures', short: 'Programming & DS', place: 'The Stackyard', avg: 10.9, yrs: [12, 6, 9, 11, 13, 14, 11], col: '#F58A1F', open: true, line: 'A busy cargo port. Containers are stacks, trains are linked lists, and the heaviest crate is the boss.',
     topics: ['C programming and pointers*', 'Recursion*', 'Arrays', 'Stacks and queues*', 'Linked lists', 'Binary trees*', 'Binary search trees*', 'Binary heaps*', 'Graphs'] },
   { id: 'algo', name: 'Algorithms', short: 'Algorithms', place: 'The Speedway', avg: 7, yrs: [6, 11, 7, 6, 5, 6, 8], col: '#E23B1E', open: true, line: 'A racing circuit where every algorithm is a car and big-O decides who wins.',
     topics: ['Asymptotic time and space*', 'Searching and sorting*', 'Hashing*', 'Divide and conquer, recurrences*', 'Greedy', 'Dynamic programming*', 'Graph traversals', 'Minimum spanning trees*', 'Shortest paths*'] },
@@ -21,7 +21,7 @@ GC.subjects = [
     topics: ['System calls, processes and threads', 'Inter-process communication', 'Concurrency and synchronisation*', 'Deadlock*', 'CPU scheduling*', 'I/O scheduling', 'Memory management and virtual memory*', 'File systems'] },
   { id: 'db', open: true, name: 'Databases', short: 'Databases', place: 'The Great Library', avg: 7, yrs: [8, 8, 7, 5, 7, 7.5, 6.5], col: '#2E9C86', line: 'A library where every book has one right shelf, and two readers must never spoil one page.',
     topics: ['ER model', 'Keys and integrity constraints*', 'Relational algebra*', 'Tuple calculus', 'SQL*', 'Normal forms*', 'Files and indexes', 'B and B+ trees*', 'Transactions and concurrency control*'] },
-  { id: 'ga', open: true, name: 'General Aptitude', short: 'Aptitude', place: 'The Bazaar', avg: 15, size: 8.5, yrs: [15, 15, 15, 15, 15, 15, 15], col: '#B8409C', line: 'A busy market where every stall hides a sum, a sentence or a puzzle. Every paper has exactly 15 marks here.',
+  { id: 'ga', open: true, name: 'General Aptitude', short: 'Aptitude', place: 'The Bazaar', avg: 15, size: 8.5, yrs: [15, 15, 15, 15, 15, 15, 15], col: '#B8409C', line: 'A busy market: every stall hides a sum, a sentence or a puzzle. Exactly 15 marks in every paper.',
     topics: ['Grammar, words and analogies*', 'Reading and sentence order', 'Percentages, ratios and averages*', 'Numbers, powers and logs*', 'Counting and chance*', 'Shapes, areas and volumes', 'Charts and tables*', 'Logic and reasoning*', 'Folding, turning and mirrors'] },
   { id: 'cn', open: true, name: 'Computer Networks', short: 'Networks', place: 'Signal Point', avg: 7.9, yrs: [6, 7, 11, 8, 7, 8.5, 7.5], col: '#3A93E0', line: 'A lighthouse that posts letters across the sea, loses some, and sends them again.',
     topics: ['Layering', 'Switching and performance metrics*', 'Error detection', 'Medium access control and Ethernet*', 'Distance vector and link state routing*', 'IPv4: CIDR, fragmentation, NAT*', 'TCP and flow control*', 'TCP congestion control*', 'Socket API, DNS and HTTP'] },

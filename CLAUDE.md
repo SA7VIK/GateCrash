@@ -23,6 +23,7 @@ All scripts share one object, `window.GC`. They are loaded in the order of `inde
 | --- | --- |
 | `js/core.js` | saved progress (`GC.state()`), XP, time, mistake book, merging and saving online. Draws nothing |
 | `js/ui.js` | sound, confetti, messages, windows (`GC.dialog`), keys, puzzle rounds (`GC.rounds`), the frame of a question (`qz…`) |
+| `js/later.js`, `js/kit.js` | fetching a subject's puzzles and reasons when they are needed (`GC.ready`, `GC.start`, `GC.withWhy`); what all toys and puzzles share |
 | `js/config.js` | everything that changes with the exam year, sign-in, giving |
 | `js/world.js` | the twelve subjects, their topics and marks per year, the map |
 | `js/subjects/<id>/` | `lessons.js` (pages, examples, set 1, exam questions), `sets.js` (extra pages, sets 2 and 3), `scene.js` (the drawing), `puzzles.js` (toys and puzzles), `why.js` (why each wrong option is wrong) |
@@ -45,13 +46,14 @@ Styles are read in this order, and a later file wins over an earlier one: `base`
 - **Practice set**: `sets: [{ h, sub, note, qs }]` on a topic, in `sets.js`. Only set 1 (`qs`) clears a topic.
 - **Puzzle**: `GC.play.name = (el, win) => GC.rounds(el, 3, win, (round, done) => …)`. It draws no Next button of its own. Puzzles stay optional.
 - **Revision card**: one line in `js/cards/decks-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» gets hidden, `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. The same id in `js/cards/questions.js` holds the full question and the reason.
-- **Island scene**: `scene(L)` draws one `<li><a>` per topic with its title in `.ttl` inside a frame; `ground` is the strip at the foot; `after(app)` moves its things. `GC.runner` sends the doodle to the topic you point at, `GC.fitTitles` makes a long title smaller. A new kind of frame must be added to `FRAME` in `js/island.js`.
-- **New script or style**: a line in `index.html` without `?v=`, then `tools/stamp.py`. Offline use and the tests read the list from there.
+- **Island scene**: `scene(L)` draws one `<li><a>` per topic with its title in `.ttl` inside a frame; `ground` is the strip at the foot; `after(app)` moves its things. `GC.runner` sends the doodle to the topic you point at, `GC.fitTitles` makes a long title smaller. The ship at the title (`.yd-back`) leads back to the sea; it must not make the title row higher. A new kind of frame must be added to `FRAME` in `js/island.js`.
+- **New script or style**: a line in `index.html` without `?v=`, then `tools/stamp.py`. A `puzzles.js` or `why.js` goes into the list of `<link rel="later">` instead: it is fetched when its subject opens. Offline use and the tests read the list from there.
 - **Moved files**: raise the number in `KEEP` in `sw.js`, so that old copies are thrown away.
 
 ## Traps
 
 - **Names on `GC` collide without a word.** Two scripts once both set `GC.net`, and the later one won. `node tests/names.mjs` finds names that are missing, set twice or never used. Run it after every rename.
+- **Puzzles and reasons may not be there yet.** Start a toy with `GC.start(id, 'toys', name, el)`, never with `GC.toys[name]`, and write words that need `GC.notes` inside `GC.withWhy(q, () => …)`. Lessons, sets and scenes must not use anything a `puzzles.js` defines.
 - **`GC.dlFx`, `GC.osData` and the like look unused.** The answer checks need them.
 - **Class names are shared by the whole site.** Look for a new one in `css/` and `js/` first; short ones such as `.x` or `.on` are taken.
 - **Some class names are put together while the page runs** (`px-${…}`, `st-${…}`, `dk-${…}`). A search for the whole name does not find them.
