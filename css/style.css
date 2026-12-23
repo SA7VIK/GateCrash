@@ -1846,3 +1846,12 @@ body:has(.rv-body>.rv-ask,#stage>div>.pager,.mx-body .mx-q,#app .qz>.qz-f:not(.e
 .flags .sigflag{display:flex;flex-direction:column;height:100%}.flags .word{flex:1;display:flex;flex-direction:column}.flags .foot{margin-top:auto}
 @media(min-width:1001px) and (max-width:1240px){.mx-q>.mx-btns{gap:10px}.mx-q>.mx-btns .btn{padding-inline:14px;font-size:17px}.mx-q>.mx-btns .btn:first-child{min-width:150px}.mx-q>.mx-btns [data-m]{min-width:232px}}
 @media(min-width:701px) and (max-width:999px){.rv-body>.rv-stage .rv-q,.rv-body>.rv-stage .rv-a{min-height:clamp(260px,calc(100dvh - 450px),440px)}.rv-head .wrap>h1:first-child{margin-top:4px}.rv-body{padding-top:20px}.rv-know{margin-bottom:14px}}
+
+/* the island pop-up on the map: the button always rests at the foot, and only the text above it scrolls when a window is too short */
+#sheet .sheet{display:flex;flex-direction:column;overflow:hidden;max-height:min(640px,calc(100vh - 88px));max-height:min(640px,calc(100dvh - 88px))}
+#sheet .sheet>*{flex:none}#sheet .btn{margin-top:13px}#sheet .sh-mid{flex:0 1 auto;min-height:0;overflow:auto;padding-bottom:3px;overscroll-behavior:contain}
+@media(max-width:700px){
+  #sheet .sheet{padding:14px 16px 18px;border-top-width:14px;max-height:calc(100vh - 142px);max-height:calc(100dvh - 142px - var(--safe,0px))}
+  #sheet h2{font-size:27px}#sheet .what{margin:2px 0 6px;font-size:16px}#sheet .sh-mid{font-size:16px;line-height:1.4}
+  #sheet .topics{margin:10px 0 8px;gap:5px}#sheet .topics li{padding:4px 9px;font-size:15px}#sheet .btn{margin-top:9px;padding-inline:8px;font-size:18px;white-space:nowrap}
+}
