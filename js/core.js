@@ -336,9 +336,9 @@ GC.initCloud = async () => {
     const id = await user.id(); if (!id) return;
     const ref = db.doc('data/users/' + id + '/progress'), mine = db.doc('board/' + id), load = async () => { const s = await ref.get(); if (s.metadata?.fromCache) throw new Error('offline'); return s.exists ? s.data().json : null; };
     await GC.connect({ kind: 'claude', id, every: 6000, load, sync: async f => ref.set({ json: f(await load()) }), post: ({ name, ...r }) => mine.set(r), leave: () => mine.delete() });
-    db.collection('board').orderBy('xp', 'desc').limit(20).onSnapshot(async s => {
+    db.collection('board').orderBy('xp', 'desc').limit(50).onSnapshot(async s => {
       const rows = s.docs.map(d => ({ id: d.id, ...d.data() })); const ps = rows.length ? await user.profiles(rows.map(r => r.id)) : {};
-      GC.boardRows = rows.map(r => ({ ...r, name: (ps[r.id] && ps[r.id].name) || 'A sailor', me: r.id === id })); GC.onBoard && GC.onBoard();
+      GC.boards = { xp: { rows: rows.map(r => ({ ...r, name: (ps[r.id] && ps[r.id].name) || 'A sailor', me: r.id === id })), total: rows.length < 50 ? rows.length : null } }; GC.onBoard && GC.onBoard();
     }, () => {});
   } catch (e) {}
 };

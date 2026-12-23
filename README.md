@@ -70,10 +70,11 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/plan.js`: mistake book and study next. `js/mock.js`: mock test and calculator
 - `js/exam.js`: the box "What GATE asks here" at the end of every lesson
 - `js/theme.js`: makes the night colours from the day colours in `css/style.css`
-- `js/account.js`: sign-in and leaderboard. `js/lamp.js`: giving page and QR code
+- `js/account.js`: sign-in, and fetching the leaderboard. `js/lamp.js`: giving page and QR code
 - The home page is two windows: the map, then the day (`.hmx`): the countdown with your boat, today's list (after the fifth item a long day folds) and one quick question (`GC.quickOne` in `js/revise.js`) whose explanation takes the place of its choices, so nothing moves. Phones get a map with three islands in a row (`lay.tall` in `js/world.js`). The marks per subject open from the line under the title
 - The lamp page (`js/lamp.js`) is one window too: the river behind, the words and the payment paper in front. The note on who gets the money always stands there, the details open in a window
-- The progress page (`progressPage` in `js/app.js`, `GC.crewCabin` in `js/crew.js`): figures in the header, your ship on its way to the next one, the crew at twelve portholes with one line about the sailor you point at, five weeks and the leaderboard. Scenes with a card beside them use `GC.pointAt`, so the card waits until the pointer rests
+- The progress page (`progressPage` in `js/app.js`): figures in the header, one deck with a switch between the crew and the leaderboard (`GC.deck`), your ship on its way to the next one and the last five weeks. Scenes with a card beside them use `GC.pointAt`, so the card waits until the pointer rests
+- `js/board.js`: the leaderboard as a boat race. Everybody has a lane and sails their own ship, in three races (XP, solved, time). Firebase sends the best 50 of a race, the number of people and your own place; the names of others are only ever set as text
 - `js/practice.js`: the Practice overview (#practice), a captain's desk with six things and one card about the thing you point at, and the tabs shared by its pages. Those pages are sheets of paper on the same desk (`.dk-p`, `.dk-sheet` in `css/style.css`): the page stands still, and only a full sheet (`.dk-roll`) scrolls
 - `js/find.js`: search (the magnifier, `/` or Ctrl/Cmd + K). It builds its list from the lessons, cards and questions by itself. Short forms and other names students type are in `ALSO` at the top
 - `js/drill.js`: Build a set (#drill): practice across subjects by topic, kind of question and source, checked one by one or timed. Timed sets run on the paper screen of `js/mock.js`

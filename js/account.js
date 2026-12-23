@@ -15,20 +15,26 @@ const adapter = ({ s, db }, user) => { const mine = s.doc(db, 'progress', user.u
     feedback: v => s.setDoc(s.doc(db, 'feedback', user.uid), { v, at: Date.now() }),
     remind: (dev, r) => s.setDoc(s.doc(db, 'reminders', user.uid + '-' + dev), r, { merge: true }), unremind: dev => s.deleteDoc(s.doc(db, 'reminders', user.uid + '-' + dev)),
     wipe: async () => { for (const d of (await s.getDocs(s.query(s.collection(db, 'reminders'), s.where('uid', '==', user.uid)))).docs) await s.deleteDoc(d.ref); await s.deleteDoc(crew); await s.deleteDoc(s.doc(db, 'feedback', user.uid)); await s.deleteDoc(mine); },
-    rows: async () => (await s.getDocs(s.query(s.collection(db, 'crew'), s.orderBy('xp', 'desc'), s.limit(20)))).docs.map(d => ({ id: d.id, ...d.data(), me: d.id === user.uid })) }; };
+    /* one race of the leaderboard: the best 50, how many people there are, and your own line with its place when you are further back */
+    rows: async key => { const list = s.collection(db, 'crew'), n = async q => { try { return (await s.getCount(q)).data().count; } catch (e) { return null; } };
+      const rows = (await s.getDocs(s.query(list, s.orderBy(key, 'desc'), s.limit(50)))).docs.map(d => ({ id: d.id, ...d.data(), me: d.id === user.uid })); if (rows.length < 50) return { rows, total: rows.length };
+      const total = await n(list), d = rows.some(r => r.me) ? null : await s.getDoc(crew); if (d && d.exists()) { const r = d.data(), up = await n(s.query(list, s.where(key, '>', +r[key] || 0))); if (up != null) rows.push({ id: user.uid, ...r, me: true, place: up + 1, placeOf: key }); }
+      return { rows, total }; } }; };
 
 GC.initAccount = async () => {
   if (A.state !== 'wait') return;
   try { const f = await load(); f.u.onAuthStateChanged(f.auth, async user => {
-    A.user = user; if (!user) { A.state = 'out'; GC.cloud = null; return show(); }
+    A.user = user; if (!user) { A.state = 'out'; GC.cloud = null; GC.boards = null; asked = {}; return show(); }
     try { await GC.connect(adapter(f, user)); A.state = 'in'; note = ''; GC.remindCheck && GC.remindCheck(); /* a new email account still has to read about its confirmation link, so its window stays open */
       if (box && (user.emailVerified || user.providerData?.[0]?.providerId !== 'password')) { box.closest('dialog').close(); GC.toast('Welcome aboard', 'Your progress is saved to your account'); } }
     catch (e) { A.state = 'in'; note = ''; if (!box) GC.toast('Signed in, but not saving yet', 'Your progress is safe in this browser. Reload to try again'); /* an open window says the same itself */ }
     show(); }); }
   catch (e) { F = null; A.state = 'down'; show(); }
 };
-let asked = 0;
-GC.loadBoard = async now => { const c = GC.cloud; if (!c || !c.rows || (!now && Date.now() - asked < 300000)) return; asked = Date.now(); try { GC.boardRows = await c.rows(); GC.onBoard(); } catch (e) { asked = 0; } };
+/* each race is fetched at most every five minutes */
+let asked = {};
+GC.loadBoard = async (now, key = 'xp') => { const c = GC.cloud; if (!c || !c.rows || (!now && Date.now() - (asked[key] || 0) < 300000)) return; if (now) asked = {}; asked[key] = Date.now();
+  try { const b = await c.rows(key); if (GC.cloud !== c) return; if (now) GC.boards = {}; (GC.boards || (GC.boards = {}))[key] = b; GC.boardFail = false; } catch (e) { asked[key] = 0; GC.boardFail = true; } GC.onBoard(); };
 
 const face = '<svg viewBox="0 0 24 24" width="22" aria-hidden="true"><circle cx="12" cy="8" r="4.500" fill="currentColor"/><path d="M3.500 21q0-7 8.500-7t8.500 7z" fill="currentColor"/></svg>';
 GC.accountButton = b => { if (!b) return; b.hidden = A.state === 'none'; const on = A.state === 'in' && A.user, who = on && (A.user.displayName || A.user.email || '?'); b.className = on ? 'acc on' : 'acc'; b.setAttribute('aria-label', on ? 'My account' : 'Sign in'); if (on) b.textContent = who.trim()[0].toUpperCase(); else b.innerHTML = face + '<span>Sign in</span>'; };
