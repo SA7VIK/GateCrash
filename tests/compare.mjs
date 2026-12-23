@@ -2,6 +2,7 @@
      node tests/compare.mjs            against the last commit
      node tests/compare.mjs HEAD~3     against any commit
      --deep  also every topic with its four parts and all its lesson pages
+     --moments  also what comes after papers and sets, the empty site and every island untouched and cleared: slow, about 3 minutes more
      --only=text  only states whose name holds this text      --views=360x740p,1050x720,1250x745n  other windows (p: phone, n: night)
    Opens every state of tests/states.mjs in both versions side by side and compares each element: tag, words, place, size and look.
    Made for clean-ups, where nothing may change. After a change of the design it lists what the change touched. */
@@ -13,7 +14,7 @@ import { join } from 'node:path';
 import { ROOT, serve, chrome, pool } from './browser.mjs';
 import * as S from './states.mjs';
 
-const args = process.argv.slice(2), ref = args.find(a => !a.startsWith('--')) || 'HEAD', deep = args.includes('--deep'), only = args.find(a => a.startsWith('--only='))?.slice(7);
+const args = process.argv.slice(2), ref = args.find(a => !a.startsWith('--')) || 'HEAD', deep = args.includes('--deep'), moments = args.includes('--moments'), only = args.find(a => a.startsWith('--only='))?.slice(7);
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, maxBuffer: 1e9 });
 const old = await mkdtemp(join(tmpdir(), 'gatecrash-old-')); execFileSync('tar', ['-x', '-C', old], { input: git('archive', ref) });
 /* the working copy is copied too, so that work can go on while this runs */
@@ -37,7 +38,7 @@ const ids = list.map(x => x[0]), all = list.flatMap(x => x[1]);
 const base = [...S.pages, ...S.islands(ids), ...S.windows, ...S.papers, ...S.answers, ...S.topics(all.filter((_, i) => i % 9 === 0).map(t => t[0]))], wide = [...S.pages, ...S.islands(ids), ...S.windows], more = deep ? [...S.topics(all.map(t => t[0])), ...all.flatMap(([id, k]) => S.lessonPages(id, k))] : [];
 const asked = args.find(a => a.startsWith('--views='))?.slice(8).split(',').map(x => { const [w, h] = x.split('x').map(parseFloat); return { w, h, phone: x.includes('p'), dark: x.includes('n') }; });
 const views = asked || [{ w: 1250, h: 745 }, { w: 390, h: 844, phone: true }, { w: 1250, h: 745, dark: true }, { w: 1366, h: 640 }, { w: 820, h: 1100 }];
-const jobs = views.flatMap((v, k) => { const L = [...(k < 3 || asked ? base : wide), ...(k < 2 ? more : [])].filter(s => !only || s[0].includes(only)), size = 14; return Array.from({ length: Math.ceil(L.length / size) }, (_, i) => ({ v, L: L.slice(i * size, i * size + size) })); });
+const jobs = views.flatMap((v, k) => { const L = [...(k < 3 || asked ? base : wide), ...(k < 2 ? more : [])].filter(s => !only || s[0].includes(only)), size = 14; return [...Array.from({ length: Math.ceil(L.length / size) }, (_, i) => ({ v, L: L.slice(i * size, i * size + size) })), ...(moments && (k < 3 || asked) ? S.moments.filter(s => !only || s[0].includes(only)).map(s => ({ v, L: [s] })) : [])]; });
 await pool(jobs, +process.env.JOBS || 6, async ({ v, L }) => {
   const P = await Promise.all([A, B].map(async s => { const p = await (await C.page({ ...v, still: true })).open(s.url); await p.run(S.student); return p; }));
   /* looks twice before it calls something different: some windows open a moment late */

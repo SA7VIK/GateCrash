@@ -16,7 +16,7 @@
 /* the crew */
 .pgx-crew{color:#fff;--ink:#14284B}
 .pgx-ch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px}.pgx-ch h2{margin:0;font-size:23px;line-height:1.15}.pgx-ch h2 span{margin-left:8px;font:500 16px var(--body)}
-.pgx-crew .honours{margin:0;gap:4px 22px}.pgx-crew .honours li{column-gap:9px}.pgx-crew .honours b{font-size:15.5px;line-height:1.15}.pgx-crew .honours span{font-size:14px;line-height:1.2}.pgx-crew .honours li:not(.got) :is(b,span,svg){opacity:1;color:#fff}
+.pgx-crew .honours{margin:0;gap:4px 22px}.pgx-crew .honours li{column-gap:9px}.pgx-crew .honours b{font-size:15.5px;line-height:1.15}.pgx-crew .honours span{font-size:14px;line-height:1.2;opacity:.8}.pgx-crew .honours li:not(.got) :is(b,span,svg){opacity:1;color:#fff}
 .pgx-holes{list-style:none;margin:11px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;justify-items:center}
 .pgx-hole{position:relative;display:block;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;box-shadow:0 0 0 5px #C98F3A,0 0 0 8px #14284B;margin:8px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .15s}.pgx-hole .crewpic{width:clamp(44px,8.2vh,66px);height:auto}
 .pgx-hole:is(:hover,.on){transform:scale(1.09)}.pgx-hole.on{box-shadow:0 0 0 5px var(--yel),0 0 0 8px #14284B}

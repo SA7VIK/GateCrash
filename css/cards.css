@@ -43,8 +43,8 @@
 @media(max-width:380px){.rv-q .rv-f,.rv-a .rv-f{font-size:19px}}
 
 /* plan for today, on the map page */
-.today{padding-block:clamp(36px,5vw,60px)}
-.td-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px}
+.today{background:#fff;padding-block:clamp(36px,5vw,60px)}
+.td-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px}.td-head a{font-weight:600;text-underline-offset:4px}
 .td-list{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .td-list li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;gap:12px 14px;padding:20px;border:3px solid var(--ink);border-radius:18px;background:var(--soft)}
 .td-list li>.btn{grid-column:2;justify-self:start}.td-pic{grid-row:1/3;padding-top:2px}.td-list h3{font-size:21px;margin-bottom:6px}.td-list p{font-size:17px;line-height:1.45}
@@ -59,7 +59,7 @@
 @media(max-width:620px){.fc-bar{grid-column:2}}
 
 /* mistake book */
-.mk-count{font-weight:600}
+.mk-count{font-weight:600;padding-bottom:20px}
 .mk-sub{border-radius:14px}
 .mk-sub summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer}.mk-sub summary b{font-family:var(--disp)}
 .mk-sub ul{list-style:none;padding:0 18px 8px;margin:0}.mk-sub li{padding:12px 0;border-top:2px solid #D4DCE6}.mk-sub li p+p{margin-top:4px}
@@ -97,7 +97,7 @@
 [data-isle=ga] .yard .back,[data-isle=ga] .quest-top .back{color:#fff}
 [data-isle=ga] .plate{color:var(--ink)}[data-isle=ga] .yard :focus-visible,[data-isle=ga] .quest-top :focus-visible{outline-color:#FFC72C}
 [data-isle=ga] .stages button{background:#7E2468}[data-isle=ga] .stages button:hover{background:#9A3382}
-[data-isle=ga] .pic,[data-isle=ga] .ex{background:#FBEAF4}[data-isle=ga] .boss{background:#F7D3EA}[data-isle=ga] .boss svg{background:#FFE9B8}[data-isle=ga] .stamped{background:#7E2468}
+[data-isle=ga] .pic,[data-isle=ga] .ex{background:#FBEAF4}[data-isle=ga] .boss{background:#F7D3EA}[data-isle=ga] .stamped{background:#7E2468}
 [data-isle=ga] .rounds i{width:24px;height:18px;border-radius:2px 2px 12px 12px;border:3px solid var(--ink);background:#fff}[data-isle=ga] .rounds .done{background:var(--ok)}[data-isle=ga] .rounds .now{background:#FFC72C}
 [data-isle=ga] sup,[data-isle=ga] sub{line-height:0;font-size:.72em}[data-isle=ga] .q .fig{max-width:440px}
 .bunting{margin-top:20px;height:56px}.bunting svg{width:100%;height:56px;display:block}

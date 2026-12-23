@@ -42,12 +42,27 @@ html[data-theme=dark] .yd-back{--sea:#1A5F86;--deep:#0C2443;border-color:#5D7FA8
 #app .tc-bars{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin-top:auto;padding:10px 0 0;font:500 14.5px/1.25 var(--body);color:#4A5A78}.tc-bars b{display:block;font:700 16px/1.25 var(--body);color:#14284B}.tc-bars .meter{height:7px;margin-top:4px;background:#14284b1f}.tc-bars .meter i{background:var(--ok)}
 #app .yd-topic .btn{justify-content:space-between;width:100%;min-height:46px;margin-top:12px}
 /* the exam and the two tiles */
-#app .yd-boss{display:flex;flex-direction:column;padding:0;border:4px solid var(--ink);border-radius:18px;overflow:hidden}
-#app .yd-pic{display:grid;place-items:center;overflow:hidden;border-bottom:4px solid var(--ink)}#app .yd-pic svg{flex:none;width:100%;border-radius:0}
-#app .yd-exam{padding:11px 17px 14px}#app .yd-exam h2{font-size:22px;line-height:1.12}#app .yd-exam p{margin:3px 0 0;max-width:none;font-size:16px;line-height:1.38}#app .yd-exam .row{margin-top:10px;gap:10px}#app .yd-exam .btn{margin:0}
+#app .yd-boss{--bz:47%;position:relative;display:grid;align-items:center;min-height:147px;padding:0;border:4px solid var(--ink);border-radius:18px}
+#app .yd-exam{position:relative;z-index:1;padding:10px 0 13px 15px;margin-right:var(--bz)}#app .yd-exam h2{font-size:21px;line-height:1.08}#app .yd-exam p{margin:4px 0 0;max-width:none;font-size:15.5px;line-height:1.32}#app .yd-exam .btn{margin:9px 0 0;padding-inline:14px;white-space:nowrap}
+#app .yd-exam .linky{display:inline;padding:0;font-size:inherit}
+/* the creatures (js/beasts.js). Each one climbs out of a hole in the card, on the right, as tall as the card; horns and feathers may stand out above it. The words keep their own room.
+   The eyes follow the pointer (--lx, --ly); at rest they look at the button */
+.bz{display:block;overflow:visible}.bz-rim{fill:#fff;stroke:#14284B;stroke-width:4;stroke-linejoin:round}html[data-theme=dark] .bz-rim{fill:#46618F}
+.bz-pu{transform:translate(calc(var(--lx,-.75)*var(--k)*1px),calc(var(--ly,.4)*var(--k)*1px));transition:transform .14s ease-out}
+.bz-in{transform-origin:104px 214px;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+#app .yd-pic{position:absolute;right:0;bottom:0;width:var(--bz);height:calc(100% + 12px);clip-path:inset(-30px 0 0 -30px round 0 0 14px 0);pointer-events:none}#app .yd-pic .bz{position:absolute;inset:0;width:100%;height:100%}
+.yd-boss:is(:hover,:focus-within) .bz-in{transform:translateY(-5px) rotate(-3deg) scale(1.05)}
+@keyframes bz-blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}@keyframes bz-out{from{transform:translateY(120px) scale(.8)}}
+@media(prefers-reduced-motion:no-preference){.bz-eye{animation:bz-blink 5.2s infinite}#app .yd-pic .bz-wild .bz-in{animation:bz-out .6s .15s cubic-bezier(.3,1.4,.5,1) backwards}}
+@media(prefers-reduced-motion:reduce){.bz-in,.bz-pu{transition:none}}
+/* it also watches the exam from the bar, stands beside the result, and shows itself in the window that says the exam is open (js/boss.js, js/lesson.js) */
+.xm-bz{flex:none;align-self:flex-end;width:92px;height:99px;margin:-12px -6px -26px 0}.xm-bz .bz,.xr-bz .bz{width:100%;height:100%}@media(max-width:700px){.xm-bz{display:none}}
+.xr{position:relative}.xr-bz{position:absolute;right:clamp(16px,6vw,90px);bottom:-26px;width:214px;height:calc(100% + 26px);max-height:230px;pointer-events:none}@media(min-width:701px){.xr>:not(.xr-bz){max-width:calc(100% - 300px)}}
+@media(max-width:700px){.xr-bz{right:8px;width:112px;height:122px}.xr .row{padding-right:104px}}
+.stamped .bz{width:auto;height:230px;margin:0 auto}
 #app .yd-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#app .yd-tile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;min-height:68px;padding:7px 11px 7px 10px;border:4px solid var(--ink);border-radius:16px;background:#fff;color:#14284B;font:500 14.5px/1.25 var(--body);text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s}
-#app .yd-tile>svg{grid-row:1/3;width:40px;height:auto;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}#app .yd-tile b{align-self:end;font:800 16.5px/1.08 var(--disp)}#app .yd-tile span{align-self:start;margin-top:3px}
+#app .yd-tile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px;align-items:center;min-height:68px;padding:7px 8px 7px 9px;border:4px solid var(--ink);border-radius:16px;background:#fff;color:#14284B;font:500 14.5px/1.25 var(--body);text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s}
+#app .yd-tile>svg{grid-row:1/3;width:36px;height:auto;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}#app .yd-tile b{align-self:end;font:800 16.5px/1.08 var(--disp)}#app .yd-tile span{align-self:start;margin-top:3px}
 #app .yd-tile:hover{transform:translateY(-3px)}#app .yd-tile:hover>svg{transform:rotate(-8deg) scale(1.1)}#app .yd-trial.open{background:#FFE79A}
 
 /* what every topic of a scene shows */
@@ -146,22 +161,23 @@ html[data-theme=dark] .yd-back{--sea:#1A5F86;--deep:#0C2443;border-color:#5D7FA8
   body:has(#app>.yd){height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}body:has(#app>.yd)>:not(#app){flex:none}body:has(#app>.yd)>#app{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
   #app>.yd{flex:1 1 0;min-height:0}#app .yd-one{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr)}
   #app .yd-scene{min-height:0;container-type:size}#app .yd-scene ol,#app .yd-scene .floors ol,#app .yd-scene ol.storeys{grid-auto-rows:minmax(0,1fr)}#app .yd-side{min-height:0}
-  #app .yd-topic,#app .yd-tiles{flex:none}#app .yd-boss{flex:0 1 auto;min-height:0}#app .yd-side{container:side/inline-size}#app .yd-pic{flex:1 1 230px;min-height:0;max-height:calc(68cqw - 8px)}#app .yd-exam{flex:none}
+  #app .yd-topic,#app .yd-tiles{flex:none}#app .yd-boss{flex:0 1 230px}#app .yd-exam .linky{min-height:0;margin:0}
   /* where the ground is high, the column at the side stands on it */
-  #app .yd:has(.sky,.town) .yd-side{margin-bottom:calc(30px - var(--gh))}#app .yd:has(.point) .yd-side{margin-bottom:-44px}#app .yd:has(.theatre) .yd-side{margin-bottom:-34px}
+  #app .yd:has(.stackyard,.bazaar,.hotel,.library,.tower) .yd-side{margin-bottom:-14px}#app .yd:has(.sky,.town) .yd-side{margin-bottom:calc(30px - var(--gh))}#app .yd:has(.point) .yd-side{margin-bottom:-44px}#app .yd:has(.theatre) .yd-side{margin-bottom:-34px}
 }
 /* tablets: the card, then the scene over the whole width, then the exam and the tiles */
 @media(min-width:701px) and (max-width:999px){
   #app .yd-one{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"top plate" "card card" "scene scene" "boss tiles";grid-template-rows:none}#app .yd-side{display:contents}
   #app .yd-topic{grid-area:card;height:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:0 26px;align-items:center}#app .yd-topic>:is(.tc-k,h2,.tc-tag){grid-column:1}#app .tc-bars{grid-area:1/2/4/3;margin:0;padding:0}#app .yd-topic .btn{grid-area:1/3/4/4;margin:0;min-width:150px}
   #app .yd-scene .stage3{flex:none}#app .yd-scene ol.acts{height:auto}#app .yd-scene .booth{flex:none;height:128px}
-  #app .yd-boss{grid-area:boss;flex-direction:row}#app .yd-pic{flex:0 0 42%;border:0;border-right:4px solid var(--ink)}#app .yd-pic svg{width:auto;height:100%;min-height:130px}#app .yd-exam{align-self:center}#app .yd-tiles{grid-area:tiles}
+  #app .yd-boss{grid-area:boss;min-height:190px}#app .yd-tiles{grid-area:tiles;align-content:center}
 }
-/* small laptops: the story line goes, the boss stands beside his words */
+@media(min-width:1000px) and (max-height:760px){#app .yd-exam{padding:6px 0 9px 13px}#app .yd-exam h2{font-size:19px}#app .yd-exam p{margin-top:2px;font-size:15px;line-height:1.25}}
+/* small laptops: the story line goes */
 @media(min-width:1000px) and (min-height:600px) and (max-height:700px){
   #app .yd{padding-top:12px}#app .yd-one{row-gap:12px}#app .yd .lead{display:none}#app .yd .yard-top h1{font-size:34px}#app .yd .yard-top{align-self:center}#app .yd .plate div{padding:4px 14px 3px}
-  #app .yd-side{gap:10px}#app .yd-topic{height:232px;padding-block:7px 12px}#app .yd-topic h2{font-size:21px}#app .tc-tag{font-size:15.5px}#app .yd-topic .btn{min-height:44px;margin-top:10px;padding-block:5px}
-  #app .yd-boss{flex-direction:row;flex:1 1 110px;min-height:104px;max-height:170px}#app .yd-pic{flex:0 0 112px;max-height:none;border:0;border-right:4px solid var(--ink)}#app .yd-pic svg{width:auto;height:100%;min-height:140px}#app .yd-exam{flex:1;align-self:center;padding:7px 13px 9px}#app .yd-exam h2{font-size:20px}#app .yd-exam p{font-size:15px;line-height:1.3}#app .yd-tile{min-height:66px;padding-block:6px}
+  #app .yd-side{gap:8px}#app .yd-topic{height:224px;padding-block:6px 10px}#app .yd-topic h2{font-size:21px}#app .tc-tag{font-size:15.5px}#app .yd-topic .btn{min-height:44px;margin-top:10px;padding-block:5px}
+  #app .yd-exam .btn{min-height:40px;margin-top:6px}#app .yd-tile{min-height:66px;padding-block:6px}
   #app .yd-scene .ttl{font-size:17.5px}#app .box{padding-top:11px}#app .stall{padding-top:31px}#app .stall::before{height:36px}#app .stall .num{bottom:1px;width:25px;height:25px;font-size:15px}#app .yd-scene ol.bazaar{gap:18px 22px}
   #app .yd-scene .pits li:nth-child(n){padding-top:50px}#app .stop{top:24px}#app .pit{padding:6px 13px 7px}#app .pit>svg{width:58px;height:24px}
   #app .works{--lh:76px}#app .label{padding-block:6px 7px}#app .yd:has(.theatre){--gh:58px;--pb:44px;--bh:86px;padding-top:26px}#app .board3{padding-block:6px}
@@ -169,6 +185,9 @@ html[data-theme=dark] .yd-back{--sea:#1A5F86;--deep:#0C2443;border-color:#5D7FA8
   #app .yd:has(.point){--gh:64px;--pb:40px}#app .yd-scene ol.flags{gap:12px 28px}#app .cloth{height:44px}#app .word{padding-block:5px 6px}#app .yd:has(.point) .yd-side{margin-bottom:-20px}
   #app .plate2{margin:7px 9px;padding-block:4px 5px}#app .floors{padding-block:9px 11px}#app .yd-scene .floors ol{row-gap:8px}#app .slabs li .slab.slab{padding-block:9px 7px}#app .hface .door{height:24px}
 }
+
+/* the lowest windows: the topic card gives up its tag line, the tiles their pictures */
+@media(min-width:1000px) and (min-height:600px) and (max-height:632px){#app .yd-topic{height:202px}#app .tc-tag,#app .yd-tile>svg{display:none}#app .yd-tile{display:block;min-height:0}#app .yd-tile b{display:block}}
 
 /* ---------- phones: the card first, then every topic as one low row with its drawing ---------- */
 @media(max-width:700px){
@@ -207,10 +226,10 @@ html[data-theme=dark] .yd-back{--sea:#1A5F86;--deep:#0C2443;border-color:#5D7FA8
   /* Observatory */
   #app .yd:has(.sky){--gh:104px}#app .sky{width:100%;margin:0}#app .astrs li:nth-child(n){margin:0}#app .astr{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:1px 0;text-align:left}#app .lens{width:92px;height:56px;border-radius:0}#app .lens svg{height:100%}#app .astr.nextup .lens{width:64px;height:64px;margin:0 auto;border:5px solid #E8A400;border-radius:50%;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink)}#app .astr .foot{flex-direction:column;align-items:flex-end;gap:2px}
   /* the exam and the tiles */
-  #app .yd-boss{flex-direction:row;min-height:124px}#app .yd-pic{flex:0 0 116px;border:0;border-right:4px solid var(--ink)}#app .yd-pic svg{width:auto;height:100%;min-height:160px}#app .yd-exam{flex:1;align-self:center;padding:10px 14px 12px}#app .yd-exam h2{font-size:21px}
+  #app .yd-boss{min-height:176px}#app .yd-exam{padding-left:16px}#app .yd-exam h2{font-size:22px}#app .yd-exam p{font-size:16.5px}
   #app .yd-tiles{gap:10px}#app .yd-tile{padding-inline:9px}
 }
-@media(max-width:340px){#app .booth{flex-basis:60px}#app .board3{padding-inline:8px;gap:0 5px}#app .yd .plate dt{font-size:13.5px}#app .yd .plate dd{font-size:16px;white-space:nowrap}#app .yd .plate div{gap:5px;padding-inline:5px}}
+@media(max-width:340px){#app .yd-exam{padding-left:12px}#app .yd-exam h2{font-size:19px}#app .yd-exam p{font-size:15px}#app .yd-exam .btn{padding-inline:9px;font-size:15.5px}#app .booth{flex-basis:60px}#app .board3{padding-inline:8px;gap:0 5px}#app .yd .plate dt{font-size:13.5px}#app .yd .plate dd{font-size:16px;white-space:nowrap}#app .yd .plate div{gap:5px;padding-inline:5px}}
 
 /* ---------- the doodles, and titles that stay in their frames ---------- */
 #app .yd-scene{position:relative}
@@ -233,7 +252,7 @@ html[data-theme=dark] .yd-back{--sea:#1A5F86;--deep:#0C2443;border-color:#5D7FA8
   #app .stage3{position:relative}#app .acts{position:relative;z-index:1}#app .drape{z-index:2}#app .nextup .beam{opacity:.25;background:linear-gradient(#ffe39a59,#ffe39a1f)}#app .act.on .booth svg{filter:none}#app .act:hover .beam{opacity:.25}
   .homeowl{display:none}
   /* what a cleared topic shows without words leaves the room to the title */
-  #app :is(.hut.gold,.act.encore,.storey.bright) .st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#app .stall .stamp{bottom:7px;padding:3px 9px 1px;font-size:15px;transform:rotate(-3deg)}#app .stall:not(:has(.hot)) .stamp{left:14px}#app .stall:has(.stamp) .foot{visibility:visible}#app .stall:has(.stamp) .meter{visibility:hidden}
+  #app :is(.hut.gold,.act.encore,.storey.bright) .st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#app .stall .stamp{bottom:7px;left:44px;padding:3px 9px 1px;font-size:15px;transform:rotate(-3deg)}#app .stall:not(:has(.hot)) .stamp{left:14px}#app .stall:has(.stamp) .foot{visibility:visible}#app .stall:has(.stamp) .meter{visibility:hidden}
   /* the frame decides, not the text */
   #app .plaque{flex:1 1 0;min-height:0}#app .hface{min-height:0}
 }

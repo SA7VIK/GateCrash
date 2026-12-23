@@ -1,4 +1,4 @@
-/* Steamworks scene: machines on a conveyor belt with working pressure gauges, a parcel that rides to the machine you point at, and the Old Boiler */
+/* Steamworks scene: machines on a conveyor belt with working pressure gauges, and a parcel that rides to the machine you point at */
 {
 const { $, $$, C, T, gear, dial } = GC, B = '#E3A63A', S = '#FFF3DC', I = '#3C4A63', N = `stroke="${C.navy}" stroke-width="4" stroke-linejoin="round"`;
 /* what stands on top of each machine, drawn in a 130 x 110 space */
@@ -20,14 +20,6 @@ GC.content.coa.theme = {
     <li><div class="mach room"><svg class="mach-pic" viewBox="0 0 260 178" aria-hidden="true"><path d="M30 178v-108q0-62 100-62t100 62v108z" fill="${I}" ${N}/><path d="M58 178v-92q0-40 72-40t72 40v92z" fill="${n >= 6 ? C.org : '#1B2740'}" ${N}/>${n >= 6 ? `<path d="M130 172q-44-16-22-58 4 18 14 18-2-28 14-44 4 24 18 36 10 10 8 24-6 22-32 24z" fill="${C.yel}"/>` : `${[84, 107, 130, 153, 176].map(x => `<path d="M${x} 178v-${124 - Math.abs(130 - x) * .5}" stroke="${B}" stroke-width="7"/>`).join('')}<rect x="112" y="112" width="36" height="32" rx="5" fill="${B}" ${N}/><path d="M119 112v-8q0-11 11-11t11 11v8" fill="none" stroke="${C.navy}" stroke-width="5"/>`}</svg><span class="label"><span class="ttl">Boiler room</span><span class="sub">${n >= 6 ? 'The door is open. Someone is waiting below.' : `Opens when 6 machines are running.`}</span></span></div></li></ol><i class="parcel" aria-hidden="true"></i></div>`; },
   after: app => { const box = $('.works', app), par = $('.parcel', app), ms = $$('a.mach', app); let at = Math.max(0, ms.findIndex(m => m.classList.contains('up')));
     const put = () => { if (!box.isConnected) return ro.disconnect(); const b = box.getBoundingClientRect(), r = $('.mach-pic', ms[at]).getBoundingClientRect(); par.style.transform = `translate(${r.left - b.left + r.width / 2 - 23}px,${r.bottom - b.top - 1}px)`; };
-    const ro = new ResizeObserver(put); ro.observe(box); ms.forEach((m, i) => m.onpointerenter = m.onfocus = () => { at = i; put(); }); put(); },
-  bossPic: won => GC.fig(440, 300, 'The Old Boiler: a huge round boiler with gauges for eyes and a moustache of pipes', `
-  <rect width="440" height="300" fill="#7A2F1E"/>${Array.from({ length: 8 }, (_, r) => `<path d="M0 ${r * 38}h440${Array.from({ length: 7 }, (_, i) => `M${i * 76 + (r % 2) * 38} ${r * 38}v38`).join('')}" stroke="#5E2216" stroke-width="4" fill="none"/>`).join('')}
-  <path d="M0 264h440v36h-440z" fill="${I}"/><path d="M60 70v-70h34v90zM346 90v-90h34v70z" fill="${I}" ${N}/><path d="M52 58h50v14h-50zM338 58h50v14h-50z" fill="${B}" ${N}/>
-  <path d="M84 270q-14-210 136-210t136 210z" fill="#C2602F" ${N}/><path d="M110 250q-8-164 84-176-54 40-44 176z" fill="#fff" opacity=".16"/><path d="M88 206q132 24 264 0v22q-132 24-264 0z" fill="${B}" ${N}/>${Array.from({ length: 9 }, (_, i) => `<circle cx="${104 + i * 29}" cy="${219 + 10 * Math.sin((i + .5) / 9 * Math.PI)}" r="4" fill="${C.navy}"/>`).join('')}
-  ${dial(172, 128, 38, won ? 88 : 12)}${dial(268, 128, 38, won ? 88 : 12)}${won ? '' : `<path d="M130 84l66 18M310 84l-66 18" stroke="${C.navy}" stroke-width="13" stroke-linecap="round"/>`}
-  ${gear(220, 158, 17, B)}<path d="M220 184q-22-12-48 2t-46-4q10 28 46 26 34-2 48-18 14 16 48 18 36 2 46-26-20 18-46 4t-48-2z" fill="${I}" ${N}/>
-  <path d="M172 290v-34q0-16 48-16t48 16v34z" fill="#1B2740" ${N}/><path d="${won ? 'M184 262q36 26 72 0' : 'M184 276q36-18 72 0'}" stroke="${C.org}" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <path d="M206 62v-22h28v22z" fill="${B}" ${N}/><path d="M196 34h48v10h-48z" fill="${C.red}" ${N}/>${won ? `<path d="M210 26q-10-8 0-16M230 26q10-8 0-16" stroke="${S}" stroke-width="7" fill="none" stroke-linecap="round"/>` : `<path d="M206 28q-26-8-18-24M220 26v-24M234 28q26-8 18-24" stroke="${S}" stroke-width="10" fill="none" stroke-linecap="round"/>`}`)
+    const ro = new ResizeObserver(put); ro.observe(box); ms.forEach((m, i) => m.onpointerenter = m.onfocus = () => { at = i; put(); }); put(); }
 };
 }

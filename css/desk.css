@@ -80,9 +80,9 @@ html[data-theme=dark] .qz-setlist button{border-color:#ffffff33}html[data-theme=
 
 /* wide screens: the side stands on the right, and all of it is in view with the question */
 @media(min-width:1100px){
-  .qz>.qz-f{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,35%,430px);column-gap:52px}
+  .qz>.qz-f{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,35%,430px);grid-template-rows:1fr auto;column-gap:52px}
   .qz>.qz-f>.qz-q{grid-area:1/1}.qz>.qz-f>.qz-go{grid-area:2/1}
-  .qz>.qz-f>.qz-side{grid-area:1/2/3/3;display:flex;flex-direction:column;top:80px}
+  .qz>.qz-f>.qz-side{grid-area:1/2/3/3;display:flex;flex-direction:column;position:sticky;top:80px;align-self:start;max-height:calc(100vh - max(80px,var(--qt,200px)) - 16px)}
   .qz>.qz-f>.qz-side .qz-nav{flex:none}
   .qz>.qz-f>.qz-side .qz-a{margin:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
   .qz>.qz-f>.qz-side .qz-a:not(:empty){margin-top:20px;padding:0 6px 6px 22px;border-left:6px solid var(--f)}

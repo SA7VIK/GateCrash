@@ -1,7 +1,6 @@
-/* Grand Hotel scene: eight rooms around a lift shaft, a lift that rides to the room you point at, windows that light up, and the Inspector */
+/* Grand Hotel scene: eight rooms around a lift shaft, a lift that rides to the room you point at, and windows that light up */
 {
 const { $, $$, C, T, guest, door, blk } = GC, G = '#E9B44C', P = '#6B2346', W = '#FFF3DC', N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`;
-const star = (x, y, r, f) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .42 : r; return `${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }).join('L')}z" fill="${f}" ${N}/>`;
 const cart = (x, d, f) => `<path d="M${x} 102h58" stroke="${C.navy}" stroke-width="5"/><circle cx="${x + 12}" cy="107" r="5" fill="${G}" ${N}/><circle cx="${x + 46}" cy="107" r="5" fill="${G}" ${N}/>${blk(x + 5, 74, 24, 26, '', f)}${blk(x + 31, 80, 23, 20, '', G)}`;
 /* what you see through each window, drawn in a 260 x 116 space */
 const view = {
@@ -24,12 +23,6 @@ GC.content.os.theme = {
     <div class="floors"><div class="shaft" aria-hidden="true"><i class="cab"></i></div><ol>${L.map(({ t, i, p, done, next }) => `<li><a class="suite${done ? ' lit' : next ? ' nextup' : ''}" href="#${t.id}">${suite(t)}<span class="plate-os"><span class="nr">${i + 1}</span><span><span class="ttl">${t.name}</span><span class="sub">${t.tag}</span><span class="foot">${t.hot ? '<em class="hot">Asked often</em>' : '<em class="lite">Good to know</em>'}<span class="st">${done ? 'Lights on' : next ? 'Next up' : p.pct + '%'}</span></span></span></span></a></li>`).join('')}</ol></div></div>`; },
   after: app => { const box = $('.shaft', app), cab = $('.cab', app), L = $$('.suite', app); let at = Math.max(0, L.findIndex(m => m.classList.contains('nextup')));
     const put = () => { if (!box.isConnected) return ro.disconnect(); const b = box.getBoundingClientRect(), r = $('.pane', L[at]).getBoundingClientRect(); cab.style.transform = `translateY(${r.bottom - b.top - cab.offsetHeight}px)`; };
-    const ro = new ResizeObserver(put); ro.observe(box); L.forEach((m, i) => m.onpointerenter = m.onfocus = () => { at = i; put(); }); put(); },
-  bossPic: won => GC.fig(440, 300, 'The Inspector: a strict owl in a suit with a monocle, holding a list with five stars', `
-  <rect width="440" height="300" fill="${P}"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${i * 44} 0h22v300h-22z" fill="#7D2E54"/>`).join('')}<path d="M0 258h440v42h-440z" fill="#8A5A2B"/><path d="M0 252h440v12h-440z" fill="${G}"/>
-  <path d="M92 300q-14-150 76-196h52q90 46 76 196z" fill="#8F6A4A" ${N}/><path d="M112 300q0-90 82-112 82 22 82 112z" fill="${C.navy}" ${N}/><path d="M160 196l34 84 34-84q-34-16-68 0z" fill="#fff" ${N}/><path d="M194 206l-26-14v28zM194 206l26-14v28z" fill="${C.red}" ${N}/><circle cx="194" cy="206" r="6" fill="${C.red}" ${N}/>${[232, 254, 276].map(y => `<circle cx="194" cy="${y}" r="4" fill="${C.navy}"/>`).join('')}
-  <path d="M104 64q-10-30 6-50 20 8 38 24 46-16 92 0 18-16 38-24 16 20 6 50 14 34-4 70-20 44-86 48-66-4-86-48-18-36-4-70z" fill="#A9825F" ${N}/><circle cx="152" cy="94" r="36" fill="${W}" ${N}/><circle cx="236" cy="94" r="36" fill="${W}" ${N}/><circle cx="156" cy="${won ? 96 : 100}" r="14" fill="${C.navy}"/><circle cx="232" cy="${won ? 96 : 100}" r="14" fill="${C.navy}"/><circle cx="161" cy="92" r="5" fill="#fff"/><circle cx="237" cy="92" r="5" fill="#fff"/>
-  ${won ? '<path d="M120 60q28-22 62-6M206 54q34-16 62 6" fill="none" stroke="#14284B" stroke-width="8" stroke-linecap="round"/>' : '<path d="M114 52l70 24M274 52l-70 24" stroke="#14284B" stroke-width="12" stroke-linecap="round"/>'}<circle cx="236" cy="94" r="40" fill="none" stroke="${G}" stroke-width="7"/><path d="M272 112q22 50-10 92" fill="none" stroke="${G}" stroke-width="4"/><path d="M194 106l-15 16 15 24 15-24z" fill="${C.org}" ${N}/>
-  <path d="M276 196q36 6 54-12l16 22q-34 34-72 26z" fill="#8F6A4A" ${N}/><g transform="rotate(7 358 150)"><rect x="308" y="52" width="102" height="196" rx="8" fill="${W}" ${N}/><path d="M338 44h42v18h-42z" fill="${G}" ${N}/>${[0, 1, 2, 3, 4].map(i => star(359, 84 + i * 33, 14, i < 4 || won ? C.yel : '#fff')).join('')}</g>`)
+    const ro = new ResizeObserver(put); ro.observe(box); L.forEach((m, i) => m.onpointerenter = m.onfocus = () => { at = i; put(); }); put(); }
 };
 }

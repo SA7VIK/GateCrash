@@ -1,4 +1,4 @@
-/* Speedway scene: a race track that runs past every topic, a car you drive by pointing, and the Champion */
+/* Speedway scene: a race track that runs past every topic, and a car you drive by pointing */
 {
 const { $, $$, C, T, car, chk } = GC;
 const top = f => `<g><path d="M-24-15h12v6h-12zM-24 9h12v6h-12zM10-15h12v6h-12zM10 9h12v6h-12z" fill="#14284B"/><path d="M-28-11h7v22h-7z" fill="#14284B"/><path d="M-24-7h14l8-3h12l18 6q6 4 0 8l-18 6h-12l-8-3h-14z" fill="${f}" stroke="#fff" stroke-width="2"/><circle cx="2" cy="0" r="5" fill="#fff"/></g>`;
@@ -18,16 +18,6 @@ GC.content.algo.theme = {
       const gap = tall ? 34 : 54; at = at.map(v => Math.max(tall ? 12 : 30, v - gap)); place(cur); };
     const place = s => { const a = path.getPointAtLength(s), z = path.getPointAtLength(s + 4); $('#me', svg)?.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(z.y - a.y, z.x - a.x) * 57.296}) scale(${path.getAttribute('stroke-width') < 50 ? .72 : 1})`); };
     drive = i => { cancelAnimationFrame(raf); const from = cur, to = at[i], ms = GC.calm ? 1 : Math.min(1500, 350 + Math.abs(to - from) * .7), t0 = performance.now(); const go = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; cur = from + (to - from) * e; if (box.isConnected) { place(cur); if (k < 1) raf = requestAnimationFrame(go); } }; raf = requestAnimationFrame(go); };
-    pits.forEach((p, i) => p.onpointerenter = p.onfocus = () => drive(i)); const ro = new ResizeObserver(() => { draw(); }); ro.observe(box); stopOld = () => ro.disconnect(); draw(); const n = pits.findIndex(p => p.classList.contains('up')); drive(n < 0 ? 8 : n); },
-  bossPic: won => GC.fig(440, 300, 'The Champion, a calm old tortoise in a racing helmet, sitting in a red car', `
-  <rect width="440" height="300" fill="#9ADBF0"/><path d="M0 60h440v84h-440z" fill="#27517F"/>${Array.from({ length: 44 }, (_, i) => `<circle cx="${12 + (i % 22) * 20}" cy="${84 + (i / 22 | 0) * 30}" r="8" fill="${['#FFE1A0', '#F2B98A', '#B9783F', '#8A4A1C'][i * 7 % 4]}"/>`).join('')}${chk(0, 44, 440, 18, 9)}
-  <path d="M0 144h440v60h-440z" fill="#5DBE6A"/><path d="M0 204h440v96h-440z" fill="#2B3350"/><path d="M0 204h440" stroke="#fff" stroke-width="10"/><path d="M0 204h440" stroke="#E23B1E" stroke-width="10" stroke-dasharray="30 30"/>
-  <path d="M84 206q4-110 98-110t100 110z" fill="#7A5A2B"/><path d="M100 204q6-92 82-92t84 92z" fill="#B9873F"/><path d="M182 112l-30 34 14 40h32l14-40zM152 146l-40 10M166 186l-12 18M212 146l40 10M198 186l12 18" fill="#8F6329" stroke="#7A5A2B" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M262 206q0-40 14-62h44q10 30 4 62z" fill="#7DB36B"/><path d="M262 118q0-50 50-50t52 48q0 34-34 36h-44q-24-4-24-34z" fill="#8FC77C"/>
-  <path d="M256 112q0-58 58-58 50 0 54 46h-40l-6 22-64 6z" fill="#FFC72C" stroke="#14284B" stroke-width="5"/><path d="M262 82q40-14 98-4" stroke="#E23B1E" stroke-width="11" fill="none"/>
-  <circle cx="338" cy="112" r="13" fill="#fff" stroke="#14284B" stroke-width="3"/><circle cx="342" cy="113" r="5.500" fill="#14284B"/>${won ? '' : '<path d="M322 98l32 4" stroke="#14284B" stroke-width="6" stroke-linecap="round"/>'}<path d="M330 ${won ? 134 : 138}q14 ${won ? 10 : -4} 28-${won ? 4 : 2}" stroke="#14284B" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M40 250q0-44 40-48l70-6 170 2q70 4 92 34v24h-372z" fill="#E23B1E"/><path d="M40 238h372v18h-372z" fill="#A3290F"/><rect x="182" y="208" width="52" height="40" rx="9" fill="#fff"/>${T(208, 238, '1', { s: 32, w: 800 })}<path d="M22 178h46v14h-16v40h-14v-40h-16z" fill="#14284B"/>
-  ${[112, 332].map(x => `<circle cx="${x}" cy="256" r="32" fill="#14284B"/><circle cx="${x}" cy="256" r="13" fill="#FFC72C"/>`).join('')}
-  ${won ? '<path d="M386 128h40v22q0 22-20 22t-20-22zM400 170h12v16h14v10h-40v-10h14z" fill="#FFC72C" stroke="#14284B" stroke-width="4"/>' : ''}`)
+    pits.forEach((p, i) => p.onpointerenter = p.onfocus = () => drive(i)); const ro = new ResizeObserver(() => { draw(); }); ro.observe(box); stopOld = () => ro.disconnect(); draw(); const n = pits.findIndex(p => p.classList.contains('up')); drive(n < 0 ? 8 : n); }
 };
 }

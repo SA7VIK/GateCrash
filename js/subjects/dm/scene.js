@@ -1,6 +1,6 @@
 /* The Standing Stones scene: nine carved stones on a green hill at sunrise, and some sheep. Cleared topics light up */
 {
-const { C, T } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red, GR = '#4F7F22', ST = '#B4BDB0', SD = '#8E9A8B';
+const { C } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red, GR = '#4F7F22', ST = '#B4BDB0', SD = '#8E9A8B';
 /* a sheep, standing at x, y (its feet). m: awake, asleep or glad */
 const sheep = GC.sheep = (x, y, o = {}) => { const k = o.k || 1, F = `stroke="${K}" stroke-width="${3 / k}" stroke-linejoin="round" stroke-linecap="round"`; return `<g transform="translate(${x} ${y}) scale(${o.flip ? -k : k} ${k})"><path d="M-17 0v-16M-7 0v-14M9 0v-14M18 0v-16" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M-30-22q-8-12 4-18 2-14 16-12 8-9 18-2 13-3 15 9 11 6 4 18 2 13-13 13-8 8-18 2-10 6-17-1-10 1-9-9z" fill="${W}" ${F}/><g class="nod"><path d="M22-50q-6-14 10-15 18-1 18 15-1 15-13 15-11-1-15-15z" fill="${K}"/><path d="M22-56l-10-5 4 11zM48-58l11-4-5 11z" fill="${K}" ${F}/>${o.m === 'glad' ? `<path d="M29-52q3-5 6 0M39-52q3-5 6 0" fill="none" stroke="${W}" stroke-width="2.4" stroke-linecap="round"/>` : o.m === 'asleep' ? `<path d="M29-52h6M39-52h6" stroke="${W}" stroke-width="2.4" stroke-linecap="round"/>` : `<circle cx="32" cy="-52" r="3.4" fill="${W}"/><circle cx="42" cy="-52" r="3.4" fill="${W}"/><circle cx="33" cy="-52" r="1.5" fill="${K}"/><circle cx="43" cy="-52" r="1.5" fill="${K}"/>`}</g></g>`; };
 /* the carvings, 200 x 110. f is the colour inside the lines */
@@ -28,16 +28,6 @@ GC.content.dm.theme = {
   ground: hill + '<i class="lawn"></i>',
   scene: L => `<div class="henge"><ol class="slabs">${L.map(stone).join('')}</ol></div>`,
   /* one sheep walks the circle: it waits at the stone that is next up, hops to any stone you point at or tab to, and grazes when it gets there */
-  after: app => GC.runner(app, { box: '-34 -70 96 72', svg: sheep(0, 0), w: .074, min: 46, max: 58, over: 34, at: (a, h) => { const r = a.closest('li').getBoundingClientRect(); return [r.right - 14, r.bottom - h + 2]; } }),
-  bossPic: won => GC.fig(440, 300, won ? 'The Old Stone Giant smiles. A sheep stands on its head' : 'The Old Stone Giant: a giant built from standing stones, with glowing eyes', `
-  <rect width="440" height="300" fill="${won ? '#CBE8E4' : '#223A4A'}"/>${won ? `<circle cx="360" cy="62" r="34" fill="${Y}" ${N}/>` : `<circle cx="366" cy="56" r="26" fill="#FFF3DC"/><circle cx="378" cy="48" r="23" fill="#223A4A"/>${[[40, 40], [92, 22], [70, 92], [412, 120], [318, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`).join('')}`}
-  <path d="M0 262q110-34 220-22t220 10v50H0z" fill="${won ? '#7BAF3A' : '#3E6234'}" ${N}/>
-  <path d="M150 284q-6-42 4-60h46q8 26 2 60zM238 284q-4-40 2-60h48q8 26 2 60z" fill="${SD}" stroke="${K}" stroke-width="4"/>
-  <path d="${won ? 'M112 134q-40-30-54-84 14-16 34-6 20 48 46 62zM328 134q40-30 54-84-14-16-34-6-20 48-46 62z' : 'M122 128q-56 30-54 104 16 14 36 4 6-58 42-76zM318 128q56 30 54 104-16 14-36 4-6-58-42-76z'}" fill="${SD}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M116 236q-12-82 12-122 92-22 184 0 24 40 12 122-100 16-208 0z" fill="${ST}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M138 128q-12-74 24-96 58-16 116 0 36 22 24 96-82 14-164 0z" fill="#C6CEC2" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M152 58q6-30 34-34-2 14 10 16 2-14 14-19 4 14 18 14 4-10 18-12-2 16 14 18-2-8 4-14 18 10 24 32-18 10-30 2-12 12-26 0-14 10-26-1-14 12-28 2-12 8-26-4z" fill="#7BAF3A" ${N}/>
-  ${won ? `<path d="M172 88q12-14 26 0M242 88q12-14 26 0" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M186 106q34 26 68 0z" fill="${K}"/>` : `<path d="M166 74l36 10M274 74l-36 10" stroke="${K}" stroke-width="8" stroke-linecap="round"/><g class="stare"><circle cx="186" cy="92" r="11" fill="${Y}" stroke="${K}" stroke-width="4"/><circle cx="254" cy="92" r="11" fill="${Y}" stroke="${K}" stroke-width="4"/></g><path d="M186 118h68" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`}
-  ${['∀', '∃', '∑'].map((t, i) => T(160 + i * 60, 196, t, { s: 40, f: won ? K : Y })).join('')}${won ? sheep(212, 42, { k: .5, m: 'glad' }) + sheep(60, 284, { m: 'glad', k: .9 }) + sheep(376, 288, { m: 'glad', flip: 1, k: .9 }) + bloom(120, 270, R) + bloom(312, 272, Y) : sheep(52, 284, { m: 'asleep', k: .8 })}${tuft(26, 292)}${tuft(404, 292)}`)
+  after: app => GC.runner(app, { box: '-34 -70 96 72', svg: sheep(0, 0), w: .074, min: 46, max: 58, over: 34, at: (a, h) => { const r = a.closest('li').getBoundingClientRect(); return [r.right - 14, r.bottom - h + 2]; } })
 };
 }

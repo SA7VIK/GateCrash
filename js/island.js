@@ -46,9 +46,9 @@ GC.subjectPage = (app, sub) => {
     <dl class="plate"><div><dt>Worth about</dt><dd>${Math.round(sub.avg)} marks</dd></div><div><dt>Cleared</dt><dd>${cleared} of ${c.topics.length}</dd></div></dl>
     <div class="yd-scene">${th.scene(L)}</div>
     <div class="yd-side"><section class="yd-topic" aria-label="About this topic"></section>
-      <section class="boss yd-boss ${ready ? 'ready' : ''}"><div class="yd-pic">${th.bossPic(won)}</div><div class="yd-exam"><h2>${th.exam}</h2>
-        ${ready ? `<p>${won ? 'You have the golden key.' : 'Ten questions in 15 minutes. 60% wins the golden key.'}${boss ? ` Best score: ${boss.best}%.` : ''}</p><div class="row"><a class="btn sm hot" href="#${sub.id}-boss">${won ? 'Take it again' : 'Start the exam'}</a>${won ? '<button class="btn sm" id="cert">Certificate</button>' : ''}</div>`
-          : `<p><b>${6 - cleared} more</b> cleared topic${6 - cleared > 1 ? 's' : ''} and ${th.unlock}.</p>`}</div></section>
+      <section class="boss yd-boss ${ready ? 'ready' : ''}"><div class="yd-exam"><h2>${th.exam}</h2>
+        ${ready ? `<p>${won ? `Golden key won, ${boss.best}%.<br><button type="button" class="linky" id="cert">Certificate</button>` : `10 questions, 15 min.<br>${boss ? `Best ${boss.best}%, 60% wins.` : '60% wins the key.'}`}</p><a class="btn sm hot" href="#${sub.id}-boss">${won ? 'Take it again' : 'Start the exam'}</a>`
+          : `<p><b>${6 - cleared} more</b> cleared topic${6 - cleared > 1 ? 's' : ''} and ${th.unlock}.</p>`}</div><div class="yd-pic">${GC.beast(sub.id, won ? 'tame' : ready ? 'wild' : 'hidden')}</div></section>
       <div class="yd-tiles">${GC.deckTile(sub)}${GC.trialTile(sub)}</div></div></div></section>`;
   /* a topic nobody has started shows no "0%" */
   const A = $$('.yd-scene li>a', app); A.forEach((a, i) => { if (!L[i].p.pct) a.classList.add('fresh'); });

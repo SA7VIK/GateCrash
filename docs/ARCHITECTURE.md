@@ -41,7 +41,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 | 95 scripts in one folder; `core.js` and `lesson.js` each held several unrelated things | Nobody could tell content from program | Content in `js/subjects/<id>/` and `js/cards/`, the program in `js/`, the two big scripts split by task |
 | Names on `GC` can be missing or set twice without an error | A lost name only shows when somebody opens that page | `tests/names.mjs` finds missing, double and unused names in 2 seconds |
 | 11 of the 12 programs that check the answers had stopped running, and nobody noticed | A wrong answer key could have gone online | Moved into the project, repaired, part of the tests |
-| No way to prove that a clean-up changed nothing | So nobody cleaned up | `tests/compare.mjs` compares every element of about 680 pages and moments, 1,340 more with `--deep` |
+| No way to prove that a clean-up changed nothing | So nobody cleaned up | `tests/compare.mjs` compares every element of about 680 pages, 1,340 more with `--deep`, and with `--moments` what comes after papers and sets, the empty site and every island untouched and cleared. The first clean-up was compared without those moments and lost some colours in them; `tests/run.mjs moments` now also checks that every word there can be read |
 | The vote counter did not know the questions of sets 2 and 3 | 824 questions showed up as bare codes | It reads the same list as the site |
 
 ## 4. Decisions and their price
