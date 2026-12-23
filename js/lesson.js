@@ -18,21 +18,34 @@ const checkClear = (t, sub) => { if (S().cleared[t.id] || !GC.tp(t).full) return
   setTimeout(() => { GC.earn(s => s.cleared[t.id] = Date.now(), 'Topic cleared'); GC.sfx('win'); GC.confetti(90);
     const th = c.theme; GC.dialog(`<div class="stamped">${th.clearPic(t)}</div><h2>${esc(t.name)} is cleared</h2><p>${th.clearLine(n, c.topics.length)} ${n >= 6 ? `${th.bossShort} is ready for you now.` : `Clear ${6 - n} more to open ${th.examThe}.`}</p>`, 'Keep going'); }, 900); };
 
-/* ================= subject page: each island brings its own scene in content.theme ================= */
+/* ================= subject page: the whole island in one look =================
+   content.theme brings the scene with every topic, and the ground that runs along the foot of the window. The scene names the topics and marks them (a star = asked often).
+   Everything else about a topic is on the card beside it, which follows the pointer and the Tab key. Then the exam, the formula cards and the trial.
+   On wide windows all of it fits the window exactly (css/style.css, "an island in one look"). The keys 1 to 9 open a topic, Enter opens the one on the card */
 GC.subjectPage = (app, sub) => {
-  const c = GC.content[sub.id], th = c.theme, s = S(), cleared = c.topics.filter(t => s.cleared[t.id]).length, won = s.boss[sub.id]?.won, next = c.topics.find(t => !s.cleared[t.id]);
-  app.innerHTML = `<section class="yard"><div class="wrap">
-    <div class="yard-top"><div><h1>${sub.place}</h1><p class="lead">${sub.name}. ${sub.line}</p></div>
-      <dl class="plate"><div><dt>Worth about</dt><dd>${Math.round(sub.avg)} marks</dd></div><div><dt>Cleared</dt><dd>${cleared} of ${c.topics.length}</dd></div></dl>${next ? `<a class="btn yd-go" href="#${next.id}">${cleared || GC.tp(next).cards ? 'Continue' : 'Start'}: ${next.name}</a>` : ''}</div>
-    ${th.scene(c.topics.map((t, i) => ({ t, i, p: GC.tp(t), done: !!s.cleared[t.id], next: t === next })))}</div></section>
-  ${GC.reviseLine(sub)}
-  <section class="boss ${cleared >= 6 ? 'ready' : ''}"><div class="wrap two-even"><div>${th.bossPic(won)}</div><div><h2>${th.exam}</h2><p>Ten mixed questions in fifteen minutes, marked exactly like GATE. Wrong MCQs lose a third of their marks. Score 60% to win the golden key, 300 XP and your certificate.</p>
-    ${cleared >= 6 || won ? `<a class="btn" href="#${sub.id}-boss">${won ? 'Take it again' : 'Start the exam'}</a>${s.boss[sub.id] ? `<p class="small">Best score so far: ${s.boss[sub.id].best}%</p>` : ''}${won ? `<button class="btn ghost" id="cert">See my certificate</button>` : ''}` : `<p class="lockline"><b>${6 - cleared} more</b> cleared topic${6 - cleared > 1 ? 's' : ''} and ${th.unlock}.</p>`}</div></div></section>`;
-  app.insertAdjacentHTML('beforeend', GC.trialBlock(sub));
+  const c = GC.content[sub.id], th = c.theme, s = S(), cleared = c.topics.filter(t => s.cleared[t.id]).length, boss = s.boss[sub.id], won = boss?.won, ready = cleared >= 6 || won, next = c.topics.find(t => !s.cleared[t.id]);
+  const L = c.topics.map((t, i) => ({ t, i, p: GC.tp(t), done: !!s.cleared[t.id], next: t === next }));
+  const about = ({ t, i, p, done, next }) => { const R = [['Learn', p.cards, t.cards.length], ['Examples', p.worked, t.worked.length], ['Questions', p.right, t.qs.length]];
+    return `<p class="tc-k">${done ? 'Cleared' : next ? 'Next up' : `Topic ${i + 1}`}${t.hot ? '<span><i class="tc-star"></i>Asked often</span>' : ''}</p><h2>${t.name}</h2><p class="tc-tag">${t.tag}</p>
+      <ul class="tc-bars">${R.map(([k, a, b]) => `<li>${k}<b>${a} of ${b}</b><span class="meter"><i style="width:${Math.min(100, a / b * 100)}%"></i></span></li>`).join('')}</ul>
+      <a class="btn" href="#${t.id}">${done ? 'Open again' : R.some(r => r[1]) ? 'Continue' : 'Start'}${GC.key('Enter')}</a>`; };
+  app.innerHTML = `<section class="yard yd">${th.ground ? `<div class="yd-ground" aria-hidden="true">${th.ground}</div>` : ''}<div class="wrap yd-one">
+    <div class="yard-top"><h1>${sub.place}</h1><p class="yd-name">${sub.name}</p><p class="lead">${sub.line}</p></div>
+    <dl class="plate"><div><dt>Worth about</dt><dd>${Math.round(sub.avg)} marks</dd></div><div><dt>Cleared</dt><dd>${cleared} of ${c.topics.length}</dd></div></dl>
+    <div class="yd-scene">${th.scene(L)}</div>
+    <div class="yd-side"><section class="yd-topic" aria-label="About this topic"></section>
+      <section class="boss yd-boss ${ready ? 'ready' : ''}"><div class="yd-pic">${th.bossPic(won)}</div><div class="yd-exam"><h2>${th.exam}</h2>
+        ${ready ? `<p>${won ? 'You have the golden key.' : 'Ten questions in 15 minutes. 60% wins the golden key.'}${boss ? ` Best score: ${boss.best}%.` : ''}</p><div class="row"><a class="btn sm hot" href="#${sub.id}-boss">${won ? 'Take it again' : 'Start the exam'}</a>${won ? '<button class="btn sm" id="cert">Certificate</button>' : ''}</div>`
+          : `<p><b>${6 - cleared} more</b> cleared topic${6 - cleared > 1 ? 's' : ''} and ${th.unlock}.</p>`}</div></section>
+      <div class="yd-tiles">${GC.deckTile(sub)}${GC.trialTile(sub)}</div></div></div></section>`;
+  /* a topic nobody has started shows no "0%" */
+  const A = $$('.yd-scene li>a', app); A.forEach((a, i) => { if (!L[i].p.pct) a.classList.add('fresh'); });
+  const card = $('.yd-topic', app); let on = -1; const show = i => { if (i === on || !L[i]) return; on = i; card.innerHTML = about(L[i]); A.forEach((a, k) => a.classList.toggle('on', k === i)); };
+  A.forEach((a, i) => { a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(i); }); a.addEventListener('focus', () => show(i)); }); show(Math.max(0, L.findIndex(x => x.next)));
   th.after && th.after(app);
-  $('#cert', app)?.addEventListener('click', () => certificate(sub));
+  $('#cert', app)?.addEventListener('click', () => certificate(sub)); $('[data-trial]', app)?.addEventListener('click', () => GC.trialInfo(sub));
   /* straight after a won exam: show the boss, now beaten, and let the picture pop once */
-  if (GC._justWon === sub.id) { GC._justWon = null; const b = $('.boss', app); b.classList.add('just-won'); requestAnimationFrame(() => b.scrollIntoView({ block: 'center', behavior: GC.calm ? 'auto' : 'smooth' })); }
+  if (GC._justWon === sub.id) { GC._justWon = null; const b = $('.boss', app); b.classList.add('just-won'); requestAnimationFrame(() => b.scrollIntoView({ block: 'nearest', behavior: GC.calm ? 'auto' : 'smooth' })); }
 };
 
 /* ================= a topic quest ================= */

@@ -110,6 +110,12 @@ A puzzle does not draw its own Next button: `GC.rounds` lights up the one in the
 
 The ring around a focused button (`--ring`) is for people who use the Tab key. After a click there is none. A chosen thing is yellow with a thicker border. Red means wrong, so nothing else is red.
 
+## An island page in one look
+
+`GC.subjectPage` in `js/lesson.js` puts the whole island into one picture that fills the window. The scene names the topics, marks the ones GATE asks often with a star, and shows progress once there is some. The card beside it tells the rest about one topic: it follows the pointer and the Tab key. The keys 1 to 9 open a topic, Enter opens the one on the card.
+
+A theme (`<id>-theme.js`) gives `scene(L)`, the drawing with one `<li><a>` per topic, and `ground`, the strip that runs along the foot of the window (street, sea, grass). `after(app)` moves the crane, the car or the lift. The sizes are in `css/style.css` under "an island in one look": tablets and up, wide windows, small laptops, phones. `--gh` is the height of the ground.
+
 ## Add a revision card
 
 Each card is one line in `js/cards-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» is the piece that gets hidden. `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. Two more fields can add sliders and say what the numbers give. The id starts with the topic, and it must never change. Add the same id to `js/cards-ask.js` with the full question and the reason.

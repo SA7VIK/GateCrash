@@ -25,14 +25,15 @@ GC.content.dm.theme = {
   exam: 'The riddle of the giant', examThe: 'the riddle of the giant', bossName: 'the Old Stone Giant', bossShort: 'The Old Stone Giant', unlock: 'the middle of the circle wakes up', winLine: 'You solved its last riddle. The giant laughs so loudly that the moss falls off, and then it lets the sheep climb on its head.', winBtn: 'Back to the stones',
   clearPic: t => GC.fig(300, 170, `${t.name}: the carving on the stone glows`, `<rect x="4" y="4" width="292" height="162" rx="8" fill="#CBE8E4" ${N}/><path d="M6 130q140-34 288 0v28q0 6-8 6H14q-8 0-8-8z" fill="#7BAF3A" ${N}/><path d="M58 150Q48 30 104 18q52-12 92 4 50 18 42 128z" fill="${ST}" ${N}/><g style="color:${K}"><svg x="78" y="30" width="144" height="84" viewBox="0 0 200 110">${RUNE[t.id](Y)}</svg></g>${tuft(50, 154)}${tuft(246, 156)}${bloom(268, 132, R)}${sheep(44, 158, { k: .62, m: 'glad' })}`),
   clearLine: (n, all) => `${n} of ${all} stones glow.`,
-  scene: L => `<div class="henge">${hill}<ol class="slabs">${L.map(stone).join('')}</ol></div>`,
+  ground: hill + '<i class="lawn"></i>',
+  scene: L => `<div class="henge"><ol class="slabs">${L.map(stone).join('')}</ol></div>`,
   /* one sheep walks the circle: it waits at the stone that is next up, hops to any stone you point at or tab to, and grazes when it gets there */
   after: app => {
     const box = $('.slabs', app), L = $$('.slabs li', app); if (!box || !L.length) return;
     const w = document.createElement('div'); w.className = 'walker'; w.setAttribute('aria-hidden', 'true');
     w.innerHTML = `<div class="w-flip"><svg viewBox="-34 -70 96 72">${sheep(0, 0)}</svg></div>`; box.append(w);
     let at = -1, x0 = 0, y0 = 0, done;
-    const spot = i => { const b = box.getBoundingClientRect(), r = L[i].getBoundingClientRect(); return [r.left - b.left + r.width * .5 - 34, r.bottom - b.top - 72]; };
+    const spot = i => { const b = box.getBoundingClientRect(), r = L[i].getBoundingClientRect(); return [r.left - b.left + (r.width > 170 && innerWidth > 700 ? r.width - 24 : r.width * .5 - 34), r.bottom - b.top - 72]; };
     const go = (i, now) => {
       if (!box.isConnected) return; const [x, y] = spot(i), d = Math.hypot(x - x0, y - y0);
       if (!now && Math.abs(x - x0) > 4) w.classList.toggle('left', x < x0);

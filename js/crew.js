@@ -47,13 +47,16 @@ GC.honours = [{ n: 6, name: 'Admiral of the Fleet' }, { n: 12, name: 'Gatekeeper
 GC.title = () => { const g = GC.golds(); let t = null; for (const h of GC.honours) if (g >= h.n) t = h.name; return t || GC.ranks[GC.rank()].name; };
 
 /* ---------- the block on each island page ---------- */
-GC.trialBlock = sub => { const c = GC.crew[sub.id], st = GC.trialState(sub.id), m = st.m;
-  if (!c || st.k === 'none') return '';
-  const pic = GC.crewPic(sub.id, 150, st.k === 'gold');
-  const body = st.k === 'gold' ? `<h2>Gold star</h2><p>You knew it a week later, from memory. ${esc(c.name)} the ${c.kind} sails with you now, and ${c.job}.</p><p class="small">Best trial: ${m.best} of ${LEN}.</p><a class="btn ghost" href="#${sub.id}-trial">Practise the trial again</a>`
-    : st.k === 'wait' ? `<h2>Mastery trial</h2><p>Ten questions from all over ${esc(sub.place)}, answered from memory. Get ${PASS} right for the gold star, ${STARXP} XP, and ${esc(c.name)} the ${c.kind} joins your crew.</p><p class="lockline">${m.best != null ? `Best so far: <b>${m.best} of ${LEN}</b>. ` : ''}It opens <b>${when(st.from)}</b>. ${m.best != null ? 'Read your mistake book until then.' : 'A week’s gap is the point: it checks what stays.'}</p>`
-    : `<h2>Mastery trial</h2><p>Ten questions from all over ${esc(sub.place)}, answered from memory. Get ${PASS} right for the gold star, ${STARXP} XP, and ${esc(c.name)} the ${c.kind} joins your crew.</p>${m.best != null ? `<p class="small">Best so far: ${m.best} of ${LEN}.</p>` : ''}<a class="btn" href="#${sub.id}-trial">Start the mastery trial</a><p class="small">Once you save your first answer, the try counts. A missed trial opens again ${AGAIN} days later.</p>`;
-  return `<section class="trial ${st.k}"><div class="wrap trial-in"><div class="trial-pic">${pic}</div><div>${body}</div></div></section>`; };
+GC.trialTile = sub => { const st = GC.trialState(sub.id), m = st.m; if (!GC.crew[sub.id]) return '';
+  return `<button class="yd-tile yd-trial ${st.k}" type="button" data-trial>${GC.crewPic(sub.id, 52, st.k === 'gold')}<b>${st.k === 'gold' ? 'Gold star' : 'Mastery trial'}</b><span>${{ gold: `Best trial ${m.best} of ${LEN}`, open: 'Open now', none: 'Still locked' }[st.k] || `Opens ${when(st.from)}`}</span></button>`; };
+/* what the trial is, and its button when it is open */
+GC.trialInfo = sub => { const c = GC.crew[sub.id], st = GC.trialState(sub.id), m = st.m, who = `${esc(c.name)} the ${c.kind}`, rule = `<p>Ten questions from all over ${esc(sub.place)}, answered from memory. Get ${PASS} right for the gold star, ${STARXP} XP, and ${who} joins your crew.</p>`, best = m.best != null ? `<p>Best so far: ${m.best} of ${LEN}.</p>` : '';
+  const go = t => `<a class="btn" href="#${sub.id}-trial">${t}</a>`;
+  const d = GC.dialog(`${GC.crewPic(sub.id, 110, st.k === 'gold')}<h2>${st.k === 'gold' ? 'Gold star' : 'Mastery trial'}</h2>${st.k === 'gold' ? `<p>You knew it a week later, from memory. ${who} sails with you now, and ${c.job}.</p><p>Best trial: ${m.best} of ${LEN}.</p>${go('Practise the trial again')}`
+    : st.k === 'open' ? `${rule}${best}<p>Once you save your first answer, the try counts. A missed trial opens again ${AGAIN} days later.</p>${go('Start the mastery trial')}`
+    : st.k === 'wait' ? `${rule}${best}<p>It opens <b>${when(st.from)}</b>. ${m.best != null ? 'Read your mistake book until then.' : 'A week’s gap is the point: it checks what stays.'}</p>`
+    : `${rule}<p>It opens a week after you win the exam. The gap is the point: it checks what stays.</p>`}`, 'Close');
+  d.addEventListener('click', e => { if (e.target.closest('a.btn')) d.close(); }); };
 
 /* ---------- the trial ---------- */
 GC.trialPage = (app, sub) => { const c = GC.content[sub.id], st = GC.trialState(sub.id), practice = st.k === 'gold', mate = GC.crew[sub.id];
