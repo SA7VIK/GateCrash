@@ -21,8 +21,9 @@ GC.initAccount = async () => {
   if (A.state !== 'wait') return;
   try { const f = await load(); f.u.onAuthStateChanged(f.auth, async user => {
     A.user = user; if (!user) { A.state = 'out'; GC.cloud = null; return show(); }
-    try { await GC.connect(adapter(f, user)); A.state = 'in'; note = ''; GC.remindCheck && GC.remindCheck(); if (box) { GC.toast('Welcome aboard', 'Your progress is saved to your account'); } }
-    catch (e) { A.state = 'in'; note = ''; GC.toast('Signed in, but not saving yet', 'Your progress is safe in this browser. Reload to try again'); }
+    try { await GC.connect(adapter(f, user)); A.state = 'in'; note = ''; GC.remindCheck && GC.remindCheck(); /* a new email account still has to read about its confirmation link, so its window stays open */
+      if (box && (user.emailVerified || user.providerData?.[0]?.providerId !== 'password')) { box.closest('dialog').close(); GC.toast('Welcome aboard', 'Your progress is saved to your account'); } }
+    catch (e) { A.state = 'in'; note = ''; if (!box) GC.toast('Signed in, but not saving yet', 'Your progress is safe in this browser. Reload to try again'); /* an open window says the same itself */ }
     show(); }); }
   catch (e) { F = null; A.state = 'down'; show(); }
 };
@@ -46,12 +47,12 @@ const inside = () => { const c = GC.cloud, u = A.user; return sure === 'del' ? `
   : `<h2>You are signed in</h2><p class="mail"></p><p>${c && c.failed ? 'The last save did not reach your account. It will try again by itself.' : c ? 'Your progress is saved to your account about once a minute, and when you leave the page.' : '<b>But your progress is not being saved to your account yet.</b> It is safe in this browser. Reload the page to try again.'}</p>${u.emailVerified || u.providerData?.[0]?.providerId !== 'password' ? '' : '<p class="small">A confirmation link was sent to your email. Open it, so that you can always get back in.</p>'}<div class="row"><button class="btn" data-out ${busy ? 'disabled' : ''}>${sure === 'out' ? 'Sign out anyway' : 'Sign out'}</button><button class="linky" data-sure="del">Delete my account</button></div>${c ? '<p class="small">Signing out clears your progress from this browser. It stays safe in your account.</p>' : ''}`; };
 const draw = () => { if (!box) return; const st = A.state, keep = box.querySelector('[name=mail]')?.value || '';
   box.innerHTML = st === 'in' ? inside() : st === 'wait' ? '<h2>One moment</h2><p>Opening the sign-in desk...</p>' : st === 'down' ? '<h2>Sign-in cannot be reached</h2><p>Check your internet connection, then reload the page. Your progress is still saved in this browser.</p>' : (st === 'off' ? '<p class="key">Only you see this, because you are on localhost. Sign-in starts working after you add your Firebase settings to js/config.js. The README has the steps.</p>' : '') + out();
-  if (note) { const p = document.createElement('p'); p.className = 'note'; p.setAttribute('role', 'alert'); p.textContent = note; box.append(p); }
+  if (note) { const p = document.createElement('p'); p.className = 'note'; p.setAttribute('role', 'alert'); p.textContent = note; const h = box.querySelector('h2'); h ? h.after(p) : box.prepend(p); const s = box.closest('.dlg'); if (s) s.scrollTop = 0; }
   const m = box.querySelector('.mail'); if (m) m.textContent = A.user.email || A.user.displayName || ''; const i = box.querySelector('[name=mail]'); if (i) i.value = keep; };
 const show = () => { draw(); GC.hud(); GC.onBoard && GC.onBoard(); };
 const run = async f => { if (busy) return; if (A.state === 'off') { note = 'Nothing was sent. Add your Firebase settings first.'; return draw(); } busy = true; note = ''; draw(); try { await f(await load()); } catch (e) { note = why(e); } busy = false; show(); };
 
-GC.accountDialog = () => { note = ''; sure = ''; mode = 'in'; const d = GC.dialog('<div id="account"></div>', '', () => { box = null; }); box = $('#account', d); draw();
+GC.accountDialog = () => { note = ''; sure = ''; mode = 'in'; const d = GC.dialog('<div id="account"></div>', '', () => { box = null; }); box = $('#account', d); draw(); const s = $('.dlg', d); s.tabIndex = -1; s.focus({ preventScroll: true });
   box.onsubmit = e => { e.preventDefault(); const mail = e.target.mail.value.trim(), pass = e.target.pass?.value; run(async f => {
     if (mode === 'reset') { try { await f.u.sendPasswordResetEmail(f.auth, mail); } catch (x) { if (!/user-not-found/.test(x.code)) throw x; } mode = 'in'; note = 'If that email has an account, a link is on its way. Look in your spam folder too.'; }
     else if (mode === 'new') { const c = await f.u.createUserWithEmailAndPassword(f.auth, mail, pass); f.u.sendEmailVerification(c.user).catch(() => {}); }

@@ -81,14 +81,14 @@ const session = (app, all) => { const st = S(), n0 = GC.dayN(), ids = GC.shuffle
     if (r === 'beat') return `<h3>Beaten! Three times right in a row</h3>${GC.whyView(q)}`;
     if (r === 'next') return `<h3>Right</h3>${GC.whyView(q)}<p class="small">It comes back once more, ${when(m.d)}.</p>`;
     if (r === 'early') return `<h3>Right</h3>${GC.whyView(q)}<p class="small">It was not due yet, so it still comes back as planned, ${when(m.d)}.</p>`;
-    return `${GC.whyView(q)}${back}<p class="small">It comes back tomorrow.</p>`; };
+    return `<h3 class="qz-v">Not quite</h3>${GC.whyView(q)}${back}<p class="small">It comes back tomorrow.</p>`; };
   const draw = focus => { if (i >= ids.length) { app.innerHTML = `<section class="quest-top mk-top pr-top"><div class="wrap"><a class="back" href="#mistakes">Back to the mistake book</a><h1>Done for now</h1></div></section><section class="quest"><div class="wrap mk-empty"><h2>${right} of ${ids.length} right${beat ? `, ${beat} beaten for good` : ''}</h2><p>${right === ids.length ? 'Every one of them. They will come back a little later, to make sure they stay.' : 'The ones you missed come back tomorrow. Read their lessons once before then.'}</p><div class="row"><a class="btn" href="#mistakes">Back to the mistake book</a><a class="btn ghost" href="#practice">All practice</a></div></div></section>`; scrollTo(0, 0); return; }
     const q = GC.qById(ids[i]), w = GC.qHome(q.id), done = res != null, ok = done && res !== 'again';
     app.innerHTML = `<section class="quest-top mk-top pr-top"><div class="wrap"><a class="back" href="#mistakes">Back to the mistake book</a><h1>Mistake book</h1><p class="mk-count">Question ${i + 1} of ${ids.length}. ${esc(w.s.name)}${w.t ? ', ' + esc(w.t.name) : ''}</p></div></section>
-      <section class="quest"><div class="wrap"><form class="sheet-q ${done ? (ok ? 'ok' : 'no') : ''}">${done ? GC.qMarked(q, v) : P.qBody(q, v, false, 'm-' + q.id)}<div class="res" aria-live="polite">${done ? say(q, res) : ''}</div><div class="row">${done ? `<button class="btn" type="button" data-n>${i === ids.length - 1 ? 'Finish' : 'Next question'}</button>` : '<button class="btn">Check my answer</button>'}</div></form></div></section>`;
-    if (focus) $('.row .btn', app)?.focus({ preventScroll: true }); };
+      <section class="quest"><div class="wrap"><div class="qz"><form class="sheet-q ${done ? (ok ? 'ok' : 'no') : ''}">${GC.qzParts(done ? GC.qMarked(q, v) : P.qBody(q, v, false, 'm-' + q.id), done ? say(q, res) : '', done ? `<button class="btn" type="button" data-n>${i === ids.length - 1 ? 'Finish' : 'Next question'}${GC.key('Enter')}</button>` : `<button class="btn">Check my answer${GC.key('Enter')}</button>${GC.qzHint(q)}`, done)}</form></div></div></section>`;
+    if (focus) { $('.qz-go .btn', app)?.focus({ preventScroll: true }); GC.qzShow($('.qz', app)); } };
   app.onsubmit = e => { e.preventDefault(); if (res != null) return; const q = GC.qById(ids[i]), x = P.readV(q, app); if (x == null) { const r = $('.res', app); r.innerHTML = `<p class="nudge">${q.t === 'nat' ? 'Type a number first.' : 'Choose an option first.'}</p>`; return; }
     v = x; const ok = GC.isRight(q, x); GC.answer(q, ok); res = GC.missTry(q.id, ok); if (ok) right++; if (res === 'beat') { beat++; GC.confetti(50); } GC.sfx(ok ? 'ok' : 'no'); draw(true); };
-  app.onclick = e => { if (e.target.closest('[data-n]')) { i++; res = null; v = null; GC.sfx('tap'); draw(); scrollTo(0, 0); } };
+  app.onclick = e => { if (e.target.closest('[data-n]')) { i++; res = null; v = null; GC.sfx('tap'); draw(); scrollTo(0, 0); GC.qzFit($('.qz', app) || app); if (GC.typing()) $('.nat input', app)?.focus({ preventScroll: true }); } };
   draw(); };
 }

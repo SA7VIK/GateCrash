@@ -85,7 +85,7 @@ Each island has three files:
 
 - `<id>.js`: lessons, solved examples, questions (`GC.content.<id> = { topics, bossQs }`)
 - `<id>-theme.js`: its scene, its boss and its wording (`GC.content.<id>.theme`)
-- `<id>-play.js`: its toys (`GC.toys`) and puzzles (`GC.play`, which call `win()`)
+- `<id>-play.js`: its toys (`GC.toys`) and puzzles (`GC.play`, which call `win()`). Puzzles with rounds use `GC.rounds` from `js/core.js`: a solved round stays on the screen until the student presses Next round
 
 ## Add an island
 

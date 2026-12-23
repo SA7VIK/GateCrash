@@ -86,7 +86,7 @@ code{font-family:var(--mono);font-size:.88em;background:#14284b14;padding:1px 6p
 .pager{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:30px}.dots{display:flex}.dots button{width:34px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}.dots button::before{content:"";width:16px;height:16px;border-radius:50%;border:3px solid var(--ink)}.dots .done::before{background:var(--yel)}.dots [aria-current]::before{background:var(--red);width:22px;height:22px}
 
 /* toys and puzzles */
-.toy>*+*{margin-top:14px}.two{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.tap{cursor:pointer;outline:0}.tap:hover{opacity:.86}.tap:focus-visible{outline:4px solid var(--red)}
+.toy>*+*,.rd>*+*{margin-top:14px}.two{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.tap{cursor:pointer;outline:0}.tap:hover{opacity:.86}.tap:focus-visible{outline:4px solid var(--red)}
 .say{font-size:18px;line-height:1.45;background:#fff;border-radius:12px;padding:12px 16px;min-height:58px;border:2px solid #14284b33}.say.good{background:#D8F3E4;border-color:var(--ok)}.say.bad{background:#FFE0D9;border-color:var(--red)}
 .lines{list-style:none;padding:10px;margin:0;background:var(--ink);border-radius:12px;color:#fff}.lines li{padding:3px 12px;border-radius:7px}.lines code{background:none;font-size:16px;padding:0}.lines .now{background:var(--yel);color:var(--ink)}.lines .past{opacity:.6}
 .out,.order{font-size:19px;line-height:1.5}.order b,.out b{font-weight:700}.code-hint code{font-size:15px}
@@ -1371,5 +1371,254 @@ html[data-theme=dark] .at-slow .chip{background:none;color:#E9EFFB;border-color:
 @media(min-width:701px){#find{margin-right:-10px}}
 .mx-top a.btn:not(.ghost){color:#14284B}.mx-top .score~.row{margin-top:18px}
 .px-time{min-height:0!important}
-@media(max-width:620px){body[data-solo="1"] #me{margin-left:auto}}
+body[data-solo="1"] #find+#me{margin-left:auto}
 html[data-theme=dark] .fi-out mark{background:#FFD65C;color:#14284B}
+
+/* ================= messages: a card that grows with its words, on top of any open window ================= */
+#toasts{inset:78px 0 auto;width:auto;height:auto;margin:0;padding:0 12px;border:0;background:none;color:inherit;overflow:visible;transform:none;grid-template-columns:minmax(0,1fr);justify-items:center}
+.toast{flex-wrap:wrap;justify-content:center;gap:0 12px;width:max-content;max-width:min(560px,100%);border-radius:22px;padding:9px 22px 8px;text-align:center;white-space:normal;line-height:1.35;box-shadow:0 0 0 2px #ffffff40,0 6px 20px #0000003d}
+.toast b{white-space:normal}
+
+/* ================= phones, second pass ================= */
+@media(min-width:701px){.nt{display:none!important}.pg-way,.hud-back,.yd-go{display:none!important}}
+@media(max-width:700px){.wt{display:none!important}}
+a,button,input,select,label,summary,[role=button],[role=tab]{touch-action:manipulation} /* quick taps never zoom the page */
+.hud-back[hidden]{display:none!important}
+.pm{display:none;width:52px;height:46px;flex:none;border:3px solid var(--ink);border-radius:10px;background:var(--paper);color:inherit;font:700 22px/1 var(--body);cursor:pointer}
+@media(pointer:coarse){.pm{display:inline-grid;place-items:center}}
+.px-nat:has(.pm){display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.px-nat input{flex:1 1 110px;min-width:0;max-width:220px}.px-nat .pm{height:54px}
+.px-frame{position:sticky;top:140px}.px-frame .px-pdf{position:relative;top:0}.px-frame .px-page{width:calc(100% * var(--z,1))}
+.px-zoom{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}
+.px-zoom button{width:46px;height:46px;border:3px solid #14284B;border-radius:50%;background:#fff;color:#14284B;font:700 26px/1 var(--body);cursor:pointer}.px-zoom button:disabled{opacity:.45;cursor:default}
+@media(max-width:1000px){.px-frame{position:relative;top:0}}
+
+/* the lesson bar: a strip of sea, your ship on a dotted route, a gold wake behind it */
+.pg-line{position:relative;display:block;height:4px;margin:0 17px;background:radial-gradient(circle,#14284B 1.6px,#0000 2px) 0 50%/9px 4px repeat-x}
+.pg-line i{position:absolute;left:0;top:0;width:var(--x);height:4px;border-radius:2px;background:#FFC72C;box-shadow:0 0 0 1.5px #14284B}
+.pg-line .boatpic{position:absolute;left:var(--x);bottom:-1px;width:36px;height:auto;transform:translateX(-50%)}
+.pg-line i{transition:width .5s cubic-bezier(.3,.7,.3,1)}.pg-line .boatpic{transition:left .5s cubic-bezier(.3,.7,.3,1)}
+@media(prefers-reduced-motion:reduce){.pg-line i,.pg-line .boatpic{transition:none}}
+.pg-list{list-style:none;padding:0}
+.pg-list button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:48px;padding:7px 10px;border:0;border-radius:12px;background:none;text-align:left;font-weight:600;line-height:1.3;cursor:pointer}
+.pg-list b{font:800 20px/1 var(--disp);padding-top:3px}
+.pg-list .done::after{content:"";width:8px;height:14px;margin-right:8px;border:solid var(--ok);border-width:0 4px 4px 0;transform:rotate(42deg) translate(-2px,-2px)}
+.pg-list [aria-current]{background:#FFE9A0;color:#14284B}
+
+@media(max-width:700px){
+  :root{--safe:env(safe-area-inset-bottom,0px);--bar:58px}
+  html{scroll-padding-top:70px}
+  .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+
+  /* top bar */
+  .bar{height:56px}
+  .hud-back{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0;min-height:44px;margin-left:-8px;color:#fff;text-decoration:none}
+  .hud-back svg{flex:none}
+  .hud-back b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px/1.2 var(--disp);padding-top:3px}
+  body[data-back="1"] :is(.logo,#hud .xp b,#hud #h-sub){display:none}
+  body[data-back="1"] :is(.quest-top,.rv-head) .back{display:none}
+  .me-btn{width:42px;height:42px}
+  .logo{min-height:44px}
+  body:has(.mx-bar,.exam-bar) #hud{position:relative}
+  body[data-bare="1"] .mainnav{display:none}
+  body[data-bare="1"]{padding-bottom:0}
+  /* while the keyboard is up, the bars get out of its way */
+  body:has(:is(input:not([type=radio],[type=checkbox],[type=range],[type=file]),textarea):focus) :is(.mainnav,.pager){display:none}
+
+  /* messages sit just under the top bar */
+  #toasts{top:64px}
+  .toast{padding:8px 18px 7px;border-radius:18px;font-size:16px}
+  .toast b{font-size:19px}
+
+  /* windows slide up from the bottom and scroll inside themselves */
+  dialog.gc-dlg{inset:auto 0 0;width:100vw;max-width:none;max-height:none;margin:0;padding:0;overflow:visible}
+  .gc-dlg .dlg{display:flex;flex-direction:column;max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;border-width:3px 0 0;border-radius:22px 22px 0 0;padding:22px 18px calc(24px + var(--safe));outline:0}
+  .gc-dlg .dlg>*{flex:none}
+  .gc-dlg .dlg>.x{order:-1;position:sticky;top:-10px;right:auto;align-self:flex-end;margin:-10px -6px -34px 0;z-index:3;border-radius:50%;background:#fff}
+  .gc-dlg .dlg>.x+*{margin-top:0}
+  .gc-dlg .dlg h2{padding-right:46px}
+  .gc-dlg .dlg>.btn{margin-left:0}
+  html[data-theme=dark] .gc-dlg .dlg>.x{background:#1B2946}
+
+  /* did this help? the question on the left, both answers always side by side on the right */
+  .fb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 8px}
+  .fb-q{margin:0;line-height:1.3;text-wrap:balance}
+  .fb-b{min-height:44px;padding:6px 14px}
+  .fb-why{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fb-why .chip{min-height:44px;padding:6px 8px;font-size:14.5px}
+
+  /* page tops: less header, more page */
+  .quest-top{padding-top:12px}
+  .quest-top h1{font-size:28px;margin-bottom:12px}
+  [data-isle=toc] .quest-top{padding-top:44px}
+  .quest-top.pr-top h1{font-size:30px;margin:10px 0 0}
+  .quest-top.pr-top .lead{font-size:16.5px;line-height:1.45;margin:6px 0 0}
+  .quest-top.pr-top{padding-bottom:20px}
+  .quest-top.pr-top .score{font-size:52px;margin-top:4px}
+  .mk-count{padding-bottom:0;font-size:16px;margin-top:4px}
+  .mk-fig.figures{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+  .mk-fig.figures b{font-size:34px}.mk-fig.figures span{font-size:15px}
+  .quest{padding-top:22px}
+  .intro{font-size:16.5px;line-height:1.45;margin-bottom:16px}
+
+  /* a topic: four tabs in one row */
+  .stages{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-bottom:0}
+  .stages button{min-height:54px;padding:8px 2px 6px;text-align:center;border-radius:10px 10px 0 0}
+  .stages b{font-size:15px}
+  .stages button span{font-size:13px}
+  .stages .done>span::after{width:6px;height:10px;border-width:0 3px 3px 0}
+
+  /* the lesson bar */
+  body[data-page=topic] .pager{position:fixed;inset:auto 0 0;z-index:45;flex-wrap:nowrap;gap:12px;margin:0;padding:9px max(16px,env(safe-area-inset-right)) calc(12px + var(--safe)) max(16px,env(safe-area-inset-left));background:#37C6CC;color:#14284B;border-top:3px solid #14284B}
+  body[data-page=topic] .quest:has(.pager){padding-bottom:calc(104px + var(--safe))}
+  .pager{--ink:#14284B}
+  .pager .dots{display:none}
+  .pager .btn{min-height:46px;font-size:17px;padding:6px 15px;box-shadow:0 4px 0 var(--ink)}
+  .pager .btn.ghost{width:46px;padding:0;flex:none}
+  .pg-way{display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;gap:3px;height:50px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+  .pg-n{font:700 13.5px/1 var(--body);text-align:center}
+  html[data-theme=dark] body[data-page=topic] .pager{background:#0F5F6E;color:#fff;border-top-color:#0A1225}
+
+  /* questions: one row of numbers, and the main button always under your thumb */
+  .palette{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:18px}
+  .palette button{width:auto;height:40px;border-width:2px;font-size:17px}
+  .palette [aria-current]{outline-width:3px;outline-offset:1px}
+  .sheet-q>*+*,.qz-q>*+*,.qz-a>*{margin-top:15px}
+  .an-q .q,.sheet-q .q{font-size:19px}
+  .opt{padding:11px 14px;min-height:54px}
+  .qsets{gap:6px}
+  #app .sheet-q:not(.end)>.row:last-child,#app .qz-go{position:sticky;bottom:0;z-index:20;flex-wrap:nowrap;gap:8px;margin:18px -16px 0;padding:10px 16px calc(13px + var(--safe));background:var(--paper);border-top:1px solid #14284b26}
+  #app .sheet-q:not(.end)>.row:last-child>.btn,#app .qz-go>.btn{flex:1 1 auto;margin:0;padding-inline:12px;min-height:50px}
+  html[data-theme=dark] #app .sheet-q:not(.end)>.row:last-child,html[data-theme=dark] #app .qz-go{border-top-color:#ffffff24}
+  body:is([data-solo="1"],[data-bare="1"]) .quest:has(.sheet-q:not(.end) .row:is(.qz-go,:last-child)){padding-bottom:0;min-height:0}
+  body[data-solo="1"],body[data-bare="1"],html[data-theme=dark] body:is([data-solo="1"],[data-bare="1"]){background:var(--paper)}
+  body[data-solo="1"] .quest,body[data-bare="1"] .quest{min-height:0}
+
+  /* exam screens: one line at the top, one line at the bottom */
+  .mx-bar{top:0;padding-block:7px;padding-top:max(7px,env(safe-area-inset-top))}
+  .mx-bar .wrap{flex-wrap:nowrap;gap:8px}
+  .mx-bar .mx-clock{order:-1;margin:0 auto 0 0;font-size:23px;flex:none}
+  .mx-tabs{gap:4px}.mx-tabs button{min-width:42px;min-height:42px;padding:0 8px;font-size:15px}
+  .mx-acts{gap:6px;flex:none}.mx-acts .btn.sm,.exam-bar .btn.sm{min-height:42px;padding:4px 12px;font-size:16px;box-shadow:none}
+  .mx-acts [data-calc]{width:44px;padding:0}
+  .quest-top.exam:has(.exam-bar){position:sticky;top:0;z-index:30;padding:8px 0}
+  .exam-bar{gap:10px;padding-block:0}.exam-bar h1{flex:1;font-size:18px;line-height:1.15;margin:0}.exam-bar .clock{flex:none;font-size:26px}
+  .exam-bar .btn.red{flex:none;margin:0;--ink:#fff}
+  #app :is(.mx-btns,.xm-btns)>.btn.ghost{order:-1;flex:0 0 auto;border:0;background:none;box-shadow:none;padding-inline:8px;font:700 16px/1 var(--body);text-decoration:underline;text-underline-offset:4px}
+  #app :is(.mx-btns,.xm-btns)>[data-b]{order:-2}
+  #app :is(.mx-btns,.xm-btns)>.btn:not(.ghost){font-size:17px;white-space:nowrap}
+  .mx-meta{font-size:15px;gap:4px 10px}.mx-meta b{font-size:18px}
+  .nat input{flex:1 1 110px;min-width:0;max-width:220px}
+  .mx-fig.figures{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+  .mx-pal{margin:16px 0 24px}
+  .mx-pal summary{min-height:32px;align-items:center}
+
+  /* a real paper: the paper above, the answer under it, both on one screen */
+  .px-body:has(form){padding:0}
+  .px-body:has(form) .px-cols{gap:0;padding:0}
+  .px-body:has(form) .px-pdf{height:max(230px,calc(100dvh - 312px - var(--safe)));border-radius:0;padding:8px}
+  .px-panel form{margin:0;padding:12px 16px 0;border:0;border-top:3px solid var(--ink);border-radius:0;background:var(--paper)}
+  .px-panel form .px-opts{margin:10px 0 12px;gap:8px}.px-opts .px-opt span{height:46px;font-size:21px}
+  .px-panel form .px-nat{margin:10px 0 12px}.px-nat input,.px-nat .pm{height:48px}
+  .px-panel form .mx-btns{position:sticky;bottom:0;display:flex;flex-wrap:nowrap;gap:6px;margin:0 -16px;padding:8px 16px calc(12px + var(--safe));background:var(--paper);border-top:1px solid #14284b26}
+  .px-panel form .mx-btns .btn:not(.ghost){flex:1 1 auto;min-height:48px;font-size:17px}
+  .px-panel .mx-pal{margin:16px}
+  .px-panel.px-review{padding-inline:4px}
+  .px-tab .linky{min-height:44px;min-width:44px;text-align:left}
+  html[data-theme=dark] .px-panel form{background:var(--paper);border-color:#4A5F8C}
+
+  /* tables that fit */
+  .fc-v2 .fc-tab,.mx-past.fc-tab{min-width:0}
+  .fc-v2 .fc-tab :is(th,td){padding:9px 6px;font-size:15px;line-height:1.3}.fc-v2 .fc-tab th{font-size:13.5px}
+  .fc-v2 .fc-tab :is(th,td):first-child{padding-left:0}
+  .fc-v2 .fc-tab :is(th,td):nth-child(4){display:none}
+  .fc-v2 .fc-know{display:none}
+  .mx-past :is(th,td){padding:9px 6px 9px 0;font-size:15px}.mx-past :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
+  .mx-past td a{display:inline-block;padding:10px 0}
+
+  /* practice: buttons in pairs */
+  .pr-h{margin:26px 0 12px;font-size:24px}.pr-h:first-child{margin-top:4px}
+  .pr-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pr-act>.pr-note{grid-column:1/-1}
+  .pr-act .btn{padding-inline:8px;line-height:1.15}
+  .pr-act>.btn:last-child:nth-child(odd):not(.pr-note~.btn),.pr-act>.pr-note~.btn{grid-column:1/-1}
+  .pr-card .pr-ic{display:none}
+  .pr-hist .btn{width:100%}
+
+  /* decks: two in a row, name and progress */
+  .rv-decks{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;margin-top:14px}
+  .rv-decks li{padding:0 8px 8px 0}
+  .rv-decks a{min-height:132px;padding:13px 13px 11px;gap:8px;border-radius:15px;justify-content:space-between;box-shadow:4px 4px 0 -1px var(--paper),5px 5px 0 0 var(--c)}
+  .rv-decks .rv-peek{display:none}
+  .rv-decks .rv-name{font-size:18px;line-height:1.15;border:0;padding:0}
+  .rv-decks .meter{height:8px;margin-top:auto}
+  .rv-decks .rv-foot{font-size:14px}
+  /* a deck: the card fills the screen that is left */
+  .rv-head{padding-top:12px}.rv-head h1,.rv-head .wrap>h1:first-child{font-size:25px;margin:0 0 6px}
+  .rv-know{margin-bottom:10px}
+  .rv-modes button{min-height:46px}.rv-modes b{font-size:14.5px}
+  .rv-body{padding-top:14px}.rv-pips{margin-bottom:12px}
+  .rv-card .rv-q,.rv-card .rv-a{min-height:clamp(230px,calc(100dvh - 362px - var(--safe)),430px)}
+  .revise{padding-bottom:calc(20px + var(--safe));min-height:calc(100dvh - 56px)}
+  body[data-bare="1"] .revise:has(.rv-ask:not(:empty)){padding-bottom:0}
+  .rv-ask{position:sticky;bottom:0;z-index:20;flex-wrap:nowrap;gap:8px;margin:14px -16px 0;padding:10px 16px calc(13px + var(--safe));background:var(--paper)}
+  .rv-ask .btn{flex:1 1 0;min-width:0;min-height:58px}
+
+  /* home: someone who has begun needs the next step, not the introduction */
+  .sea .title .row{align-items:stretch}
+  .sea.known .title>p:not(.small){display:none}
+  .sea.known .title .row{margin-top:14px;grid-template-columns:minmax(0,1fr);gap:10px}
+  .title h1{font-size:40px}
+  .td-links a,.pl-foot .linky,.vy-all summary,.an-again a{display:inline-flex;align-items:center;min-height:40px}
+
+  /* islands */
+  .yd-go{width:100%;--ink:#14284B;color:#14284B}
+  .suite .ttl{font-size:21px}
+  .mn-x{font-size:32px;line-height:1}
+  .crew-grid :is(b,span),.honours span{font-size:13px!important}
+  #hud #h-sub{font-size:13px}
+}
+@media(max-width:350px){
+  .stages b{font-size:13.5px}.pager .btn{padding-inline:11px;font-size:16px}.fb-b{padding-inline:11px}
+  .palette button{padding:0;font-size:15px}.exam-bar h1{font-size:16px}
+  .mx-bar .wrap{gap:6px;padding-inline:12px}.mx-bar .mx-clock{font-size:19px}.mx-tabs{gap:3px}.mx-tabs button{min-width:36px;padding:0 5px;font-size:14px}.mx-acts{gap:5px}.mx-acts [data-calc]{width:38px}.mx-acts .btn.sm.red{padding-inline:9px;font-size:15px}
+  #app :is(.mx-btns,.xm-btns)>.btn.ghost{padding-inline:5px;font-size:15px}#app :is(.mx-btns,.xm-btns)>.btn:not(.ghost){padding-inline:8px;font-size:16px}
+}
+@media(max-width:700px) and (max-height:640px){.rv-card .rv-q{justify-content:flex-start}}
+/* a phone on its side: the notch never covers words */
+@media(max-height:480px) and (orientation:landscape){.wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}}
+
+/* ================= moving on: a Next button that is always in reach, and Enter for it ================= */
+.kc{display:none;margin-left:12px;padding:3px 8px 2px;border:2px solid currentColor;border-radius:7px;font:600 13px/1.2 var(--body);opacity:.72}
+.qz-keys{display:none;font-size:16px;color:var(--mut)}
+@media(hover:hover) and (pointer:fine){.kc,.qz-keys{display:inline-block}}
+.rd-next{margin-top:16px;scroll-margin:90px 0 24px}.rd-next[hidden]{display:none}
+.qz-q>*+*,.qz-a>*{margin-top:18px}
+.qz-q,.qz-a{display:contents}
+.qz-v{display:none}
+.res .fb{margin-bottom:0}
+.an-more{margin-top:24px}
+.an-next{position:sticky;bottom:0;z-index:5;margin-top:22px;padding:12px 0 16px;background:var(--paper);border-top:1px solid var(--faint)}
+@media(min-width:701px) and (max-width:1099px){.qz .qz-go{position:sticky;bottom:0;z-index:20;padding:12px 0 16px;background:var(--paper);border-top:1px solid var(--faint)}}
+@media(max-width:700px){.an-next{bottom:calc(62px + var(--safe));flex-wrap:nowrap}}
+
+/* wide screens: the question stays where it is, and its explanation flies from a mast beside it */
+@media(min-width:1100px){
+  .qz{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,38%,460px);column-gap:48px;align-items:start;align-content:start;min-height:calc(100vh - 150px)}
+  .qz>.palette,.qz .qz-q{grid-column:1}
+  .qz>.sheet-q:not(.end){display:contents}
+  .qz>.sheet-q.end{grid-column:1/-1}
+  .qz .qz-q{display:block}
+  .qz .qz-a{margin:0;display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:84px;max-height:calc(100vh - 104px);border-left:6px solid var(--f)}
+  .qz .ok .qz-a{--f:var(--good)}.qz .no .qz-a{--f:var(--bad)}
+  .qz .qz-a>.res{margin:0;padding:0 6px 26px 26px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-mask:linear-gradient(#000 calc(100% - 26px),#0000);mask:linear-gradient(#000 calc(100% - 26px),#0000)}
+  .qz .qz-a>.res>h3:first-child{width:max-content;max-width:100%;margin-left:-26px;padding:9px 40px 6px 20px;background:var(--f);color:#fff;font-size:22px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%)}
+  .qz .qz-a .qz-v{display:block}
+  .qz .qz-a>.res>h3+*{margin-top:16px}
+  .qz .qz-a>.qz-go{flex:none;margin:0;padding:4px 0 8px 26px}
+  .qz .why{font-size:18.5px}
+  .qz-a.in{animation:mast .3s cubic-bezier(.2,.8,.3,1)}
+}
+@keyframes mast{from{opacity:0;transform:translateX(22px)}}
+@media(prefers-reduced-motion:reduce){.qz-a.in{animation:none}}
+
+.gc-dlg .dlg:focus{outline:0} /* the window itself takes the focus when it opens, so a screen reader starts at its heading */

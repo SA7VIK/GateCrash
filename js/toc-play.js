@@ -3,7 +3,7 @@
 const { $, C, T, arr, fig, sfx, blk, toys, play, kit: { btn, say, on, keys, tap, pips } } = GC;
 const GO = '#12805C', GREY = '#C9D4E0', SEA = '#1769B0', VI = '#5B3A7A', N = `stroke="${C.navy}" stroke-width="3" stroke-linejoin="round"`;
 const chips = (list, cur, p) => `<div class="row">${list.map((t, i) => `<button type="button" class="chip" data-a="${p}${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</div>`;
-const rounds = (el, n, win, start) => { let r = 0; const go = () => start(r, () => { sfx('ok'); if (++r >= n) return setTimeout(() => el.isConnected && win(), 1200); setTimeout(() => el.isConnected && go(), 1600); }); go(); };
+const rounds = GC.rounds;
 const s1 = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`, sum = a => a.reduce((x, y) => x + y, 0);
 const table = (h, r) => `<div class="scroll"><table class="facts logbook"><tr>${[...h].map(x => `<th>${x}</th>`).join('')}</tr>${r.map(x => `<tr>${x.map(y => `<td>${y}</td>`).join('')}</tr>`).join('')}</table></div>`;
 

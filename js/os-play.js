@@ -5,7 +5,7 @@ const GO = '#12805C', GREY = '#C9D4E0', GD = '#E9B44C', PL = '#6B2346', VI = '#7
 const chips = (list, cur, p) => `<div class="row">${list.map((t, i) => `<button type="button" class="chip" data-a="${p}${i}" aria-pressed="${i === cur}">${t}</button>`).join('')}</div>`;
 const slide = (id, t, min, max, v, show) => `<label class="slide"><span>${t}</span><input type="range" data-s="${id}" min="${min}" max="${max}" value="${v}"><b>${show ?? v}</b></label>`;
 const sliders = (el, st, f) => { el.oninput = e => { const k = e.target.dataset.s; if (!k) return; st[k] = +e.target.value; f(e.target); }; };
-const rounds = (el, n, win, start) => { let r = 0; const go = () => start(r, () => { sfx('ok'); if (++r >= n) return setTimeout(() => el.isConnected && win(), 1200); setTimeout(() => el.isConnected && go(), 1600); }); go(); };
+const rounds = GC.rounds;
 const fmt = n => n.toLocaleString('en-US'), s1 = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`, sum = a => a.reduce((x, y) => x + y, 0), avg = a => +(sum(a) / a.length).toFixed(2);
 
 /* ================= rules that toys, puzzles and the checker share ================= */

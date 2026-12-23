@@ -145,8 +145,46 @@ GC.confetti = (count = 70) => {
 GC.toast = (big, small) => {
   const t = document.createElement('div'); t.className = 'toast'; const b = document.createElement('b'); b.textContent = big; t.append(b);
   if (small) { const s = document.createElement('span'); s.textContent = small; t.append(s); }
-  GC.$('#toasts').append(t); setTimeout(() => t.remove(), 2600);
+  const box = GC.$('#toasts'); box.append(t); while (box.children.length > 3) box.firstChild.remove();
+  /* an open window (sign-in, the menu) covers everything on the page. Opened again as a popover, the message comes out on top of it */
+  try { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); } catch (e) { /* older browser: the message stays on the page */ }
+  setTimeout(() => { t.remove(); if (!box.children.length) try { box.hidePopover(); } catch (e) { /* never opened */ } }, Math.max(2600, 1400 + (big + (small || '')).length * 55));
 };
+/* the minus key next to a number answer: number keyboards on iPhones have none */
+GC.signKey = '<button type="button" class="pm" data-pm aria-label="Switch between plus and minus">±</button>';
+addEventListener('pointerdown', e => { if (e.target.closest?.('[data-pm]')) e.preventDefault(); });
+addEventListener('click', e => { const b = e.target.closest?.('[data-pm]'); if (!b) return; const i = b.parentElement.querySelector('input'), v = i.value.trim(); i.value = /^[-−]/.test(v) ? v.slice(1) : '−' + v; i.focus({ preventScroll: true }); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
+/* a key you can press instead of the button it stands in (hidden where there is no keyboard) */
+GC.key = k => `<kbd class="kc" aria-hidden="true">${k}</kbd>`;
+/* the rounds of a puzzle. A solved round stays on the screen, with its message, until you press Next.
+   The last round counts as soon as it is solved (win.solved), and Finish shows the closing words (win) */
+GC.rounds = (el, n, win, start) => { let r = 0; const foot = document.createElement('div'); foot.className = 'rd-next'; foot.hidden = true; el.after(foot);
+  const go = () => { let over = false; foot.hidden = true; foot.innerHTML = ''; start(r, () => { if (over) return; over = true; const last = ++r >= n, at = Date.now();
+    if (last && win.solved) win.solved(); else GC.sfx('ok');
+    foot.innerHTML = `<button type="button" class="btn">${last ? 'Finish the puzzle' : 'Next round'}${GC.key('Enter')}</button>`; foot.hidden = false; const b = foot.firstChild;
+    b.onclick = () => { if (Date.now() - at < 350) return; /* the tap that solved it must not also skip it */ if (last) return win(); GC.sfx('tap'); go(); const y = el.parentElement.getBoundingClientRect().top - 84; if (y < 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
+    requestAnimationFrame(() => { if (!b.isConnected) return; b.focus({ preventScroll: true }); foot.scrollIntoView({ block: 'nearest', behavior: GC.calm ? 'auto' : 'smooth' }); }); }); };
+  go(); };
+/* Enter or Space presses the Next button, wherever you last clicked, and 1 to 9 choose an option */
+{ const NEXT = '.qz-a .qz-go .btn, .rd-next .btn, .toy [data-a="next"], .won [data-go], .an-next>.btn:first-child';
+  addEventListener('keydown', e => { const go = e.key === 'Enter' || e.key === ' ', t = e.target, busy = t.closest?.('button,a,input,select,textarea,summary,[contenteditable],[role=button]');
+    if (go && e.repeat && t.closest?.('.qz-go,.rd-next,.won,.an-next')) return e.preventDefault(); /* a key held down is one press */
+    if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (go && !busy) { const b = [...document.querySelectorAll(NEXT)].find(x => x.offsetParent && !x.disabled); if (b) { e.preventDefault(); b.click(); return; } const f = e.key === 'Enter' && document.querySelector('.qz form.sheet-q'); if (f && f.querySelector('.qz-go .btn')) f.requestSubmit(); return; }
+    if (/^[1-9]$/.test(e.key) && (!busy || /^(radio|checkbox)$/.test(t.type))) { const o = document.querySelectorAll('.qz .opts input')[e.key - 1]; if (o && !o.disabled) { o.click(); o.focus({ preventScroll: true }); } } }); }
+/* a question on the left, its explanation on the right (below it on small screens). The button stands with whichever part comes last */
+GC.qzParts = (left, res, row, done) => { const go = `<div class="row qz-go">${row}</div>`, r = `<div class="res" aria-live="polite">${res}</div>`; return `<div class="qz-q">${left}${done ? '' : r + go}</div>${done ? `<div class="qz-a">${r}${go}</div>` : ''}`; };
+GC.qzHint = q => q.t === 'nat' ? '' : `<span class="qz-keys">Keys: 1 to ${q.o.length} to choose, Enter to check</span>`;
+/* a new question: bring all of it into view, down to its button, if the screen is tall enough */
+GC.qzFit = el => { const b = el.querySelector('.qz-q .qz-go'); if (!b || !matchMedia('(min-width:1100px)').matches || el.closest('dialog')) return; const y = Math.min(b.getBoundingClientRect().bottom - innerHeight + 20, el.getBoundingClientRect().top - 84); if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
+/* after an answer: move the page only as far as it takes to show the explanation and its button */
+GC.qzShow = el => { const a = el.querySelector('.qz-a'); if (!a) return; a.classList.add('in'); if (el.closest('dialog')) return;
+  const wide = matchMedia('(min-width:1100px)').matches, r = a.querySelector('.res').getBoundingClientRect(), y = wide ? Math.min(a.getBoundingClientRect().bottom - innerHeight + 16, el.getBoundingClientRect().top - 84) : r.top - innerHeight * .55;
+  if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
+GC.typing = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
+/* phones: the same width as in css/style.css */
+GC.two = (wide, narrow) => `<span class="wt">${wide}</span><span class="nt">${narrow}</span>`;
+GC.phone = () => matchMedia('(max-width:700px)').matches;
 GC.dialog = (html, btn = 'Close', then) => {
   /* only replace an earlier one of these; never other dialogs such as the plan drawer */
   GC.$('dialog.gc-dlg')?.remove();
