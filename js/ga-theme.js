@@ -1,4 +1,4 @@
-/* The Bazaar scene: a street of market stalls under bunting, and the Haggler, a parrot who never pays full price */
+/* The Bazaar scene: a street of market stalls under bunting, a parrot that flies to the stall you point at, and the Haggler, a parrot who never pays full price */
 {
 const { $, $$, C, T } = GC, K = C.navy, N = `stroke="${K}" stroke-width="3" stroke-linejoin="round"`, W = '#fff', Y = C.yel, R = C.red;
 const FLAG = ['#B8409C', '#F58A1F', '#3A93E0', '#12805C', '#FFC72C', '#E23B1E'];
@@ -12,6 +12,9 @@ const parrot = won => `<g transform="translate(220 44)">
   <path d="M-16 96q16-12 32 0l-6 30q-10 14-20 0z" fill="#F58A1F" ${N}/><path d="M-16 96q16 10 32 0" fill="none" stroke="${K}" stroke-width="3"/>
   <path d="M-62 30q0-50 62-50t62 50q-30-14-62-14t-62 14z" fill="#B8409C" ${N}/><path d="M-62 30q62 22 124 0" fill="none" stroke="${K}" stroke-width="3"/><path d="M-30 4q30-16 60 0" fill="none" stroke="#F7D3EA" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="12" r="9" fill="${Y}" ${N}/><path d="M0 2q14-34 34-28" fill="none" stroke="#F58A1F" stroke-width="6" stroke-linecap="round"/>
 </g>`;
+/* the parrot of the market: it sits on the awning of a stall. It faces right, its feet are at 0 0 */
+const bird = `<path d="M-14-14q-22 4-34 18 20 2 38-8z" fill="#1769B0" ${N}/><path class="wing far" d="M4-26Q20-56 38-54q-6 10 0 18-14 2-20 18z" fill="#B3260F" ${N}/><path d="M-6 0v-6M6 0v-6" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M-20-16q2-26 18-34 4-20 22-20 20 2 20 22-2 12-12 16-2 28-28 28-20 0-20-12z" fill="${R}" ${N}/><path d="M36-56q14 0 14 12-2 8-8 10 0-10-10-12z" fill="#F58A1F" ${N}/><circle cx="26" cy="-54" r="8" fill="${W}" stroke="${K}" stroke-width="2.500"/><circle cx="28" cy="-54" r="3.500" fill="${K}"/><path d="M8-68q-4-14 6-20 2 6 6 6 2-8 10-8-4 10 0 16" fill="${C.yel}" ${N}/>
+  <path class="wing" d="M8-34q-24 0-34 24 18 8 32-2 10-8 2-22z" fill="#12805C" ${N}/>`;
 const scales = won => { const tilt = won ? -9 : 9; return `<g transform="translate(366 150)"><path d="M0 0v110M-24 110h48" stroke="${K}" stroke-width="6" stroke-linecap="round"/><g transform="rotate(${tilt})"><path d="M-56 0h112" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M-56 0l-16 40h32zM56 0l-16 40h32z" fill="none" stroke="${K}" stroke-width="2"/><path d="M-76 40h40q-4 14-20 14t-20-14zM36 40h40q-4 14-20 14t-20-14z" fill="${Y}" ${N}/><circle cx="-56" cy="34" r="8" fill="${won ? Y : '#C9D4E0'}" ${N}/>${T(56, 37, '₹', { s: 20, w: 800 })}</g><circle cx="0" cy="0" r="7" fill="${R}" ${N}/></g>`; };
 GC.content.ga.theme = {
   exam: 'The Haggler’s bargain', examThe: 'the Haggler’s bargain', bossName: 'the Haggler', bossShort: 'The Haggler', unlock: 'the stall opens', winLine: 'The Haggler pays full price for once, and the golden key is yours.', winBtn: 'Take the key',
@@ -20,6 +23,7 @@ GC.content.ga.theme = {
   ground: '<p class="ground street"></p>',
   scene: L => `<div class="bunting" aria-hidden="true"><svg viewBox="0 0 1200 70" preserveAspectRatio="none"><path d="M0 8Q300 46 600 8T1200 8" fill="none" stroke="${K}" stroke-width="3"/>${Array.from({ length: 24 }, (_, i) => { const x = 25 + i * 50, u = (x % 600) / 600, yy = 8 + 76 * u * (1 - u); return `<path d="M${x - 14} ${yy.toFixed(0)}h28l-14 26z" fill="${FLAG[i % 6]}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`; }).join('')}</svg></div>
     <ol class="bazaar">${L.map(({ t, i, p, done, next }) => `<li><a class="stall" href="#${t.id}" style="--c:${t.cols[0]};--c2:${t.cols[1]}"><span class="awning"></span><span class="num">${i + 1}</span><span class="ttl">${t.name}</span><span class="sub">${t.tag}</span><span class="foot">${t.hot ? '<em class="hot">Asked often</em>' : '<em class="lite">Good to know</em>'}<span class="meter" role="img" aria-label="${p.pct}% done"><i style="width:${p.pct}%"></i></span></span>${done ? '<span class="stamp">Sold out</span>' : next ? '<span class="flag">Next up</span>' : ''}</a></li>`).join('')}</ol>`,
+  after: app => GC.runner(app, { box: '-52 -94 106 97', svg: bird, w: .068, min: 40, max: 56, fly: 1, at: (a, h) => { const r = a.closest('li').getBoundingClientRect(); return [r.left + r.width * .3, r.top - 7 - h + 4]; } }),
   bossPic: won => GC.fig(440, 300, won ? 'The Haggler, a parrot in a pink turban, smiling, with the scales tipped your way' : 'The Haggler, a parrot in a pink turban, frowning beside a pair of scales', `<path d="M0 260h440v40h-440z" fill="#B9783F"/><path d="M0 260h440" stroke="#8A5A34" stroke-width="8"/>${parrot(won)}${scales(won)}<path d="M20 200h90v60h-90z" fill="#F2DFC7" ${N}/>${[0, 1, 2].map(i => `<circle cx="${42 + i * 24}" cy="192" r="14" fill="${['#F58A1F', '#E23B1E', '#FFC72C'][i]}" ${N}/>`).join('')}`)
 };
 }

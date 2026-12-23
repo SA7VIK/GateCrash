@@ -18,6 +18,32 @@ const checkClear = (t, sub) => { if (S().cleared[t.id] || !GC.tp(t).full) return
   setTimeout(() => { GC.earn(s => s.cleared[t.id] = Date.now(), 'Topic cleared'); GC.sfx('win'); GC.confetti(90);
     const th = c.theme; GC.dialog(`<div class="stamped">${th.clearPic(t)}</div><h2>${esc(t.name)} is cleared</h2><p>${th.clearLine(n, c.topics.length)} ${n >= 6 ? `${th.bossShort} is ready for you now.` : `Clear ${6 - n} more to open ${th.examThe}.`}</p>`, 'Keep going'); }, 900); };
 
+/* The frame of a topic never grows with its title. A title that needs more room is set a little smaller, half a pixel at a time, until nothing sticks out,
+   nothing is covered and no handle or door is pushed away. The titles of an island keep one size as long as that size is big enough to read well */
+const FRAME = '.plaque,.label,.word,.plate2,.board3,.hface,.slab,.pit,.stall,.box';
+const crowded = a => { const t = $('.ttl', a), g = document.createRange(), B = e => e.getBoundingClientRect(); g.selectNodeContents(t); const L = [...g.getClientRects()].filter(r => r.width > 1); if (!L.length) return false; const f = B(t.closest(FRAME) || a);
+  if (Math.max(...L.map(r => r.bottom)) > f.bottom - 3 || Math.max(...L.map(r => r.right)) > f.right - 3 || f.bottom > B(a).bottom + 1) return true;
+  return $$('.pull,.door,.hot,.st,.pc,.meter,.stamp', a).some(o => { const q = B(o); if (q.width < 3) return false; if (o.matches('.pull,.door') && q.bottom > B(o.parentElement).bottom + 1) return true;
+    return L.some(r => Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom - 4, q.bottom) - Math.max(r.top + 4, q.top) > 1); }); };
+GC.fitTitles = app => { const box = $('.yd-scene', app), A = $$('.yd-scene li>a', app).filter(a => $('.ttl', a)), T = A.map(a => $('.ttl', a)); if (!A.length) return;
+  const fit = () => { if (!box.isConnected) return; T.forEach(t => { t.style.fontSize = t.style.hyphens = ''; }); const base = parseFloat(getComputedStyle(T[0]).fontSize), low = 14;
+    const own = A.map((a, i) => { let v = base; while (v > low && crowded(a)) { v -= .5; T[i].style.fontSize = v + 'px'; } if (v <= low && crowded(a)) T[i].style.hyphens = 'auto'; return v; }), all = Math.max(Math.min(base, 17.5), Math.min(...own)); T.forEach((t, i) => { const v = Math.min(all, own[i]); t.style.fontSize = v < base ? v + 'px' : ''; }); };
+  let w = 0, h = 0; fit(); document.fonts?.ready.then(fit); const ro = new ResizeObserver(() => { if (!box.isConnected) return ro.disconnect(); const x = box.clientWidth, y = innerWidth > 700 ? box.clientHeight : 0; if (x === w && y === h) return; w = x; h = y; requestAnimationFrame(fit); }); ro.observe(box); };
+/* The doodle of an island. It waits at the topic that is next, and comes to the topic you point at or tab to.
+   svg faces right, box is its viewBox, w its width as a share of the scene. at(a, h) is where it stands at a topic: left and top in the window, h its height.
+   home: where it lives while nobody points (Databases). fly: it flies instead of hopping. on(a): something else that answers */
+GC.runner = (app, o) => { const box = $('.yd-scene', app), A = $$('.yd-scene li>a', app); if (!box || !A.length) return;
+  const w = document.createElement('div'); w.className = `walker${o.fly ? ' fly' : ''}`; w.setAttribute('aria-hidden', 'true'); w.innerHTML = `<div class="w-flip"><svg viewBox="${o.box}">${o.svg}</svg></div>`; box.append(w);
+  const start = Math.max(0, A.findIndex(a => a.matches('.nextup,.up'))); let at = -1, x0 = 0, y0 = 0, done, back;
+  const go = (i, now) => { if (!box.isConnected) return; clearTimeout(back); const b = box.getBoundingClientRect(); w.style.width = Math.max(o.min || 40, Math.min(o.max || 64, b.width * o.w)) + 'px';
+    const [px, py] = i < 0 ? o.home() : o.at(A[i], w.offsetHeight), x = Math.min(px - b.left, b.width - w.offsetWidth + (o.over || 16)), y = py - b.top, d = Math.hypot(x - x0, y - y0), ms = now || GC.calm ? 0 : Math.min(1500, 300 + d * (o.fly ? 1.1 : .9));
+    if (!now && Math.abs(x - x0) > 4) w.classList.toggle('left', x < x0);
+    w.style.transitionDuration = ms + 'ms'; w.style.transform = `translate(${x}px, ${y}px)`; w.style.setProperty('--ms', ms + 'ms'); w.classList.toggle('leap', !o.fly && Math.abs(y - y0) > 20); w.classList.toggle('walking', ms > 0);
+    clearTimeout(done); done = setTimeout(() => { w.classList.remove('walking'); if (i < 0) o.asleep(true); }, ms); at = i; x0 = x; y0 = y; if (i >= 0 && o.on) o.on(A[i], now); };
+  const come = i => { if (o.home && at < 0) o.asleep(false); if (i !== at) go(i); else clearTimeout(back); };
+  A.forEach((a, i) => { a.addEventListener('pointerenter', () => come(i)); a.addEventListener('focus', () => come(i)); });
+  if (o.home) box.addEventListener('pointerleave', () => { clearTimeout(back); back = setTimeout(() => go(-1), 1400); });
+  const first = o.home ? -1 : start; if (o.home) o.asleep(true); requestAnimationFrame(() => go(first, true)); const ro = new ResizeObserver(() => { if (box.isConnected) requestAnimationFrame(() => go(at < 0 ? first : at, true)); else ro.disconnect(); }); ro.observe(box); };
 /* ================= subject page: the whole island in one look =================
    content.theme brings the scene with every topic, and the ground that runs along the foot of the window. The scene names the topics and marks them (a star = asked often).
    Everything else about a topic is on the card beside it, which follows the pointer and the Tab key. Then the exam, the formula cards and the trial.
@@ -42,6 +68,7 @@ GC.subjectPage = (app, sub) => {
   const A = $$('.yd-scene li>a', app); A.forEach((a, i) => { if (!L[i].p.pct) a.classList.add('fresh'); });
   const card = $('.yd-topic', app); let on = -1; const show = i => { if (i === on || !L[i]) return; on = i; card.innerHTML = about(L[i]); A.forEach((a, k) => a.classList.toggle('on', k === i)); };
   GC.pointAt(A, show); show(Math.max(0, L.findIndex(x => x.next)));
+  GC.fitTitles(app);
   th.after && th.after(app);
   $('#cert', app)?.addEventListener('click', () => certificate(sub)); $('[data-trial]', app)?.addEventListener('click', () => GC.trialInfo(sub));
   /* straight after a won exam: show the boss, now beaten, and let the picture pop once */

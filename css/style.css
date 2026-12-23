@@ -2077,6 +2077,40 @@ body:has(.pz)>#app,.quest:has(.pz),#stage:has(>.pz),#stage>.pz{flex:1 0 auto;dis
 }
 @media(max-width:340px){#app .booth{flex-basis:60px}#app .board3{padding-inline:8px;gap:0 5px}#app .yd .plate dt{font-size:13.5px}#app .yd .plate dd{font-size:16px;white-space:nowrap}#app .yd .plate div{gap:5px;padding-inline:5px}}
 
+/* ---------- the doodles, and titles that stay in their frames ---------- */
+#app .yd-scene{position:relative}
+#app .walker{z-index:3}#app .walker .w-flip{scale:none;transform-origin:50% 50%}
+.walker .wing{transform-box:fill-box;transform-origin:30% 100%}.walker .wing.far{transform-origin:20% 100%}.walker .wings .wing{transform-origin:0 50%}.walker .wings .wing.far{transform-origin:100% 50%}
+@media(prefers-reduced-motion:no-preference){
+  .walker.fly.walking svg{animation:none}.walker.fly .wing{animation:flap 1.5s ease-in-out infinite}.walker.fly.walking .wing{animation-duration:.24s}@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+  .walker.fly:not(.walking) .wings .wing{animation:none}.walker.fly .w-flip svg{translate:0 0}.walker.fly:not(.walking) .w-flip{animation:none}
+}
+/* the lamplighter lights the house it comes to */
+.litup{opacity:0;transition:opacity .25s}.hut.on .litup{opacity:1;transition-delay:.35s}
+/* the library cat is either asleep on top or on its way */
+.library .kip{transition:opacity .2s}.library.awake .kip{opacity:0}#app .yd-scene:has(.library) .walker{opacity:0}#app .yd-scene:has(.library.awake) .walker{opacity:1}
+/* the telescope */
+.scope{transform-origin:705px 150px;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+/* one spotlight per stage */
+.spotl{position:absolute;left:0;top:0;z-index:0;background:#FFE39A;clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .25s}.spotl.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.spotl,.scope,.litup{transition:none}}
+@media(min-width:701px){
+  #app .stage3{position:relative}#app .acts{position:relative;z-index:1}#app .drape{z-index:2}#app .nextup .beam{opacity:.25;background:linear-gradient(#ffe39a59,#ffe39a1f)}#app .act.on .booth svg{filter:none}#app .act:hover .beam{opacity:.25}
+  .homeowl{display:none}
+  /* what a cleared topic shows without words leaves the room to the title */
+  #app :is(.hut.gold,.act.encore,.storey.bright) .st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#app .stall .stamp{bottom:7px;left:44px;padding:3px 9px 1px;font-size:15px;transform:rotate(-3deg)}#app .stall:not(:has(.hot)) .stamp{left:14px}#app .stall:has(.stamp) .foot{visibility:visible}#app .stall:has(.stamp) .meter{visibility:hidden}
+  /* the frame decides, not the text */
+  #app .plaque{flex:1 1 0;min-height:0}#app .hface{min-height:0}
+}
+@media(max-width:700px){.spotl{display:none}#app .walker{display:none}#app .act.encore .st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(min-width:701px){#app .gone{margin-top:-4px}}
+@media(min-width:701px) and (max-height:636px){#app .hface .door,#app .pull{display:none}#app .plaque{margin-bottom:3px}#app .yd-scene .booth{min-height:58px}#app .stage3{padding-bottom:7px}#app .yd:has(.theatre){--bh:80px}}
+@media(min-width:701px) and (max-width:1160px){#app .suite{grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:10px}#app .yd-scene .floors ol{column-gap:80px}}
+@media(max-width:700px){#app .yd-scene .flag{margin-top:-4px}}
+@media(max-width:380px){#app :is(.word,.plaque,.board3) .foot{flex-direction:column;align-items:flex-end;gap:1px}}
+@media(max-width:340px){#app .suite{grid-template-columns:88px minmax(0,1fr)}}
+@media(min-width:701px){#app .board3 .st{top:auto;right:9px;bottom:5px;color:#14284B;font-size:14.5px}}
+
 /* ================= Practice: one slim header for its pages =================
    The title and the tabs share a line, and one line says what the page is for */
 @media(min-width:1000px){

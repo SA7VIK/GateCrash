@@ -19,7 +19,7 @@ const RUNE = {
 const tuft = (x, y) => `<path d="M${x} ${y}q-2-12-9-17M${x} ${y}q0-14 1-22M${x} ${y}q3-11 11-15" fill="none" stroke="${GR}" stroke-width="4" stroke-linecap="round"/>`;
 const bloom = (x, y, f) => `<path d="M${x} ${y}v16" stroke="${GR}" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="8" fill="${f}" ${N}/><circle cx="${x}" cy="${y}" r="2.6" fill="${K}"/>`;
 const hill = `<svg class="dawn" viewBox="0 0 1400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="700" cy="196" r="128" fill="${Y}" stroke="${K}" stroke-width="4"/>${Array.from({ length: 13 }, (_, i) => { const a = Math.PI + i * Math.PI / 12; return `<path d="M${700 + Math.cos(a) * 146} ${196 + Math.sin(a) * 146}L${700 + Math.cos(a) * 168} ${196 + Math.sin(a) * 168}" stroke="${Y}" stroke-width="9" stroke-linecap="round"/>`; }).join('')}<path d="M0 170q190-74 420-16 210 50 420-6 260-66 560 16v70H0z" fill="#9CC46A" stroke="${K}" stroke-width="4"/><path d="M0 214q340-58 700-40t700 30v30H0z" fill="#7BAF3A" stroke="${K}" stroke-width="4"/>${[[210, 150, 24], [250, 148, 34], [292, 152, 22], [1090, 138, 30], [1136, 140, 22]].map(([x, y, h]) => `<path d="M${x} ${y + 6}v${-h}q10-9 20 0v${h}z" fill="${SD}" stroke="${K}" stroke-width="3"/>`).join('')}</svg>`;
-const stone = ({ t, i, p, done, next }) => `<li><a class="slab${done ? ' lit' : next ? ' nextup' : ''}" href="#${t.id}"><span class="carv" aria-hidden="true"><svg viewBox="0 0 200 110">${RUNE[t.id](done ? Y : next ? W : ST)}</svg></span><span class="ttl">${i + 1}. ${t.name}</span><span class="sub">${t.tag}</span><span class="foot">${t.hot ? '<em class="hot">Asked often</em>' : '<em class="lite">Good to know</em>'}<span class="st">${done ? 'It glows' : next ? 'Next up' : p.pct + '%'}</span></span></a><svg class="turf" viewBox="0 0 260 64" aria-hidden="true">${tuft(22, 58)}${tuft(236, 60)}${done ? bloom(48, 40, R) + bloom(70, 46, Y) + bloom(212, 42, W) : ''}</svg></li>`;
+const stone = ({ t, i, p, done, next }) => `<li><a class="slab${done ? ' lit' : next ? ' nextup' : ''}" href="#${t.id}"><span class="carv" aria-hidden="true"><svg viewBox="0 0 200 110">${RUNE[t.id](done ? Y : next ? W : ST)}</svg></span><span class="ttl">${i + 1}.&nbsp;${t.name}</span><span class="sub">${t.tag}</span><span class="foot">${t.hot ? '<em class="hot">Asked often</em>' : '<em class="lite">Good to know</em>'}<span class="st">${done ? 'It glows' : next ? 'Next up' : p.pct + '%'}</span></span></a><svg class="turf" viewBox="0 0 260 64" aria-hidden="true">${tuft(22, 58)}${tuft(236, 60)}${done ? bloom(48, 40, R) + bloom(70, 46, Y) + bloom(212, 42, W) : ''}</svg></li>`;
 
 GC.content.dm.theme = {
   exam: 'The riddle of the giant', examThe: 'the riddle of the giant', bossName: 'the Old Stone Giant', bossShort: 'The Old Stone Giant', unlock: 'the middle of the circle wakes up', winLine: 'You solved its last riddle. The giant laughs so loudly that the moss falls off, and then it lets the sheep climb on its head.', winBtn: 'Back to the stones',
@@ -28,25 +28,7 @@ GC.content.dm.theme = {
   ground: hill + '<i class="lawn"></i>',
   scene: L => `<div class="henge"><ol class="slabs">${L.map(stone).join('')}</ol></div>`,
   /* one sheep walks the circle: it waits at the stone that is next up, hops to any stone you point at or tab to, and grazes when it gets there */
-  after: app => {
-    const box = $('.slabs', app), L = $$('.slabs li', app); if (!box || !L.length) return;
-    const w = document.createElement('div'); w.className = 'walker'; w.setAttribute('aria-hidden', 'true');
-    w.innerHTML = `<div class="w-flip"><svg viewBox="-34 -70 96 72">${sheep(0, 0)}</svg></div>`; box.append(w);
-    let at = -1, x0 = 0, y0 = 0, done;
-    const spot = i => { const b = box.getBoundingClientRect(), r = L[i].getBoundingClientRect(); return [r.left - b.left + (r.width > 170 && innerWidth > 700 ? r.width - 24 : r.width * .5 - 34), r.bottom - b.top - 72]; };
-    const go = (i, now) => {
-      if (!box.isConnected) return; const [x, y] = spot(i), d = Math.hypot(x - x0, y - y0);
-      if (!now && Math.abs(x - x0) > 4) w.classList.toggle('left', x < x0);
-      const ms = now || GC.calm ? 0 : Math.min(1500, 320 + d * .9);
-      w.style.transitionDuration = ms + 'ms'; w.style.transform = `translate(${x}px, ${y}px)`;
-      clearTimeout(done); w.style.setProperty('--ms', ms + 'ms'); w.classList.toggle('leap', Math.abs(y - y0) > 20); w.classList.toggle('walking', ms > 0); done = setTimeout(() => w.classList.remove('walking'), ms);
-      at = i; x0 = x; y0 = y;
-    };
-    const start = Math.max(0, L.findIndex(li => li.querySelector('.nextup')));
-    L.forEach((li, i) => { li.addEventListener('pointerenter', () => go(i)); li.addEventListener('focusin', () => go(i)); });
-    requestAnimationFrame(() => go(start, true));
-    const ro = new ResizeObserver(() => { if (box.isConnected) go(at < 0 ? start : at, true); else ro.disconnect(); }); ro.observe(box);
-  },
+  after: app => GC.runner(app, { box: '-34 -70 96 72', svg: sheep(0, 0), w: .074, min: 46, max: 58, over: 34, at: (a, h) => { const r = a.closest('li').getBoundingClientRect(); return [r.right - 14, r.bottom - h + 2]; } }),
   bossPic: won => GC.fig(440, 300, won ? 'The Old Stone Giant smiles. A sheep stands on its head' : 'The Old Stone Giant: a giant built from standing stones, with glowing eyes', `
   <rect width="440" height="300" fill="${won ? '#CBE8E4' : '#223A4A'}"/>${won ? `<circle cx="360" cy="62" r="34" fill="${Y}" ${N}/>` : `<circle cx="366" cy="56" r="26" fill="#FFF3DC"/><circle cx="378" cy="48" r="23" fill="#223A4A"/>${[[40, 40], [92, 22], [70, 92], [412, 120], [318, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`).join('')}`}
   <path d="M0 262q110-34 220-22t220 10v50H0z" fill="${won ? '#7BAF3A' : '#3E6234'}" ${N}/>
