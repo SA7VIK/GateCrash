@@ -23,7 +23,7 @@ const islePanel = (s, focus) => { const c = GC.content[s.id], done = c ? c.topic
   sheet.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(s.name)}" style="--c:${s.col}"><button class="x" aria-label="Close">&times;</button><h2>${esc(s.place)}</h2><p class="what">${esc(s.name)}, about ${Math.round(s.avg)} marks</p><p>${esc(s.line)}</p><ul class="topics">${s.topics.map(t => `<li class="${t.endsWith('*') ? 'hot' : ''}">${esc(t.replace('*', ''))}</li>`).join('')}</ul><p class="small"><i class="star"></i> Asked often, so learn these first</p>${s.open ? `<a class="btn" href="#${s.id}">${done ? `Dock here (${done} of ${c.topics.length} cleared)` : 'Dock here'}</a>` : '<p class="soon">This island is still being built. You can read its full topic list above.</p>'}</div>`;
   sheet.className = 'on'; $('.x', sheet).onclick = closeSheet; if (focus) $('.btn,.x', sheet).focus(); };
 const bottle = () => { const k = GC.day(), pool = GC.allQ().filter(q => q.m === 1 || q.d === 'easy'), q = pool[[...k].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % pool.length], got = S().bottle[k];
-  const d = GC.dialog(`<h2>Message in a bottle</h2><p>${got ? 'You have already opened today’s bottle. A new one floats in tomorrow. Here it is again for practice.' : 'One quick question floats in every day. Get it right for 15 extra XP.'}</p><div id="bq"></div>`, ''); GC.quiz($('#bq', d), [q], { on: ok => { if (ok && !S().bottle[k]) { GC.earn(s => s.bottle[k] = 1, 'Bottle opened'); GC.openBottle && GC.openBottle(); } } }); };
+  const d = GC.dialog(`<h2>Message in a bottle</h2><p>${got ? 'You have already opened today’s bottle. A new one floats in tomorrow. Here it is again for practice.' : 'One quick question floats in every day. Get it right for 15 extra XP.'}</p><div id="bq"></div>`, ''); GC.quiz($('#bq', d), [q], { on: (ok, x, out) => { if (ok && !out.held && !S().bottle[k]) { GC.earn(s => s.bottle[k] = 1, 'Bottle opened'); GC.openBottle && GC.openBottle(); } } }); };
 
 const pick = (k, s, focus) => { if (k === 'isle') return islePanel(s, focus); closeSheet(); if (k === 'bottle') return bottle();
   if (k === 'whale') { const g = $('.whale'); g.classList.remove('spray'); void g.getBoundingClientRect(); g.classList.add('spray'); GC.sfx('splash'); tipN = (tipN + 1) % tips.length; return GC.dialog(`<h2>The old whale says</h2><p class="big">${tips[tipN]}</p>`, 'Thanks, whale'); }
@@ -39,11 +39,12 @@ const fillBoard = () => { const el = $('#board'); if (!el) return; el.innerHTML 
   $('#b-sign', el)?.addEventListener('click', () => GC.accountDialog()); };
 GC.onBoard = fillBoard; GC.onCloud = () => { const h = location.hash.slice(1); if (!h) home(); else if (PROG.includes(h)) progressPage(h); };
 
-/* your ship now, the XP to the next one, and every ship folded away */
+/* your ship now, the XP to the next one, and a window with every ship */
 const shipCard = (x, rk) => { const R = GC.ranks, now = R[rk], nx = R[rk + 1], pct = nx ? Math.round((x - now.xp) / (nx.xp - now.xp) * 100) : 100;
   return `<h3>Your ship</h3><div class="vy-boat">${GC.boat(rk, 120)}<p><b>${now.ship}</b><span>${now.name}</span></p></div>
     ${nx ? `<div class="voy-bar" role="img" aria-label="${pct}% of the way to the ${nx.ship}"><i style="width:${pct}%"></i></div><p class="vy-to">${nx.xp - x} XP to the <b>${nx.ship}</b>, as ${nx.name}</p>` : '<p class="vy-to">The finest ship on the sea is yours.</p>'}
-    <details class="vy-all"><summary>See all ${R.length} ships</summary><ol class="ships">${R.map((r, i) => `<li class="${i <= rk ? 'got' : ''}${i === rk ? ' now' : ''}">${GC.boat(i, 72)}<b>${r.ship}</b><span>${i === rk ? 'Yours now' : i < rk ? 'Sailed' : r.xp + ' XP'}</span></li>`).join('')}</ol></details>`; };
+    <p class="vy-all"><button class="linky" type="button" id="fleet" aria-haspopup="dialog">See all ${R.length} ships</button></p>`; };
+const fleet = () => { const rk = GC.rank(GC.xp()); GC.sfx('tap'); GC.dialog(`<h2>All the ships</h2><ol class="ships">${GC.ranks.map((r, i) => `<li class="${i <= rk ? 'got' : ''}${i === rk ? ' now' : ''}">${GC.boat(i, 72)}<b>${r.ship}</b><span>${i === rk ? 'Yours now' : i < rk ? 'Sailed' : r.xp + ' XP'}</span></li>`).join('')}</ol>`); };
 /* ================= your progress: the figures, the last five weeks, your ship, the leaderboard and your crew ================= */
 const progressPage = h => { const st = GC.stats(), x = GC.xp(), rk = GC.rank(x);
   app.innerHTML = `<section class="quest-top pr-top pg-top"><div class="wrap"><h1>Your progress</h1><p class="lead">Everything you have done on the voyage so far, and how your crew is doing.</p></div></section>
@@ -52,7 +53,7 @@ const progressPage = h => { const st = GC.stats(), x = GC.xp(), rk = GC.rank(x);
       <div class="vy-card vy-ship">${shipCard(x, rk)}</div>
       <div class="vy-card" id="leaderboard"><h3>The leaderboard</h3><div id="board"></div></div>
       ${GC.crewPanel()}</div></div></section>`;
-  fillBoard(); GC.loadBoard && GC.loadBoard(); const to = { crew: '#crew', leaderboard: '#leaderboard' }[h]; if (to) requestAnimationFrame(() => $(to)?.scrollIntoView()); };
+  $('#fleet').onclick = fleet; fillBoard(); GC.loadBoard && GC.loadBoard(); const to = { crew: '#crew', leaderboard: '#leaderboard' }[h]; if (to) requestAnimationFrame(() => $(to)?.scrollIntoView()); };
 const home = () => { const n = nextStep(), ex = GC.subjects.find(s => !(S().boss[s.id] || {}).won), st = GC.stats(), x = GC.xp(), rk = GC.rank(x), top = [...GC.subjects].sort((a, b) => b.avg - a.avg);
   const late = GC.phase() !== 'voyage', due = GC.dueCount(), go = `<a class="btn big${late ? ' ghost' : ''}" href="#${n ? n.t.id : ex ? ex.id + '-boss' : 'pds'}">${!n ? ex ? 'Take the exam: ' + ex.name : 'Visit the Stackyard' : n.fresh && n.s.id === 'pds' ? 'Start with pointers' : 'Continue: ' + n.t.name}</a>`, rev = `<a class="btn big${late ? '' : ' ghost'}" href="#revise">Quick revision${due ? ` <b class="rv-badge">${due}</b>` : ''}</a>`;
   app.innerHTML = `<section class="sea${Object.keys(S().q).length || Object.keys(S().cards).length ? ' known' : ''}"><div class="title"><h1>Sail to the Gate</h1><p>GATE CSE as a voyage. Twelve islands: every subject, and General Aptitude. Learn, play, solve, and collect the keys that open the Gate.</p><div class="row">${late ? rev + go : go + rev}</div><p class="small">Bigger island, more marks.${Object.keys(S().cleared).length ? ' The gold wake is every topic you have cleared.' : ''}</p>${GC.installButton()}</div><div id="world"></div></section>

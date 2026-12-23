@@ -28,6 +28,8 @@ const chart = () => { const L = papers().slice(-12); if (!L.length) return `<p c
     <p class="pr-key"><span><i></i>Exam hall</span><span class="real"><i></i>Real papers</span></p>`; };
 
 GC.practicePage = app => { GC.missSeed(); const st = S(), F = GC.focus().sort((a, b) => b.gain - a.gain).slice(0, 3), due = GC.missDue().length, all = Object.keys(st.miss).filter(GC.qById).length, beat = Object.keys(st.beat).length;
+  /* where the waiting questions come from, the three biggest first */
+  const from = {}; for (const id of Object.keys(st.miss)) { const w = GC.qById(id) && GC.qHome(id); if (w) (from[w.s.id] ??= { s: w.s, n: 0 }).n++; } const most = Object.values(from).sort((a, b) => b.n - a.n).slice(0, 3);
   const mocks = (st.mocks || []).filter(m => m.at), lastMock = mocks[mocks.length - 1], run = st.mockRun;
   const D = st.pyqDone || [], sat = new Set(D.map(d => d.id)), next = GC.pyqs.find(p => !sat.has(p.id)), best = D.length ? Math.max(...D.map(d => d.sc)) : null, prun = st.pyqRun && GC.pyqs.find(p => p.id === st.pyqRun.id);
   app.innerHTML = `<section class="quest-top pr-top"><div class="wrap">${GC.practiceTabs('practice')}<h1>Practice</h1><p class="lead">Find what to study next, win back the questions you got wrong, and sit papers the way the real exam runs.</p></div></section>
@@ -38,7 +40,7 @@ GC.practicePage = app => { GC.missSeed(); const st = S(), F = GC.focus().sort((a
         <ol class="pr-top3">${F.map(f => `<li><a href="#${f.t.id}"><b>${esc(f.t.name)}</b><span>${esc(f.s.name)}</span></a></li>`).join('')}</ol>
         <div class="pr-act"><a class="btn sm" href="#focus">See every topic ranked</a></div></article>
       <article class="pr-card">${ICON.mist}<h3>Mistake book</h3><p class="pr-what">Every wrong answer comes back after 1, 3 and 7 days until you beat it.</p>
-        <div class="pr-nums"><p><b>${due}</b><span>back today</span></p><p><b>${all - due}</b><span>waiting</span></p><p><b>${beat}</b><span>beaten</span></p></div>
+        <div class="pr-nums"><p><b>${due}</b><span>back today</span></p><p><b>${all - due}</b><span>waiting</span></p><p><b>${beat}</b><span>beaten</span></p></div>${most.length ? `<ul class="pr-most">${most.map(m => `<li><a href="#mistakes"><b>${esc(m.s.name)}</b><span>${m.n} question${m.n > 1 ? 's' : ''}</span></a></li>`).join('')}</ul>` : ''}
         <div class="pr-act">${due ? `<a class="btn sm hot" href="#mistakes-go">Try the ${due === 1 ? 'one' : due} due now</a>` : `<p class="pr-note">${all ? 'Nothing is due today.' : 'Empty so far. A wrong answer anywhere lands here.'}</p>`}<a class="btn sm" href="#mistakes">Open the book</a></div></article>
     </div>
     ${GC.drillCard()}

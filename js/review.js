@@ -9,21 +9,26 @@ const KEEP = 120;
 
 /* ---------- one question, marked: every option carries its own verdict and reason ---------- */
 const flag = (c, t) => `<b class="an-flag ${c}">${t}</b>`;
-GC.answerView = (q, v) => { const P = GC.qParts(), N = GC.notes[q.id] || [];
+GC.answerView = (q, v, gave) => { const P = GC.qParts(), N = GC.notes[q.id] || [];
   if (q.t === 'nat') { const ok = GC.isRight(q, v), num = x => String(x).replace('-', '−');
-    return `<ul class="an-opts an-nat">${ok ? '' : `<li class="${v == null ? 'blank' : 'bad'}">${flag(v == null ? 'blank' : 'bad', v == null ? 'You left this blank' : 'You typed')}${v == null ? '' : `<p class="an-t">${num(v)}</p>`}</li>`}<li class="good">${flag('good', ok ? 'Right, and you typed it' : 'Right answer')}<p class="an-t">${num(q.a)}${q.tol ? ` <small>anything from ${num(r2(q.a - q.tol))} to ${num(r2(q.a + q.tol))} counts</small>` : ''}</p></li></ul>`; }
+    return `<ul class="an-opts an-nat">${ok || gave ? '' : `<li class="${v == null ? 'blank' : 'bad'}">${flag(v == null ? 'blank' : 'bad', v == null ? 'You left this blank' : 'You typed')}${v == null ? '' : `<p class="an-t">${num(v)}</p>`}</li>`}<li class="good">${flag('good', ok ? 'Right, and you typed it' : 'Right answer')}<p class="an-t">${num(q.a)}${q.tol ? ` <small>anything from ${num(r2(q.a - q.tol))} to ${num(r2(q.a + q.tol))} counts</small>` : ''}</p></li></ul>`; }
   const A = [].concat(q.a), M = v == null ? [] : [].concat(v);
   return `<ol class="an-opts">${q.o.map((o, i) => { const right = A.includes(i), mine = M.includes(i), c = right ? 'good' : mine ? 'bad' : '';
     const f = right ? flag('good', mine ? 'Right, and you chose it' : q.t === 'msq' && M.length ? 'Right, but you left it out' : 'Right answer') : mine ? flag('bad', 'You chose this') : '';
     return `<li class="${c}">${f}<p class="an-t"><span class="an-l">${'ABCDEFGH'[i]}</span><span>${P.rich(o)}</span></p>${N[i] ? `<p class="an-r">${N[i]}</p>` : ''}</li>`; }).join('')}</ol>`; };
 /* vote: also ask whether the explanation helped, so vague ones come to light (js/feedback.js) */
-GC.whyView = (q, vote) => `<div class="an-why"><h3>How to work it out</h3><div class="why">${q.e}</div>${vote ? GC.fbBar('why:' + q.id, 'explanation') : ''}</div>`;
+GC.whyView = (q, vote, more = '') => `<div class="an-why"><h3>How to work it out</h3><div class="why">${q.e}</div>${more}${vote ? GC.fbBar('why:' + q.id, 'explanation') : ''}</div>`;
 /* a lucky right answer is not a known one: one press sends it to the mistake book, so it comes back */
-GC.guessBtn = q => S().miss[q.id] ? '' : `<button class="btn ghost an-guess" type="button" data-guess="${q.id}">I guessed it</button>`;
-addEventListener('click', e => { const b = e.target.closest('[data-guess]'); if (!b) return; GC.missAdd(b.dataset.guess); GC.save(); GC.sfx('tap');
+GC.guessBtn = q => S().miss[q.id] ? '' : `<button class="btn ghost an-guess" type="button" data-guess="${q.id}" data-w="g">I guessed it</button>`;
+/* a question left blank in an exam, for the same book */
+GC.keepBtn = q => S().miss[q.id] ? '' : `<button class="btn ghost an-guess" type="button" data-guess="${q.id}" data-w="l">Bring it back tomorrow</button>`;
+addEventListener('click', e => { const b = e.target.closest('[data-guess]'); if (!b) return; GC.missAdd(b.dataset.guess, b.dataset.w); GC.save(); GC.sfx('tap');
   const p = document.createElement('p'); p.className = 'an-guessed'; p.setAttribute('role', 'status'); p.tabIndex = -1; p.innerHTML = 'It is in your <a href="#mistakes">mistake book</a> now, and comes back tomorrow.'; b.replaceWith(p); p.focus({ preventScroll: true }); });
 /* the question itself with its answer, for practice */
-GC.qMarked = (q, v) => { const P = GC.qParts(); return `<div class="q-meta"><span class="tag ${q.d}">${q.d === 'pyq' ? q.y : P.level[q.d]}</span><span>${P.kind[q.t]}</span><span>${many(q.m, 'mark')}</span></div><div class="q">${q.q}</div>${GC.answerView(q, v)}`; };
+GC.qMarked = (q, v, gave) => { const P = GC.qParts(); return `<div class="q-meta"><span class="tag ${q.d}">${q.d === 'pyq' ? q.y : P.level[q.d]}</span><span>${P.kind[q.t]}</span><span>${many(q.m, 'mark')}</span></div><div class="q">${q.q}</div>${GC.answerView(q, v, gave)}`; };
+/* wide screens: the options keep their size after an answer, so the reasons stand here, in the side */
+GC.reasons = (q, v) => { const N = GC.notes[q.id]; if (q.t === 'nat' || !N?.some(Boolean)) return ''; const A = [].concat(q.a), M = v == null ? [] : [].concat(v);
+  return `<div class="qz-why"><h3>Option by option</h3><ul>${N.map((n, i) => n ? `<li class="${A.includes(i) ? 'good' : M.includes(i) ? 'bad' : ''}"><b class="lt">${'ABCDEFGH'[i]}</b><span>${n}</span></li>` : '').join('')}</ul></div>`; };
 
 /* ---------- keeping an exam ---------- */
 GC.logTry = t => { const s = S(); s.tries = [...(s.tries || []), t].slice(-KEEP); /* times only for the latest 40, so the saved progress stays small */ s.tries.slice(0, -40).forEach(x => { delete x.t; }); GC.save(); return t; };
@@ -58,7 +63,7 @@ GC.reviewPart = (el, t) => { const rows = rowsOf(t), bad = rows.filter(r => !r.o
     $('.an-q', el).innerHTML = `<header class="an-head"><h2>Question ${r.n}</h2><p class="an-verdict ${st(r)}">${r.v == null ? 'Left blank' : r.ok ? 'Right' : 'Wrong'}${trial ? '' : `, ${r.m > 0 ? '+' : ''}${neat(r.m)} of ${many(q.m, 'mark')}`}${r.s ? `<span>${GC.mmss(r.s)}</span>` : ''}</p></header>
       <p class="an-from">${q.d === 'pyq' ? `${q.y}. ` : ''}${P.kind[q.t]}. ${home ? esc(home.t ? home.t.name + ', ' + home.s.name : home.s.name) : ''}</p>
       <div class="q">${q.q}</div>${GC.answerView(q, r.v)}${GC.whyView(q, true)}
-      ${r.ok && !S().miss[q.id] || home && home.t && !r.ok ? `<div class="row an-more">${r.ok ? GC.guessBtn(q) : ''}${home && home.t && !r.ok ? `<a class="an-lesson" href="#${home.t.id}">Read the lesson: ${esc(home.t.name)}</a>` : ''}</div>` : ''}<div class="row an-next">${nx ? `<button class="btn" type="button" data-n="${nx.n}">${on === 'fix' ? 'Next one to fix' : 'Next question'}${GC.key('Enter')}</button>` : '<a class="btn" href="#history">See all my exams</a>'}${pv ? `<button class="btn ghost" type="button" data-n="${pv.n}">Previous</button>` : ''}</div>`; };
+      ${(r.ok || r.v == null) && !S().miss[q.id] || home && home.t && !r.ok ? `<div class="row an-more">${r.ok ? GC.guessBtn(q) : r.v == null ? GC.keepBtn(q) : ''}${home && home.t && !r.ok ? `<a class="an-lesson" href="#${home.t.id}">Read the lesson: ${esc(home.t.name)}</a>` : ''}</div>` : ''}<div class="row an-next">${nx ? `<button class="btn" type="button" data-n="${nx.n}">${on === 'fix' ? 'Next one to fix' : 'Next question'}${GC.key('Enter')}</button>` : '<a class="btn" href="#history">See all my exams</a>'}${pv ? `<button class="btn ghost" type="button" data-n="${pv.n}">Previous</button>` : ''}</div>`; };
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.set) { on = b.dataset.set; if (!list().includes(cur)) cur = list()[0]; draw(); $(`[data-set=${on}]`, el).focus(); GC.sfx('tap'); return; }
     if (b.dataset.n) { cur = rows.find(r => r.n === +b.dataset.n); if (!list().includes(cur)) on = 'all'; GC.sfx('tap'); draw(); const a = $('.an-q', el); a.focus({ preventScroll: true }); if (a.getBoundingClientRect().top < 64 || b.closest('.an-next') || innerWidth < 900) a.scrollIntoView({ block: 'start', behavior: GC.calm ? 'auto' : 'smooth' }); } };

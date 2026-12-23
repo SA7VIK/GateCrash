@@ -18,6 +18,8 @@ Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (
 
 **Mistake book** (`#mistakes`) collects every question answered wrong, from lessons, exams and mock tests, and every right one the student says was a guess. Each comes back after 1, then 3, then 7 days. Three right in a row and it is beaten.
 
+**I'm stuck** (or `H`) is for a question the student cannot answer. It opens three steps beside the question: the lesson pages that teach it, a clue, and the solution. The solution costs one of five hearts a day, or nothing once the student has worked on the question for a fair time. A question solved this way does not count as right. It goes into the mistake book and comes back the next day, and it counts once the student solves it alone. Three right in a row, or a question beaten in the mistake book, wins a heart back.
+
 **Study next** (`#focus`) ranks every topic by the marks it is worth in a paper and how well you know it (pages read, right on first try, open mistakes). The home page shows the top topic, the mistake book and the mock test as today's plan.
 
 The moon button in the top bar switches to night colours. Without a choice, the site follows the device.
@@ -62,6 +64,7 @@ The page promises that every gift passed on is listed there. So each time you ha
 - `js/core.js`: saved progress, XP, study timer, sound, confetti, sync
 - `js/world.js`: the 12 subjects (11 computer science and General Aptitude), their topics, marks per year, map art
 - `js/lesson.js`: island page, topic page, quizzes, final exam, certificate
+- `js/stuck.js`: the "I'm stuck" steps and the hearts. `js/clue.js`: clues for questions whose explanation starts with the answer; every other question makes its own clue
 - `js/revise.js`: quick revision. `js/cards-1.js` to `js/cards-3.js`: all the cards
 - `js/cards-ask.js`: for every card the full question on the front and the reason on the back
 - `js/plan.js`: mistake book and study next. `js/mock.js`: mock test and calculator
@@ -96,6 +99,10 @@ Question and topic ids must be unique across all islands and must never change, 
 ## Add a practice set
 
 A topic can carry `sets: [{ h, sub, note, qs }]` next to its `qs`. Set 1 is always `qs` and decides whether the topic is cleared; extra sets only add XP and fill the mistake book. Put a subject's extra pages and sets in `<id>-sets.js`, loaded right after `<id>.js`, like `js/pds-sets.js`. New CSS class names must not clash with the ones already there.
+
+## Pages with one job
+
+Questions, solved examples, lesson pages, flip cards and exams fill the window exactly, and their buttons stay at the bottom edge in every state, so nothing jumps. The rules are at the end of `css/style.css`. A new page of this kind needs its button row in `.qz-go`, `.pager` or `.mx-btns`.
 
 ## Add a revision card
 

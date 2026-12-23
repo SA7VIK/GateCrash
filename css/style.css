@@ -76,7 +76,7 @@ footer{background:var(--deep);color:#fff;padding-block:40px}footer b{font:800 26
 
 /* a topic */
 .quest-top{background:var(--org);padding-block:14px 0}.quest-top h1{margin-bottom:22px}
-.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.stages button{text-align:left;padding:12px 18px 10px;border:0;color:#fff;border-radius:12px 12px 0 0;cursor:pointer;min-height:70px;line-height:1.25}.stages b{display:block;font:700 20px/1.2 var(--disp)}.stages button span{font-size:16px}.stages button{background:#A84A06}.stages button:hover{background:#8F3E04}.stages [aria-selected=true]{background:#fff!important;color:var(--ink)}.stages .done span::after{content:"";display:inline-block;width:9px;height:15px;border:solid;border-width:0 4px 4px 0;transform:rotate(42deg);margin-left:12px;vertical-align:-1px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.stages button{text-align:left;padding:12px 18px 10px;border:0;color:#fff;border-radius:12px 12px 0 0;cursor:pointer;min-height:70px;line-height:1.25}.stages b{display:block;font:700 20px/1.2 var(--disp)}.stages button span{font-size:16px}.stages button{background:#A84A06}.stages button:hover{background:#8F3E04}.stages [aria-selected=true]{background:#fff!important;color:var(--ink)}.stages .done>span::after{content:"";display:inline-block;width:9px;height:15px;border:solid;border-width:0 4px 4px 0;transform:rotate(42deg);margin-left:12px;vertical-align:-1px}
 .quest{background:#fff;padding-block:clamp(24px,4vw,48px) 80px;min-height:70vh}.intro{font-size:20px;margin-bottom:22px;max-width:66ch}
 .card{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,12fr);gap:clamp(22px,4vw,56px);align-items:center}.card.has-toy,.card.puzzle{align-items:start}
 .words>*+*{margin-top:14px}.words ul,.words ol{padding-left:22px}.words li+li{margin-top:7px}.words{font-size:19px}.key{background:var(--yel);padding:14px 18px;border-radius:12px;font-weight:600;line-height:1.4}
@@ -96,7 +96,7 @@ code{font-family:var(--mono);font-size:.88em;background:#14284b14;padding:1px 6p
 .won{text-align:center;padding:50px 10px}.won h3{font-size:36px}
 
 /* examples and questions */
-.examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.ex{background:var(--soft);border-radius:20px;padding:24px 26px 28px}.ex ol{padding-left:24px;margin:16px 0}.ex li{padding:5px 0}.ex li:last-child{animation:up .25s}.ans{background:#D8F3E4;border-radius:10px;padding:12px 16px;font-weight:700;margin:12px 0}.onward{margin-top:28px}
+.ex{background:var(--soft);border-radius:18px;padding:20px 24px 22px}.onward{margin-top:28px}
 .palette{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.palette button{width:46px;height:46px;border:3px solid var(--ink);border-radius:8px;background:#fff;font:800 19px/1 var(--disp);cursor:pointer}.palette .ok{background:var(--ok);color:#fff;clip-path:none}.palette .no{background:var(--red);color:#fff}.palette .mk{box-shadow:inset 0 -9px #7A57AE}.palette [aria-current]{outline:4px solid var(--yel);outline-offset:2px}
 .sheet-q{max-width:860px}.sheet-q>*+*{margin-top:18px}.q-meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-weight:500}.tag{padding:3px 12px;border-radius:7px;font-weight:700;background:#CDEBF0}.tag.hard{background:#14284B;color:#fff}.tag.pyq{background:var(--yel)}
 .q{font-size:20px;line-height:1.5}.q>*+*{margin-top:10px}.q .fig{max-width:440px}
@@ -774,8 +774,8 @@ html[data-theme=dark] body .boss{background:#1A2742;color:#E9EFFB}
 .vy-boat{display:flex;align-items:center;gap:14px;margin-bottom:14px}.vy-boat svg{flex:none;width:120px;height:auto}
 .vy-boat p{display:flex;flex-direction:column}.vy-boat b{font:800 24px/1.1 var(--disp)}.vy-boat span{font-weight:600;opacity:.75}
 .vy-ship .voy-bar{background:#14284B1f}.vy-to{margin-top:8px;font-size:16px}
-.vy-all{margin-top:14px;border-top:2px solid #14284B1a;padding-top:10px}.vy-all summary{cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:4px;width:max-content}
-.vy-all .ships{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;margin-top:14px}.vy-all .ships b{font-size:13px}.vy-all .ships span{font-size:12px;opacity:.8}.vy-all .ships svg{border-bottom-width:4px}
+.vy-all{margin-top:14px;border-top:2px solid #14284B1a;padding-top:6px}.vy-all .linky{font-weight:700}
+.dlg .ships{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;margin:18px 0 22px}@media(max-width:480px){.dlg .ships{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vy-crew{grid-column:1/-1}
 .vy-crewhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px}.vy-crewhead h3{margin:0}.vy-crewhead h3 span{font:600 16px var(--body);opacity:.75;margin-left:10px}
 .vy-crew .honours{margin:0;gap:10px 26px}.vy-crew .honours b{font-size:16px}.vy-crew .honours span{font-size:13px}
@@ -1221,7 +1221,6 @@ html[data-theme=dark] .fc-rest a:hover{background:#ffffff0d}
 .fb-why{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
 .fb-why .chip{min-height:36px;font-size:14px}
 .fb-why .chip[aria-pressed=true]{background:var(--ink);color:#fff}
-.ex .fb{margin-top:10px}
 html[data-theme=dark] .fb-b{background:#ffffff14}
 html[data-theme=dark] .fb-b:hover{background:#ffffff24}
 html[data-theme=dark] .fb-b[aria-pressed=true][data-v=u]{background:#164A38;color:#BFF0DA}
@@ -1233,13 +1232,13 @@ html[data-theme=dark] .fb-why .chip[aria-pressed=true]{background:#E9EFFB;color:
 .qsets button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 16px;border:0;border-radius:14px;background:#14284b0d;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .qsets button:hover{background:#14284b17}
 .qsets b{font:700 16px/1.25 var(--body)}
-.qsets span{font-size:14px;opacity:.75}
+.qsets span{font-size:14px}
 .qsets [aria-selected=true]{background:#14284B;color:#fff}
 .qsets button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
-@media(max-width:700px){.qsets{display:grid;grid-template-columns:1fr;gap:8px}.qsets button{min-height:48px;padding:8px 14px}}
+
 html[data-theme=dark] .qsets button{background:#ffffff12}
 html[data-theme=dark] .qsets [aria-selected=true]{background:#E9EFFB;color:#14284B}
-@media(max-width:700px){.qsets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.qsets button{padding:8px 10px;border-radius:12px}.qsets b{font-size:13.5px;line-height:1.2}.qsets span{font-size:12.5px}}
+
 .pick{margin:18px 0 6px;font-size:17px}
 /* ---- answers: the marked paper and the reasons ----
    One reading face for everything that explains. Verdicts fly as pennants from a mast on the option they belong to. */
@@ -1482,10 +1481,9 @@ a,button,input,select,label,summary,[role=button],[role=tab]{touch-action:manipu
   .palette{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:18px}
   .palette button{width:auto;height:40px;border-width:2px;font-size:17px}
   .palette [aria-current]{outline-width:3px;outline-offset:1px}
-  .sheet-q>*+*,.qz-q>*+*,.qz-a>*{margin-top:15px}
+  .sheet-q>*+*{margin-top:15px}
   .an-q .q,.sheet-q .q{font-size:19px}
-  .opt{padding:11px 14px;min-height:54px}
-  .qsets{gap:6px}
+  .opt{padding:7px 14px;min-height:54px}
   #app .sheet-q:not(.end)>.row:last-child,#app .qz-go{position:sticky;bottom:0;z-index:20;flex-wrap:nowrap;gap:8px;margin:18px -16px 0;padding:10px 16px calc(13px + var(--safe));background:var(--paper);border-top:1px solid #14284b26}
   #app .sheet-q:not(.end)>.row:last-child>.btn,#app .qz-go>.btn{flex:1 1 auto;margin:0;padding-inline:12px;min-height:50px}
   html[data-theme=dark] #app .sheet-q:not(.end)>.row:last-child,html[data-theme=dark] #app .qz-go{border-top-color:#ffffff24}
@@ -1568,7 +1566,7 @@ a,button,input,select,label,summary,[role=button],[role=tab]{touch-action:manipu
   .sea.known .title>p:not(.small){display:none}
   .sea.known .title .row{margin-top:14px;grid-template-columns:minmax(0,1fr);gap:10px}
   .title h1{font-size:40px}
-  .td-links a,.pl-foot .linky,.vy-all summary,.an-again a{display:inline-flex;align-items:center;min-height:40px}
+  .td-links a,.pl-foot .linky,.an-again a{display:inline-flex;align-items:center;min-height:40px}
 
   /* islands */
   .yd-go{width:100%;--ink:#14284B;color:#14284B}
@@ -1592,33 +1590,259 @@ a,button,input,select,label,summary,[role=button],[role=tab]{touch-action:manipu
 .qz-keys{display:none;font-size:16px;color:var(--mut)}
 @media(hover:hover) and (pointer:fine){.kc,.qz-keys{display:inline-block}}
 .rd-next{margin-top:16px;scroll-margin:90px 0 24px}.rd-next[hidden]{display:none}
-.qz-q>*+*,.qz-a>*{margin-top:18px}
-.qz-q,.qz-a{display:contents}
-.qz-v{display:none}
 .res .fb{margin-bottom:0}
 .an-more{margin-top:24px}
 .an-next{position:sticky;bottom:0;z-index:5;margin-top:22px;padding:12px 0 16px;background:var(--paper);border-top:1px solid var(--faint)}
-@media(min-width:701px) and (max-width:1099px){.qz .qz-go{position:sticky;bottom:0;z-index:20;padding:12px 0 16px;background:var(--paper);border-top:1px solid var(--faint)}}
 @media(max-width:700px){.an-next{bottom:calc(62px + var(--safe));flex-wrap:nowrap}}
 
-/* wide screens: the question stays where it is, and its explanation flies from a mast beside it */
-@media(min-width:1100px){
-  .qz{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,38%,460px);column-gap:48px;align-items:start;align-content:start;min-height:calc(100vh - 150px)}
-  .qz>.palette,.qz .qz-q{grid-column:1}
-  .qz>.sheet-q:not(.end){display:contents}
-  .qz>.sheet-q.end{grid-column:1/-1}
-  .qz .qz-q{display:block}
-  .qz .qz-a{margin:0;display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:84px;max-height:calc(100vh - 104px);border-left:6px solid var(--f)}
-  .qz .ok .qz-a{--f:var(--good)}.qz .no .qz-a{--f:var(--bad)}
-  .qz .qz-a>.res{margin:0;padding:0 6px 26px 26px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-mask:linear-gradient(#000 calc(100% - 26px),#0000);mask:linear-gradient(#000 calc(100% - 26px),#0000)}
-  .qz .qz-a>.res>h3:first-child{width:max-content;max-width:100%;margin-left:-26px;padding:9px 40px 6px 20px;background:var(--f);color:#fff;font-size:22px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%)}
-  .qz .qz-a .qz-v{display:block}
-  .qz .qz-a>.res>h3+*{margin-top:16px}
-  .qz .qz-a>.qz-go{flex:none;margin:0;padding:4px 0 8px 26px}
-  .qz .why{font-size:18.5px}
-  .qz-a.in{animation:mast .3s cubic-bezier(.2,.8,.3,1)}
+.gc-dlg .dlg:focus{outline:0} /* the window itself takes the focus when it opens, so a screen reader starts at its heading */
+
+/* ================= the question screen: three parts that keep their places =================
+   side (sets and numbers, then help or the explanation), question, one row of buttons at the foot of the screen */
+.lt{flex:none;box-sizing:border-box;width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--mut);border-radius:50%;color:var(--mut);background:var(--paper);font:600 17px/1 var(--body);font-style:normal}
+.opt{position:relative;padding-block:8px}
+.opt input{position:absolute;width:34px;height:34px;opacity:0}
+.opt input[type=checkbox]+.lt{border-radius:9px}
+.opt input:checked+.lt{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.opt.off{cursor:default;border-style:dashed;border-color:#14284b33}.opt.off:hover{border-color:#14284b33}.opt.off>*{opacity:.62}
+html[data-theme=dark] .opt.off{border-color:#ffffff40}
+
+.sheet-q.qz-f{max-width:none;display:flex;flex-direction:column}
+.sheet-q.qz-f>*,.qz-side>*{margin:0}
+.qz-side{display:contents}
+.qz-nav{order:0}.qz-q{order:1}.qz-a{order:2}.qz-go{order:3}
+.qz-q>*+*{margin-top:18px}.qz-q>:first-child{margin-top:0}
+.sheet-q.qz-f>.qz-go{margin-top:0}.sheet-q.qz-f>.qz-q{margin-bottom:18px}
+.qz-a:not(:empty){margin-top:6px}
+.qz-note{font-size:16px;line-height:1.4;color:var(--mut)}.qz-note b{color:var(--ink)}
+.qz-line{display:flex;align-items:center;justify-content:space-between;gap:8px 16px}.qz-line .ht-row{flex:none}.qz-line .ht{width:19px}
+.qz-nav>.palette{margin:0}
+.palette .gave{background:var(--yel);color:#14284B}
+.qz-go .btn{white-space:nowrap}
+.qz-v{font-size:24px}.gave .qz-v{color:var(--ink)}
+.qz-say{margin-top:8px;font-size:17.5px;line-height:1.45}
+.qz-why{display:none}
+.qz-go .nudge{margin:0}
+.qz-keys kbd{padding:2px 7px;border:2px solid currentColor;border-radius:6px;font:600 13px/1.2 var(--body)}
+
+/* an answered question: the same boxes in the same places, now coloured. The verdict sits on the edge of the box and takes no room */
+.qz-f .an-opts{display:grid;gap:10px;max-width:none;margin:18px 0 0}
+.qz-f .an-opts:not(.an-nat) li{position:relative;box-sizing:border-box;min-height:56px;margin:0;padding:8px 18px;border:3px solid #14284b26;border-radius:14px;background:none;display:grid;align-content:center}
+.qz-f .an-opts:not(.an-nat) li:is(.good,.bad){border-color:var(--f);background:var(--fb)}
+.qz-f .an-t{align-items:center;font-size:inherit;font-weight:400;line-height:1.55}
+.qz-f .an-opts:not(.an-nat) .an-l{box-sizing:border-box;width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--mut);border-radius:50%;font:600 17px/1 var(--body)}
+.qz-f li:is(.good,.bad) .an-l{background:var(--f);border-color:var(--f)!important;color:#fff}
+.qz-f .an-opts:not(.an-nat) .an-flag{position:absolute;right:14px;top:-13px;margin:0;padding:3px 10px;border-radius:7px;clip-path:none;font-size:14px;line-height:1.3}
+.qz-f .an-r{margin:0 0 6px 48px;font-size:17.5px}
+.qz-f .an-nat{display:flex;flex-wrap:wrap}.qz-f .an-nat li{margin:0;padding:0 18px 8px;border-radius:0 12px 12px 0}.qz-f .an-nat .an-flag{margin-bottom:4px;max-width:none;white-space:nowrap}
+html[data-theme=dark] .qz-f .an-opts:not(.an-nat) li{border-color:#ffffff2e}html[data-theme=dark] .qz-f .an-opts:not(.an-nat) li:is(.good,.bad){border-color:var(--f)}
+
+/* the buttons never move: the form is always at least as tall as the screen, and its last row sticks to the foot of it */
+/* a long explanation may use the height of the header too, once the page is scrolled */
+.qz.tall>.qz-f:not(.end){min-height:calc(100vh - 76px);min-height:calc(100dvh - 76px)}
+.qz>.qz-f>.qz-q{flex:none}
+.qz>.qz-f>.qz-go{margin-top:auto!important}
+.qz>.qz-f>.qz-go{position:sticky;bottom:0;z-index:20;padding:12px 0 16px;background:var(--paper)}
+.qz>.qz-f>.qz-a{margin-bottom:22px}
+@media(max-width:1099px){.qz>.qz-f>.qz-go{border-top:1px solid var(--faint)}.qz>.qz-f>.qz-go .nudge{position:absolute;left:0;right:0;bottom:100%;padding:8px 0;background:var(--paper)}}
+.quest:has(.qz>.qz-f:not(.end)){padding-bottom:0}
+
+/* sets: side by side on wide screens, one button on phones */
+.qsets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:4px;border-radius:13px;background:#14284b0f}
+.qsets button{flex-direction:row;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 8px;min-height:44px;padding:9px 6px 7px;border-radius:10px;background:none}
+.qz-pick{display:none}
+.qz-setlist{list-style:none;padding:0;display:grid;gap:8px}.qz-setlist button{display:grid;gap:3px;width:100%;padding:12px 16px;border:3px solid #14284b26;border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.qz-setlist b{font-size:18px}.qz-setlist span{font-size:16px;color:var(--mut)}.qz-setlist [aria-current]{border-color:var(--ink);background:#FFF3CF}
+html[data-theme=dark] .qsets{background:#ffffff12}html[data-theme=dark] .qsets button{background:none}html[data-theme=dark] .qsets [aria-selected=true]{background:#E9EFFB}
+html[data-theme=dark] .qz-setlist button{border-color:#ffffff33}html[data-theme=dark] .qz-setlist [aria-current]{background:#2B3B60;border-color:#E9EFFB}
+@media(min-width:701px){.qz-nav>*+*{margin-top:12px!important}.qz .palette button{width:40px;height:40px;border-width:2.500px;font-size:17px}}
+@media(max-width:1099px){.qz-nav{margin-bottom:22px}}
+@media(max-width:700px){
+  .qz-nav{display:flex;align-items:center;gap:10px;margin:-6px 0 16px}
+  .qz-nav .qsets{display:none}.qz-nav .qz-line{display:none}
+  .qz-pick{display:block;flex:none;height:40px;padding:0 30px 0 12px;border:2px solid var(--ink);border-radius:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2314284B' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500l4.500 4.500 4.500-4.500'/%3E%3C/svg%3E") no-repeat right 10px center/12px;color:var(--ink);font:700 16px/1 var(--body);cursor:pointer}
+  html[data-theme=dark] .qz-pick{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23E9EFFB' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500l4.500 4.500 4.500-4.500'/%3E%3C/svg%3E")}
+  .qz-nav .palette{display:flex;flex:1;flex-wrap:nowrap;gap:6px;min-width:0;margin-right:-16px;padding:4px 16px 4px 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.qz-nav .palette::-webkit-scrollbar{display:none}
+  .qz-nav .palette button{flex:none;width:38px;height:40px}
+  .qz-q>*+*{margin-top:14px}
+  .qz-f .an-r{margin-left:0}
 }
-@keyframes mast{from{opacity:0;transform:translateX(22px)}}
+
+/* wide screens: the side stands on the right, and all of it is in view with the question */
+@media(min-width:1100px){
+  .qz>.qz-f{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,35%,430px);grid-template-rows:1fr auto;column-gap:52px}
+  .qz>.qz-f>.qz-q{grid-area:1/1}.qz>.qz-f>.qz-go{grid-area:2/1}
+  .qz>.qz-f>.qz-side{grid-area:1/2/3/3;display:flex;flex-direction:column;position:sticky;top:80px;align-self:start;max-height:calc(100vh - max(80px,var(--qt,200px)) - 16px)}
+  .qz>.qz-f>.qz-side .qz-nav{flex:none}
+  .qz>.qz-f>.qz-side .qz-a{margin:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .qz>.qz-f>.qz-side .qz-a:not(:empty){margin-top:20px;padding:0 6px 6px 22px;border-left:6px solid var(--f)}
+  .qz .ok{--f:var(--good)}.qz .no{--f:var(--bad)}.qz .qz-f{--f:var(--yel)}.qz .qz-f.ok{--f:var(--good)}.qz .qz-f.no{--f:var(--bad)}
+  .qz .qz-v,.qz .no .hp-h{width:max-content;max-width:100%;margin-left:-22px;padding:9px 38px 6px 18px;background:var(--f);color:#fff!important;font-size:21px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%)}
+  .qz .gave .qz-v{color:#14284B!important}
+  .qz .res>:first-child+*{margin-top:12px}.qz .res>.qz-say+.an-why{margin-top:16px}
+  .qz .why{font-size:18px;line-height:1.55}.qz .an-why h3,.qz-why h3{font-size:19px;margin-bottom:5px}
+  .qz .an-r{display:none}
+  .qz .qz-why{display:block;margin-top:18px}.qz-why ul{list-style:none;padding:0;display:grid;gap:9px}.qz-why li{display:flex;gap:11px;align-items:flex-start;font:400 17px/1.45 var(--read)}
+  .qz-why .lt{width:26px;height:26px;font-size:14px;margin-top:-1px}.qz-why .good .lt{background:var(--good);border-color:var(--good);color:#fff}.qz-why .bad .lt{background:var(--bad);border-color:var(--bad);color:#fff}
+  .qz .hp-foot .ht-row{display:none} /* the hearts stand above the numbers here */
+  .qz-a.in{animation:mast .28s cubic-bezier(.2,.8,.3,1)}
+  .qz-go .btn:first-child{min-width:280px;display:inline-flex;align-items:center;justify-content:space-between}
+  .quest:has(.qz>.qz-f){padding-top:26px}
+}
+@keyframes mast{from{opacity:0;transform:translateX(18px)}}
 @media(prefers-reduced-motion:reduce){.qz-a.in{animation:none}}
 
-.gc-dlg .dlg:focus{outline:0} /* the window itself takes the focus when it opens, so a screen reader starts at its heading */
+/* ================= stuck: hearts and the three steps of help ================= */
+.ht{display:inline-block;vertical-align:-4px;color:#14284B;fill:#E23B1E}.ht.off{fill:none;opacity:.45}
+html[data-theme=dark] .ht{color:#FFD9CF}
+.hp-1{display:inline-flex;align-items:center;gap:5px;font-weight:700;vertical-align:-4px;line-height:1}.hp-1 .ht{vertical-align:0}[data-cost]{margin-left:7px;white-space:nowrap}
+.hp-free{color:var(--ok)}html[data-theme=dark] .hp-free{color:#6FDDB0}
+.hp:focus{outline:0}
+.hp-h{font-size:22px}.hp-h+p{margin-top:8px}
+.hp-steps{list-style:none;padding:0;margin:14px 0 0;counter-reset:hp;display:grid;gap:9px}
+.hp-steps li{counter-increment:hp;position:relative;padding-left:44px;display:grid;gap:6px}
+.hp-steps li::before{content:counter(hp);position:absolute;z-index:1;left:0;top:11px;width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--paper);font:700 17px/1 var(--disp)}
+/* the rope that joins the steps */
+.hp-steps li:not(:last-child)::after{content:"";position:absolute;left:13px;top:26px;bottom:-26px;width:5px;background:repeating-linear-gradient(150deg,#C98F4E 0 5px,#8A5A2B 5px 7px)}
+.hp-b{display:grid;gap:1px;width:100%;min-height:52px;padding:7px 14px 8px;border:2.500px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font:400 15.5px/1.35 var(--body);text-align:left;cursor:pointer}
+.hp-b>b{font-size:17.5px;line-height:1.3}.hp-b>span{color:var(--mut)}.hp-b:hover:not(:disabled){background:#FFF3CF;color:#14284B}.hp-b:active:not(:disabled){transform:translateY(1px)}
+.hp-b:disabled{cursor:default;border-style:dashed;border-color:var(--mut)}
+.hp-t{margin:0;font-size:15px;line-height:1.4;color:var(--mut)}
+.hp-clue{margin:0;padding:10px 14px;border-radius:12px;background:#FFF3CF;color:#14284B;font:400 18px/1.45 var(--read)}
+.hp-foot{margin-top:14px;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;font-size:15px;line-height:1.4;color:var(--mut)}.hp-foot>span:last-child{flex:1 1 230px}.ht-row{display:inline-flex;gap:3px}
+.gc-dlg.peek{max-width:720px}.peek .words>*+*{margin-top:10px}.peek .pic{max-width:560px;margin-inline:auto}
+.mk-w{display:inline-block;margin-right:6px;padding:1px 9px;border-radius:6px;background:#FDEBE6;color:#8F2410;font-weight:600}.mk-w.s{background:#FFE9AE;color:#5C4300}.mk-w.g,.mk-w.l,.mk-w.c{background:#E3E9F4;color:#14284B}
+
+/* ================= topic pages on wide screens: title and tabs share one row, so the lesson gets the height ================= */
+@media(min-width:1100px){
+  .quest-top:has(>.wrap>.stages)>.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:36px;align-items:end}
+  .quest-top:has(>.wrap>.stages) .back{grid-area:1/1;justify-self:start}
+  .quest-top:has(>.wrap>.stages) h1{grid-area:2/1;margin:0 0 14px;font-size:36px;line-height:1.05}
+  .quest-top:has(>.wrap>.stages) .stages{grid-area:1/2/3/3;grid-template-columns:repeat(4,auto)}
+  .quest-top:has(>.wrap>.stages) .stages button{min-width:128px;min-height:62px;padding:9px 18px 8px}
+}
+
+/* a run of questions (mistake book, a set you built): the title takes one line, the question gets the rest */
+@media(min-width:701px){
+  .quest-top.qz-run{padding-bottom:16px}
+  .quest-top.qz-run>.wrap{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:baseline}
+  .quest-top.qz-run .back{grid-column:1/-1;justify-self:start}
+  .quest-top.qz-run h1{margin:2px 0 0;font-size:34px;line-height:1.1}
+  .quest-top.qz-run .mk-count{margin:0;padding:0}
+}
+
+/* dark: options and numbers need borders that can be seen */
+html[data-theme=dark] .opt{border-color:#ffffff40}
+html[data-theme=dark] .opt:hover:not(.off){border-color:#E9EFFB}
+html[data-theme=dark] .opt:has(:checked){border-color:#E9EFFB;background:#2B3B60}
+html[data-theme=dark] .ok .opt:has(:checked){border-color:#3FBF8F;background:#1B463C}
+html[data-theme=dark] .no .opt:has(:checked){border-color:#E8674F;background:#4B2430}
+html[data-theme=dark] .palette button:not(.ok,.no,.gave,.set){background:#1B2946;color:#E9EFFB;border-color:#B4C3E2}
+html[data-theme=dark] .hp-b:hover:not(:disabled){background:#2B3B60;color:#E9EFFB}
+.qz-go:empty{display:none!important}
+
+/* ================= solved examples: one at a time, its steps climb the same rope as the help ================= */
+.wx-steps{gap:14px;font:400 19px/1.5 var(--read)}
+.wx-steps li{padding:3px 0 0 48px;display:block}
+.wx-steps li::before{top:1px}
+.wx-steps li:not(:last-child)::after{top:16px;bottom:-16px}
+.wx-steps.grew li:last-child{animation:up .22s}
+.wx-try{font-size:18px;color:var(--mut)}
+.wx-ans{position:relative;padding:0 20px 14px;border-left:6px solid var(--good);border-radius:0 14px 14px 0;background:var(--goodbg);font:600 21px/1.45 var(--read);overflow-wrap:anywhere}
+.wx-ans>b{display:block;width:max-content;margin:0 0 10px -20px;padding:6px 32px 5px 18px;background:var(--good);color:#fff;font:700 16.5px/1.25 var(--read);clip-path:polygon(0 0,100% 0,calc(100% - 13px) 50%,100% 100%,0 100%)}
+.wx .qz-q .fb{margin-top:10px}.wx .sheet-q.qz-f>.qz-q{margin-bottom:4px}
+@media(min-width:1100px){
+  .wx .wx-list{display:grid;gap:8px}
+  .wx .wx-list button{display:flex;gap:14px;align-items:flex-start;width:100%;height:auto;min-height:54px;padding:8px 14px 8px 8px;border:2.500px solid transparent;background:#14284b0a;text-align:left;font:400 16px/1.4 var(--read)}
+  .wx .wx-list button:hover{background:#14284b17}
+  .wx .wx-list b{flex:none;width:36px;height:36px;display:grid;place-items:center;border:2.500px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:800 17px/1 var(--disp)}
+  .wx .wx-list button>span{align-self:center}
+  .wx .wx-list .ok{color:inherit}.wx .wx-list .ok b{background:var(--ok);color:#fff}
+  .wx .wx-list [aria-current]{outline:0;border-color:var(--ink);background:#FFF3CF}
+  html[data-theme=dark] .wx .wx-list button{background:#ffffff0f;color:var(--ink)}html[data-theme=dark] .wx .wx-list button:hover{background:#ffffff1f}
+  html[data-theme=dark] .wx .wx-list [aria-current]{background:#2B3B60;border-color:#E9EFFB}
+}
+@media(max-width:1099px){.wx .wx-list button>span{display:none}.wx .wx-list .vh{display:block}.wx .wx-list b{font:inherit}}
+@media(max-width:700px){.ex{padding:16px 16px 18px;border-radius:14px}.wx-steps{font-size:18px}}
+
+/* lesson pages and puzzles: the row to move on also keeps its place at the foot of the screen */
+@media(min-width:701px){
+  #stage>div>.pager{position:sticky;bottom:0;z-index:20;margin-top:auto;padding:12px 0 16px;background:var(--paper)}
+  .quest:has(#stage>div>.pager){padding-bottom:0}
+}
+/* exams: one row of buttons. Hand in stands beside the clock on every screen */
+@media(min-width:701px){
+  .exam-bar .btn.nt{display:inline-flex!important;--ink:#fff}.xm-btns .btn.wt{display:none!important}
+  .exam-bar h1{margin-right:auto}.exam-bar{gap:26px}
+  .xm-btns .btn:first-child{min-width:190px!important}
+}
+
+/* ================= revision decks: the same screen as a lesson. A flat header, the card in the middle, the buttons at the foot ================= */
+@media(min-width:701px){
+  .rv-body:has(>.rv-ask){padding-bottom:0}
+  .rv-body>.rv-ask{position:sticky;bottom:0;z-index:20;margin-top:auto;padding:12px 0 16px;background:var(--paper);min-height:92px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:660px;margin-inline:auto}
+  .rv-body>.rv-ask .btn{min-width:0;min-height:60px}.rv-body>.rv-ask .btn:only-child{grid-column:1/-1}
+  .rv-body>.rv-ask .btn{position:relative;align-items:center;justify-content:center}.rv-body>.rv-ask .kc{position:absolute;right:16px;top:50%;translate:0 -50%;margin:0}
+  .rv-body>.rv-stage{width:100%}.rv-body>.rv-keys{margin:12px 0 10px}
+  .revise:has(.rv-body>.rv-ask){padding-bottom:0}
+}
+@media(min-width:1000px){
+  .rv-head:has(.rv-modes)>.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end}
+  .rv-head:has(.rv-modes) .back,.rv-head:has(.rv-modes) h1{grid-column:1}
+  .rv-head:has(.rv-modes) h1,.rv-head:has(.rv-modes) .wrap>h1:first-child{font-size:36px;line-height:1.1;margin:4px 0 8px}
+  .rv-head:has(.rv-modes) .rv-know{grid-column:1;margin-bottom:14px}
+  .rv-head .rv-modes{grid-column:2;grid-row:1/span 3;align-self:end}
+  .rv-modes button{min-height:56px;padding:12px 18px 10px;white-space:nowrap}.rv-modes span{display:none}
+  .rv-head.rv-day{padding-bottom:16px}.rv-head.rv-day h1{font-size:36px;margin:4px 0 4px}
+  .rv-body{padding-top:20px}.rv-body>.rv-pips{margin-bottom:14px}
+  .rv-know #rv-n{white-space:nowrap;flex:none}
+  .rv-body>.rv-stage .rv-q,.rv-body>.rv-stage .rv-a{min-height:clamp(300px,calc(100dvh - 390px),440px)}
+  .rv-body .rv-a{gap:11px;padding-block:18px 14px}.rv-body .rv-why{line-height:1.45}
+  .rv-pairs>div{gap:7px}.rv-pairs button{min-height:60px;padding-block:2px}.rv-clock #rv-t{font-size:34px}.rv-say2{margin:2px 0 10px}
+}
+@media(max-width:700px){.rv-tools .btn{flex:1 1 auto;justify-content:center;white-space:nowrap;padding-inline:12px}.rv-tools .small{flex-basis:100%}}
+
+/* side by side means equally tall: no card ends early beside a longer one */
+@media(min-width:980px){
+  .today:has(.pl-today) .wrap{grid-template-rows:auto 1fr}
+  .today:has(.pl-today) :is(.voy,.pl-today){align-self:stretch}
+}
+.pr-most{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.pr-most a{display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:46px;padding:8px 14px;border-radius:12px;background:#fff;color:inherit;text-decoration:none}
+.pr-most a:hover{background:#14284b17}.pr-most span{font-size:15px;opacity:.75;white-space:nowrap}
+html[data-theme=dark] .pr-most a{background:#ffffff0d}html[data-theme=dark] .pr-most a:hover{background:#ffffff1f}
+/* the bar at the top: the way to the next ship is never squeezed to a dot */
+#hud .xp .meter{min-width:70px}
+@media(min-width:1201px) and (max-width:1400px){#h-streak{display:none}}
+.pr-what,.lead,.quest-top p{text-wrap:pretty}
+
+/* ================= the exam hall: "Save and next" stays at the foot of the screen, however long the question is ================= */
+@media(min-width:1001px){
+  .mx-body{padding-bottom:0}.mx-body:not(.px-body){padding-top:20px}
+  .mx-cols{align-items:stretch}
+  .mx-q{display:flex;flex-direction:column}
+  .mx-q>.mx-btns{position:sticky;bottom:0;z-index:20;margin-top:auto;padding:14px 0 16px;background:var(--paper)}
+  .mx-q>.mx-btns .btn:first-child{min-width:190px}.mx-q>.mx-btns [data-m]{min-width:264px}
+  .mx-cols>.mx-pal{align-self:start;top:140px;margin-bottom:16px;padding:12px 14px}
+  .mx-pal .mx-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 5px}.mx-pal .mx-grid button{height:33px}
+  .mx-pal .mx-key{margin-top:7px;gap:3px 10px}.mx-pal .mx-key li:last-child:nth-child(odd){grid-column:1/-1}.mx-pal .mx-key li:last-child:nth-child(odd) b{margin-left:8px}.mx-pal .mx-sec{margin:7px 0 4px}
+  .px-panel .px-opts,.px-panel .px-nat{min-height:88px;align-content:end}
+}
+@media(max-width:1000px){
+  .mx-body:not(.px-body){padding-bottom:0}
+  .mx-body:not(.px-body) .mx-cols{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .mx-body:not(.px-body) .mx-q{display:contents}
+  .mx-body:not(.px-body) .mx-q>*{margin-bottom:0}.mx-body:not(.px-body) .mx-q>*+*{margin-top:16px}
+  .mx-body:not(.px-body) .mx-pal{order:1;margin:22px 0 18px}
+  #app .mx-body:not(.px-body) .mx-q>.mx-btns{order:2;position:sticky;bottom:0;z-index:20;margin:auto calc(-1*clamp(16px,4vw,48px)) 0;padding:10px clamp(16px,4vw,48px) calc(13px + var(--safe,0px));background:var(--paper);border-top:1px solid #14284b26}
+}
+
+/* pages with one job fill the screen exactly: each part hands its spare height down, so the row of buttons rests on the bottom edge */
+body:has(.rv-body>.rv-ask,#stage>div>.pager,.mx-body .mx-q,#app .qz>.qz-f:not(.end)){min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body:has(.rv-body>.rv-ask,#stage>div>.pager,.mx-body .mx-q,#app .qz>.qz-f:not(.end))>#app,.quest:has(.qz>.qz-f:not(.end)),.quest:has(.qz>.qz-f:not(.end))>.wrap,#stage>div:has(.qz-f:not(.end)),#stage .qz:has(>.qz-f:not(.end)),#app:has(.rv-body>.rv-ask)>.revise,.revise>.rv-body:has(>.rv-ask),#app:has(#stage>div>.pager)>.quest,#stage:has(>div>.pager),#stage>div:has(>.pager),#app:has(.mx-q)>.mx-body:not(.px-body){flex:1 0 auto;display:flex;flex-direction:column}
+.mx-body:not(.px-body)>.mx-cols,.qz>.qz-f:not(.end){flex:1 0 auto}
+.rv-body>.rv-ask{margin-top:auto}
+.rv-body:has(>.rv-ask),#stage:has(>div>.pager),.quest:has(.qz>.qz-f:not(.end))>.wrap,.mx-body:not(.px-body)>.mx-cols{box-sizing:border-box;width:100%}
+/* the cards under the signal flags: one height in each row, with the marks on the same line */
+.flags .sigflag{display:flex;flex-direction:column;height:100%}.flags .word{flex:1;display:flex;flex-direction:column}.flags .foot{margin-top:auto}
+@media(min-width:1001px) and (max-width:1240px){.mx-q>.mx-btns{gap:10px}.mx-q>.mx-btns .btn{padding-inline:14px;font-size:17px}.mx-q>.mx-btns .btn:first-child{min-width:150px}.mx-q>.mx-btns [data-m]{min-width:232px}}
+@media(min-width:701px) and (max-width:999px){.rv-body>.rv-stage .rv-q,.rv-body>.rv-stage .rv-a{min-height:clamp(260px,calc(100dvh - 450px),440px)}.rv-head .wrap>h1:first-child{margin-top:4px}.rv-body{padding-top:20px}.rv-know{margin-bottom:14px}}

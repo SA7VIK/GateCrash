@@ -72,7 +72,7 @@ const finish = (app, late, key) => { const st = S(), R = st[key]; if (!R) return
   const rows = Q.map(q => { const v = R.V[q.id], ok = v != null && GC.isRight(q, v), m = v == null ? 0 : ok ? q.m : q.t === 'mcq' ? -q.m / 3 : 0, w = GC.qHome(q.id), s = w ? w.s : null;
     sc += m; tot += q.m; if (m < 0) neg += m; if (v != null) ok ? right++ : wrong++; if (s) { const b = by[s.id] || (by[s.id] = [0, 0, 0, 0]); b[0] += m; b[1] += q.m; b[2] += ok ? 1 : 0; b[3]++; } return { q, v, ok, m, w }; });
   const rec = { at: Date.now(), full: R.k === 'full', sc: r2(sc), tot, n: right + wrong, of: Q.length, neg: r2(neg), secs: Math.round(K.secs - Math.max(0, R.left)), by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, [r2(v[0]), v[1]]])) };
-  GC.earn(s => { const d = s.days[GC.day()] || (s.days[GC.day()] = { s: 0, q: 0 }); rows.forEach(r => { if (r.v == null) return; d.q++; if (!r.ok) GC.missAdd(r.q.id); const x = s.q[r.q.id]; if (!x) s.q[r.q.id] = { ok: r.ok, first: r.ok, n: 1 }; else { x.n++; x.ok = x.ok || r.ok; } }); if (!K.set) s.mocks = [...(s.mocks || []), rec].slice(-30); delete s[key]; }, K.set ? 'Set marked' : 'Paper marked');
+  GC.earn(s => { GC.handIn(s, rows.map(r => ({ ...r, secs: R.tm?.[r.q.id] || 0 }))); if (!K.set) s.mocks = [...(s.mocks || []), rec].slice(-30); delete s[key]; }, K.set ? 'Set marked' : 'Paper marked');
   const subs = Object.entries(by).map(([id, b]) => ({ s: GC.sub(id), b })).sort((a, b) => (a.b[0] / a.b[1]) - (b.b[0] / b.b[1]));
   const kept = GC.logTry({ at: rec.at, k: R.k, ids: R.ids, a: Q.map(q => R.V[q.id] ?? null), sc: rec.sc, tot, secs: rec.secs, t: Q.map(q => Math.round(R.tm?.[q.id] || 0)), ...(K.set ? { n: K.name } : {}) });
   app.onclick = app.onsubmit = null;

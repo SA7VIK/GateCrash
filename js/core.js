@@ -2,7 +2,7 @@
 window.GC = { subjects: [], content: {}, notes: {} };
 {
 const KEY = 'gatecrash.v1';
-const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, examLog: [], mocks: [], tries: [], fb: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, hp: {}, examLog: [], mocks: [], tries: [], fb: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -80,23 +80,38 @@ setInterval(() => {
 }, 1000);
 addEventListener('visibilitychange', () => { if (document.hidden) { GC.save(); pushCloud(); } });
 
-GC.answer = (q, ok) => {
-  const seen = S.q[q.id];
-  today().q++; if (!ok) GC.missAdd(q.id);
-  if (!seen) return GC.earn(s => s.q[q.id] = { ok, first: ok, n: 1 }, ok ? 'Right on the first try' : '');
-  GC.earn(s => { const r = s.q[q.id]; r.n++; if (ok) r.ok = true; }, 'Got it this time');
+/* q[id] = { ok: solved, first: solved alone on the first try, n: tries, s: the day its solution was last shown, c: solved with a clue }.
+   After a solution is shown, a right answer counts from the next day on: copying it back proves nothing.
+   Gives { held, book }: held = right, but the solution was seen today; book = what the mistake book made of it */
+GC.answer = (q, ok, o = {}) => {
+  const n = GC.dayN(), seen = S.q[q.id], held = ok && !!seen && !seen.ok && seen.s === n; let book = null;
+  today().q++;
+  if (!ok) { GC.missAdd(q.id); book = 'again'; } else if (S.miss[q.id]) book = GC.missTry(q.id, true, o.clue);
+  else if (o.clue) S.miss[q.id] = { b: 1, d: n + GC.MREST[1], a: n, w: 'c' };
+  if (held) { seen.n++; GC.save(); return { held, book }; }
+  if (!seen) GC.earn(s => { const r = s.q[q.id] = { ok, first: ok && !o.clue, n: 1 }; if (ok && o.clue) r.c = 1; }, ok ? (o.clue ? 'Right, with a clue' : 'Right on the first try') : '');
+  else GC.earn(s => { const r = s.q[q.id]; r.n++; if (ok) r.ok = true; }, 'Got it this time');
+  return { held, book };
 };
+/* an exam handed in: every answer counts as in practice. A question with 20 seconds of work and no answer goes into the book too.
+   rows = [{ q, v, ok, secs }]; call it inside GC.earn, so all the XP comes in one message */
+GC.handIn = (s, rows) => rows.forEach(({ q, v, ok, secs }) => { const n = GC.dayN();
+  if (v == null) { if (secs >= 20 && !s.miss[q.id]) GC.missAdd(q.id, 'l'); return; }
+  today().q++; if (!ok) GC.missAdd(q.id); else if (s.miss[q.id]) missStep(q.id);
+  const x = s.q[q.id]; if (!x) s.q[q.id] = { ok, first: ok, n: 1 }; else { x.n++; x.ok = x.ok || (ok && x.s !== n); }
+  if (!ok) s.q[q.id].s = n; /* the marked paper shows every solution */ });
 
-/* ---- the mistake book: miss[id] = { b: right answers in a row 0-2, d: day it is due, a: day last seen }. Three in a row and it moves to beat ---- */
+/* ---- the mistake book: miss[id] = { b: right answers in a row 0-2, d: day it is due, a: day last seen, w: why it is here }. Three in a row and it moves to beat.
+   w: none = wrong answer, s = solution shown, g = guessed, l = left blank in an exam, c = solved with a clue ---- */
 GC.MREST = [1, 3, 7];
-GC.missAdd = id => { if (!GC.qById(id)) return; const n = GC.dayN(); S.miss[id] = { b: 0, d: n + 1, a: n }; delete S.beat[id]; };
+GC.missAdd = (id, w) => { if (!GC.qById(id)) return; const n = GC.dayN(); S.miss[id] = { b: 0, d: n + 1, a: n, ...(w ? { w } : {}) }; delete S.beat[id]; };
 GC.missDue = (n = GC.dayN()) => Object.keys(S.miss).filter(id => S.miss[id].d <= n && GC.qById(id));
-/* answered inside the book: right moves it on (only when it was due), wrong starts it again tomorrow. Gives 'beat', 'next' or 'again' */
-GC.missTry = (id, ok) => { const n = GC.dayN(), r = S.miss[id]; if (!r) return ok ? 'next' : 'again';
-  if (!ok) { S.miss[id] = { b: 0, d: n + 1, a: n }; GC.save(); return 'again'; }
-  if (r.d > n) { r.a = n; GC.save(); return 'early'; }
-  if (r.b + 1 >= GC.MREST.length) { GC.earn(s => { delete s.miss[id]; s.beat[id] = n; }, 'Mistake beaten'); return 'beat'; }
-  r.b++; r.d = n + GC.MREST[r.b]; r.a = n; GC.save(); return 'next'; };
+/* a right answer moves a question on, but only on the day it is due, wherever it was answered. With a clue it stays where it is */
+const missStep = (id, clue) => { const n = GC.dayN(), r = S.miss[id]; r.a = n; if (r.d > n) return 'early'; if (clue) { r.d = n + 1; return 'clue'; }
+  if (r.b + 1 >= GC.MREST.length) { delete S.miss[id]; S.beat[id] = n; return 'beat'; }
+  r.b++; r.d = n + GC.MREST[r.b]; return 'next'; };
+GC.missTry = (id, ok, clue) => { if (!S.miss[id]) return ok ? 'next' : 'again'; if (!ok) { GC.missAdd(id); GC.save(); return 'again'; }
+  let res; GC.earn(() => { res = missStep(id, clue); }, 'Mistake beaten'); if (res === 'next' || res === 'beat') GC.heartBack && GC.heartBack(); return res; };
 GC.qById = id => (GC._qi || (GC._qi = Object.fromEntries(GC.allQ().map(q => [q.id, q]))))[id];
 /* the book starts with every question that went wrong on the first try before it existed */
 GC.missSeed = () => { if (S.missSeeded) return; const n = GC.dayN(); for (const [id, r] of Object.entries(S.q)) if (r.first === false && !S.miss[id] && !S.beat[id] && GC.qById(id)) S.miss[id] = { b: 0, d: n, a: n }; S.missSeeded = 1; GC.save(); };
@@ -165,22 +180,41 @@ GC.rounds = (el, n, win, start) => { let r = 0; const foot = document.createElem
     b.onclick = () => { if (Date.now() - at < 350) return; /* the tap that solved it must not also skip it */ if (last) return win(); GC.sfx('tap'); go(); const y = el.parentElement.getBoundingClientRect().top - 84; if (y < 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
     requestAnimationFrame(() => { if (!b.isConnected) return; b.focus({ preventScroll: true }); foot.scrollIntoView({ block: 'nearest', behavior: GC.calm ? 'auto' : 'smooth' }); }); }); };
   go(); };
-/* Enter or Space presses the Next button, wherever you last clicked, and 1 to 9 choose an option */
-{ const NEXT = '.qz-a .qz-go .btn, .rd-next .btn, .toy [data-a="next"], .won [data-go], .an-next>.btn:first-child';
-  addEventListener('keydown', e => { const go = e.key === 'Enter' || e.key === ' ', t = e.target, busy = t.closest?.('button,a,input,select,textarea,summary,[contenteditable],[role=button]');
+/* Enter or Space presses the Next button, wherever you last clicked. 1 to 9 or A to H choose an option, and the up and down keys walk through them */
+{ const NEXT = '.qz-f.done .qz-go .btn, .wx .qz-go .btn, .rd-next .btn, .toy [data-a="next"], .won [data-go], .an-next>.btn:first-child', shown = x => x.offsetParent || x.closest('label')?.offsetParent;
+  /* show an option that is off the screen, but move the page no further than that takes */
+  const peep = o => { const r = o.closest('.opt').getBoundingClientRect(), bar = o.form?.querySelector('.qz-go,.mx-btns,.xm-btns')?.getBoundingClientRect().top ?? innerHeight, low = Math.min(innerHeight, bar) - 12, y = r.bottom > low ? r.bottom - low : r.top < 130 ? r.top - 130 : 0; if (y) scrollBy(0, y); };
+  addEventListener('keydown', e => { const go = e.key === 'Enter' || e.key === ' ', t = e.target, busy = t.closest?.('button,a,input,select,textarea,summary,[contenteditable],[role=button]'), tick = /^(radio|checkbox)$/.test(t.type);
     if (go && e.repeat && t.closest?.('.qz-go,.rd-next,.won,.an-next')) return e.preventDefault(); /* a key held down is one press */
-    if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (/^Arrow(Up|Down)$/.test(e.key)) { const step = e.key === 'ArrowDown' ? 1 : -1;
+      /* after an answer the keys scroll a long explanation first, then the page */
+      const a = document.querySelector('.qz-f.done .qz-a'); if (a && (!busy || t.closest('.qz-go')) && a.scrollHeight - a.clientHeight > 4 && (step > 0 ? a.scrollTop + a.clientHeight < a.scrollHeight - 2 : a.scrollTop > 0)) { e.preventDefault(); a.scrollBy({ top: step * 90 }); return; }
+      if (busy && !tick) return; const L = [...document.querySelectorAll('.sheet-q .opts input')].filter(x => !x.disabled && shown(x)); if (!L.length) return;
+      let at = L.indexOf(t); if (at < 0) { const b = L[0].closest('.opts').getBoundingClientRect(); if (b.top < 60 || b.bottom > innerHeight - 40) return; /* a long question: the key still moves the page until its options are in sight */ at = L.findIndex(x => x.checked); if (at < 0) at = step > 0 ? -1 : L.length; }
+      e.preventDefault(); const o = L[Math.max(0, Math.min(L.length - 1, at + step))]; if (o.type === 'radio' && !o.checked) o.click(); o.focus({ preventScroll: true }); return peep(o); }
+    if (e.repeat) return;
     if (go && !busy) { const b = [...document.querySelectorAll(NEXT)].find(x => x.offsetParent && !x.disabled); if (b) { e.preventDefault(); b.click(); return; } const f = e.key === 'Enter' && document.querySelector('.qz form.sheet-q'); if (f && f.querySelector('.qz-go .btn')) f.requestSubmit(); return; }
-    if (/^[1-9]$/.test(e.key) && (!busy || /^(radio|checkbox)$/.test(t.type))) { const o = document.querySelectorAll('.qz .opts input')[e.key - 1]; if (o && !o.disabled) { o.click(); o.focus({ preventScroll: true }); } } }); }
-/* a question on the left, its explanation on the right (below it on small screens). The button stands with whichever part comes last */
-GC.qzParts = (left, res, row, done) => { const go = `<div class="row qz-go">${row}</div>`, r = `<div class="res" aria-live="polite">${res}</div>`; return `<div class="qz-q">${left}${done ? '' : r + go}</div>${done ? `<div class="qz-a">${r}${go}</div>` : ''}`; };
-GC.qzHint = q => q.t === 'nat' ? '' : `<span class="qz-keys">Keys: 1 to ${q.o.length} to choose, Enter to check</span>`;
-/* a new question: bring all of it into view, down to its button, if the screen is tall enough */
-GC.qzFit = el => { const b = el.querySelector('.qz-q .qz-go'); if (!b || !matchMedia('(min-width:1100px)').matches || el.closest('dialog')) return; const y = Math.min(b.getBoundingClientRect().bottom - innerHeight + 20, el.getBoundingClientRect().top - 84); if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
-/* after an answer: move the page only as far as it takes to show the explanation and its button */
-GC.qzShow = el => { const a = el.querySelector('.qz-a'); if (!a) return; a.classList.add('in'); if (el.closest('dialog')) return;
-  const wide = matchMedia('(min-width:1100px)').matches, r = a.querySelector('.res').getBoundingClientRect(), y = wide ? Math.min(a.getBoundingClientRect().bottom - innerHeight + 16, el.getBoundingClientRect().top - 84) : r.top - innerHeight * .55;
-  if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
+    const k = /^[1-9]$/.test(e.key) ? e.key - 1 : /^[a-h]$/i.test(e.key) ? 'abcdefgh'.indexOf(e.key.toLowerCase()) : -1;
+    if (k >= 0 && (!busy || tick)) { const o = document.querySelectorAll('.qz .opts input')[k]; if (o && !o.disabled) { e.preventDefault(); o.click(); o.focus({ preventScroll: true }); peep(o); } } }); }
+/* the question screen. Its parts keep their places from the first look to the explanation: the question, one row of buttons that stays at the foot of the
+   screen, and the side (sets and question numbers, then help or the explanation). Wide screens put the side on the right, small ones in one column */
+GC.qzParts = (left, res, row, nav = '', cls = '') => `<div class="qz-side">${nav ? `<div class="qz-nav">${nav}</div>` : ''}<div class="qz-a" aria-live="polite">${res ? `<div class="res">${res}</div>` : ''}</div></div><div class="qz-q">${left}</div><div class="row qz-go ${cls}">${row}</div>`;
+/* the first words of a question, for lists */
+GC.brief = (h, n = 150) => { const d = document.createElement('div'); d.innerHTML = String(h).replace(/<svg[\s\S]*?<\/svg>|<table[\s\S]*?<\/table>/g, ' ').replace(/<\/(p|li|div|pre)>|<br\s*\/?>/g, ' $&'); const t = d.textContent.replace(/\s+/g, ' ').trim(); return GC.esc(t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).replace(/[\s,.:;]+$/, '') + '…'); };
+GC.qzHint = q => q.t === 'nat' ? '' : `<span class="qz-keys"><kbd>↑</kbd> <kbd>↓</kbd> to choose</span>`;
+const wideQ = () => matchMedia('(min-width:1100px)').matches;
+/* after every drawing and scroll: where the screen starts in the window (css/style.css gives the side the height below it), and the current number in the middle of the strip on phones */
+GC.qzSet = el => { if (el.closest('dialog')) return; el.style.setProperty('--qt', Math.round(el.getBoundingClientRect().top) + 'px'); const a = el.querySelector('.qz-a'); el.classList.toggle('tall', wideQ() && !!a && a.scrollHeight > a.clientHeight + 2); const p = el.querySelector('.qz-nav .palette'), c = p?.querySelector('[aria-current]'); if (c && p.scrollWidth > p.clientWidth) p.scrollLeft = c.offsetLeft - p.offsetLeft - (p.clientWidth - c.offsetWidth) / 2; };
+addEventListener('resize', () => document.querySelectorAll('.qz').forEach(GC.qzSet));
+addEventListener('scroll', () => { if (wideQ()) document.querySelectorAll('.qz').forEach(el => el.style.setProperty('--qt', Math.round(el.getBoundingClientRect().top) + 'px')); }, { passive: true });
+/* a new question: if its last option hides behind the buttons, move the page up, but never past the top of the question. deep = something has just been added at the end, so show that */
+GC.qzFit = (el, deep) => { const b = el.querySelector('.qz-q'), g = el.querySelector('.qz-go'); if (!b || !g || el.closest('dialog')) return; const y = Math.min(b.lastElementChild.getBoundingClientRect().bottom - g.getBoundingClientRect().top + 14, deep ? 9999 : el.getBoundingClientRect().top - (GC.phone() ? 66 : 80)); if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
+/* another question on the same screen: start at its top, however far down the last one went */
+GC.qzTurn = el => { const y = el.getBoundingClientRect().top - (GC.phone() ? 66 : 80); if (y < 0) scrollBy(0, y); GC.qzFit(el); };
+/* help or an explanation has come: on wide screens it is in view already. In one column, move just far enough to show where it begins */
+GC.qzShow = el => { const a = el.querySelector('.qz-a'); if (!a || !a.firstChild) return; a.classList.add('in'); if (el.closest('dialog') || wideQ()) return;
+  const y = a.getBoundingClientRect().top - innerHeight * .5; if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
 GC.typing = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 /* phones: the same width as in css/style.css */
 GC.two = (wide, narrow) => `<span class="wt">${wide}</span><span class="nt">${narrow}</span>`;
@@ -188,7 +222,7 @@ GC.phone = () => matchMedia('(max-width:700px)').matches;
 GC.dialog = (html, btn = 'Close', then) => {
   /* only replace an earlier one of these; never other dialogs such as the plan drawer */
   GC.$('dialog.gc-dlg')?.remove();
-  const d = document.createElement('dialog'); d.className = 'gc-dlg'; d.innerHTML = `<div class="dlg">${html}${btn ? `<button class="btn" data-x>${btn}</button>` : ''}<button class="x" data-x aria-label="Close">&times;</button></div>`;
+  const d = document.createElement('dialog'); d.className = 'gc-dlg'; d.innerHTML = `<div class="dlg">${html}${btn ? `<button class="btn${/class="btn[ "]/.test(html) ? ' ghost' : ''}" data-x>${btn}</button>` : ''}<button class="x" data-x aria-label="Close">&times;</button></div>`;
   document.body.append(d); d.showModal();
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
   d.addEventListener('close', () => { d.remove(); then && then(); });
@@ -201,7 +235,8 @@ const merge = (a, b) => {
   const o = Object.assign(blank(), a);
   for (const k of ['cards', 'solved', 'puzzles', 'cleared', 'bottle']) o[k] = { ...b[k], ...a[k] };
   o.days = { ...a.days }; for (const [k, v] of Object.entries(b.days || {})) { const m = o.days[k] || { s: 0, q: 0 }; o.days[k] = { s: Math.max(m.s, v.s), q: Math.max(m.q, v.q) }; }
-  o.q = { ...a.q }; for (const [k, v] of Object.entries(b.q || {})) { const m = o.q[k]; o.q[k] = m ? { ok: m.ok || v.ok, first: v.first && m.first, n: Math.max(m.n, v.n) } : v; }
+  o.q = { ...a.q }; for (const [k, v] of Object.entries(b.q || {})) { const m = o.q[k]; if (!m) { o.q[k] = v; continue; } const r = o.q[k] = { ok: m.ok || v.ok, first: v.first && m.first, n: Math.max(m.n, v.n) }; if (m.s || v.s) r.s = Math.max(m.s || 0, v.s || 0); if (m.c || v.c) r.c = 1; }
+  { const x = a.hp || {}, y = b.hp || {}; o.hp = { ...(x.d === y.d ? { ...x, ...(x.d ? { u: Math.max(x.u, y.u), e: Math.max(x.e, y.e) } : {}) } : (y.d || 0) > (x.d || 0) ? y : x) }; }
   o.boss = { ...a.boss }; for (const [k, v] of Object.entries(b.boss || {})) { const m = o.boss[k] || {}; o.boss[k] = { won: !!(m.won || v.won), best: Math.max(m.best ?? -99, v.best ?? -99), at: m.at || v.at }; }
   o.rev = { ...a.rev }; for (const [k, v] of Object.entries(b.rev || {})) { const m = o.rev[k]; o.rev[k] = m ? { ...(v.a > m.a || (v.a === m.a && v.b > m.b) ? v : m), t: Math.max(m.t, v.t) } : v; }
   o.beat = { ...b.beat, ...a.beat }; o.miss = {}; for (const [k, v] of Object.entries({ ...b.miss, ...a.miss })) { const x = a.miss?.[k], y = b.miss?.[k], m = x && y ? (y.a > x.a ? y : x) : v; if (!o.beat[k]) o.miss[k] = m; }
