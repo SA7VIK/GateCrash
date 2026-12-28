@@ -14,9 +14,13 @@ const point = n => `qa('.yd-scene li>a')[${n}].focus();await w(120);`, thing = n
 const check = "q('.qz-f').requestSubmit();await w(60);";
 const pick = "{const i=q('.qz-f .nat input');if(i){i.value='998877';i.dispatchEvent(new Event('input',{bubbles:true}))}else q('.qz-f .opts input').click()}";
 
+const RUN = "{const s=GC.state(),n=Date.now();s.pyqRun={id:'2026-2',V:{0:'A'},mk:{},seen:{},i:0,left:10747,at:n};s.mockRun={k:'half',ids:GC.allQ().slice(0,33).map(q=>q.id),V:{},mk:{},seen:{},i:0,left:5000,at:n};s.drillRun={k:'set',name:'Past-paper sprint',ids:GC.allQ().slice(0,20).map(q=>q.id),V:{},mk:{},seen:{},i:0,secs:900,left:800};s.drillSet={ids:GC.allQ().slice(0,10).map(q=>q.id),done:{},name:'Mix of 3 subjects'};s.drillSet.done[s.drillSet.ids[0]]=1}",
+  waits = h => [`${h}, one waits`, h, `${RUN}dispatchEvent(new HashChangeEvent('hashchange'));await w(80);{const s=GC.state();for(const k of ['pyqRun','mockRun','drillRun','drillSet'])delete s[k]}`], tap = s => `q('${s}').click();await w(20);`;
 export const pages = [
   ['home', '', ''], ['practice', 'practice', ''], ...[1, 2, 3, 4, 5].map(i => [`practice thing ${i}`, 'practice', thing(i)]),
   ...['focus', 'drill', 'mistakes', 'mock', 'pyq', 'history', 'revise', 'revise-today', 'revise-os', 'revise-os-vm', 'progress', 'lamp'].map(h => [h, h, '']),
+  waits('pyq'), waits('mock'), waits('drill'), ['drill, topics', 'drill', "GC.state().drillOpt={subs:['dm']};GC.drillPage(q('#app'),'drill');" + tap('.cr-open') + "qa('.cr-tops button')[3].click();await w(30);GC.state().drillOpt={}"],
+  ['drill, nothing fits', 'drill', "GC.state().drillOpt={subs:['cd'],seen:'bad',t:'nat',d:'formal',n:30};GC.drillPage(q('#app'),'drill');await w(30);GC.state().drillOpt={}"], ['drill, thirty', 'drill', "GC.state().drillOpt={subs:['os','cn','db'],n:30};GC.drillPage(q('#app'),'drill');await w(30);GC.state().drillOpt={}"],
   ['revise card', 'revise', "q('.rvx-flip').click();await w(40);q('[data-next]').click();await w(40)"], ...[1, 2, 3].map(i => [`revise way ${i}`, 'revise-os', `qa('.rv-modes button')[${i}].click();await w(80)`]),
   ['leaderboard', 'leaderboard', board], ['leaderboard time', 'leaderboard', board + "q('[data-race=secs]').click();await w(60)"], ['leaderboard to join', 'leaderboard', board.replace('board=true', 'board=false')], ['crew', 'crew', "qa('.pgx-hole')[0].click()"]
 ];

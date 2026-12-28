@@ -42,20 +42,24 @@ const mapQuestions = async (doc, p) => { if (p.at) { if (doc.numPages < p.pages[
   return found; };
 
 /* ---------- the list of papers ---------- */
+let wants = null;
 GC.pyqPage = (app, h) => { const sub = h.split('-').slice(1).join('-'); if (sub === 'go') return exam(app); if (sub.startsWith('mock')) return GC.omPage(app, sub); if (sub.startsWith('result')) return result(app, +sub.split('result')[1] || 0); if (sub && byId(sub)) return ready(app, byId(sub));
   const run = S().pyqRun, D = done(), next = GC.pyqs.find(p => !D.some(d => d.id === p.id));
   app.innerHTML = `<section class="quest-top mx-top pr-top"><div class="wrap">${GC.practiceTabs('pyq')}<h1>Real papers</h1><p class="lead">The last ${GC.pyqs.length} GATE CS papers, exactly as they were set, marked with the official answer keys.</p></div></section>
   <section class="dk dk-p"><div class="wrap pyx">
-    ${run ? `<div class="dk-strip"><p><b>${esc(byId(run.id).name)} is waiting.</b> ${Object.keys(run.V).length} of 65 answered, ${hms(run.left)} left on the clock.</p><a class="btn sm hot" href="#pyq-go">Go back to the paper</a></div>` : ''}
+    ${run ? `<div class="dk-strip"><p><b>${esc(byId(run.id).name)} is waiting.</b> ${Object.keys(run.V).length} of 65 answered, ${hms(run.left)} left on the clock.</p><a class="btn sm hot" href="#pyq-go">Go back to the paper</a><button class="btn sm" type="button" data-drop>Throw it away</button></div>` : ''}
     <div class="px-years">${[...new Set(GC.pyqs.map(p => p.year))].map((y, i) => { const ps = GC.pyqs.filter(p => p.year === y);
-      return `<section class="px-year" style="--c:${['#14284B', '#8F2D3B', '#C2410C', '#1769B0', '#5B3A7A', '#1F6F62'][i % 6]}"><h2>${y}</h2><p class="px-org">${esc(ps[0].org)}</p><ul>${ps.map(p => { const mine = D.filter(d => d.id === p.id), best = mine.length ? Math.max(...mine.map(d => d.sc)) : null, first = p === next;
-        return `<li><div><b>${ps.length > 1 ? 'Session ' + p.id.split('-')[1] : 'The paper'}</b><span>${best != null ? `Best: ${Math.round(best * 100) / 100} of 100` : 'Not sat yet'}</span></div><a class="btn sm${first && !run ? ' hot' : ''}" href="#pyq-${p.id}" aria-label="${best != null ? 'Sit again' : 'Sit'}: ${esc(p.name)}">${best != null ? 'Sit again' : first ? 'Start here' : 'Sit it'}</a></li>`; }).join('')}</ul></section>`; }).join('')}</div>
-    ${GC.omBand()}
-    <div class="pyx-foot"><button class="btn sm" type="button" data-how>How it works</button><button class="btn sm" type="button" data-papers>Add your papers</button>${D.length ? '<a class="btn sm" href="#history">See the papers you sat</a>' : ''}</div></div></section>`;
+      return `<section class="px-year" style="--c:${['#14284B', '#8F2D3B', '#C2410C', '#1769B0', '#5B3A7A', '#1F6F62'][i % 6]}"><h2>${y}</h2><p class="px-org">${esc(ps[0].org)}</p><ul>${ps.map(p => { const mine = D.filter(d => d.id === p.id), best = mine.length ? Math.max(...mine.map(d => d.sc)) : null, first = p === next, open = run?.id === p.id;
+        return `<li><div><b>${ps.length > 1 ? 'Session ' + p.id.split('-')[1] : 'The paper'}</b><span>${open ? 'Waiting for you' : best != null ? `Best: ${Math.round(best * 100) / 100} of 100` : 'Not sat yet'}</span></div><a class="btn sm${first && !run ? ' hot' : ''}" href="#pyq-${open ? 'go' : p.id}" aria-label="${open ? 'Go back to' : best != null ? 'Sit again:' : 'Sit:'} ${esc(p.name)}">${open ? 'Go back' : best != null ? 'Sit again' : first && !run ? 'Start here' : 'Sit it'}</a></li>`; }).join('')}</ul></section>`; }).join('')}</div>
+    <div class="pyx-last">${GC.omBand()}<div class="pyx-foot"><button class="btn sm" type="button" data-papers>Add your papers</button><button class="btn sm" type="button" data-how>How it works</button></div></div></div></section>`;
+  const again = () => GC.pyqPage(app, 'pyq'); $('[data-drop]', app)?.addEventListener('click', () => GC.dropRun('pyqRun', esc(byId(run.id).name), again));
+  /* another paper was chosen while this one waits: only one can be open */
+  if (wants && run) { const p = wants, d = GC.dialog(`<h2>${esc(byId(run.id).name)} is still open</h2><p>One real paper at a time. Go back to it, or throw it away and take ${esc(p.name)}. A paper you throw away is not marked.</p><a class="btn" href="#pyq-go">Go back to it</a> <button class="btn red" id="yes" type="button">Throw it away</button>`, 'Not now'); $('#yes', d).onclick = () => { d.close(); GC.endRun('pyqRun'); GC.save(); location.hash = 'pyq-' + p.id; }; }
+  wants = null;
   app.querySelector('[data-papers]').onclick = () => { GC.sfx('tap'); GC.paperBox(); }; app.querySelector('[data-how]').onclick = () => GC.dialog('<h2>How a real paper works</h2><ol class="mx-rules"><li>Download the official question paper from the GATE site. It is a free PDF, and you only need it once.</li><li>Open it here. Gatecrash shows it page by page beside your answer panel and jumps to each question. The file stays in this browser.</li><li>Answer as in the real hall: 65 questions, 100 marks, 3 hours. A wrong answer to a choose-one question loses a third of its marks; the others never lose marks.</li><li>Hand in, and see your score from the official key, question by question.</li></ol>', 'Got it'); };
 
 /* ---------- getting the paper ready ---------- */
-const ready = async (app, p) => { const run = S().pyqRun; if (run && run.id !== p.id) { location.hash = 'pyq'; return; }
+const ready = async (app, p) => { const run = S().pyqRun; if (run && run.id !== p.id) { wants = p; history.replaceState(null, '', '#pyq'); return GC.pyqPage(app, 'pyq'); }
   const have = await get(fileKey(p)).catch(() => null);
   app.innerHTML = `<section class="quest-top mx-top pr-top"><div class="wrap"><a class="back" href="#pyq">Back to real papers</a><h1>${esc(p.name)}</h1><p class="lead">Set by ${esc(p.org)}. 65 questions, 100 marks, 3 hours. Questions 1 to 10 are General Aptitude.</p></div></section>
   <section class="quest"><div class="wrap px-ready"><ol class="px-steps"><li class="${have ? 'ok' : ''}"><h2>1. Get the official paper</h2><p>${have ? 'Done. Your copy is kept in this browser.' : 'A free PDF from the GATE site. Save it, then come back to this page.'}</p><p><a class="btn ${have ? 'ghost sm' : ''}" href="${p.qp}" target="_blank" rel="noopener" download>Download the paper</a>${p.split ? ' <span class="small">This one file holds both 2021 sessions. Gatecrash shows only the session you choose.</span>' : ''}</p></li>
@@ -148,7 +152,7 @@ const exam = async app => { const R = S().pyqRun; if (!R) { location.hash = 'pyq
     else if ('c' in b.dataset) { delete R.V[R.i]; panel(); }
     else if ('b' in b.dataset) go(R.i - 1);
     else if ('calc' in b.dataset) GC.toggleCalc && GC.toggleCalc();
-    else if ('end' in b.dataset) { read(); GC.save(); const n = 65 - Object.keys(R.V).length, mk = Object.keys(R.mk).length; const d = GC.dialog(`<h2>Hand in your paper?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer.` : 'Every question has an answer.'}${mk ? ` ${mk} ${mk > 1 ? 'are' : 'is'} marked for review.` : ''} You have ${hms(R.left)} left.</p><button class="btn red" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); finish(app); }; } };
+    else if ('end' in b.dataset) { read(); GC.save(); const n = 65 - Object.keys(R.V).length, mk = Object.keys(R.mk).length; const d = GC.dialog(`<h2>Hand in your paper?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer.` : 'Every question has an answer.'}${mk ? ` ${mk} ${mk > 1 ? 'are' : 'is'} marked for review.` : ''} You have ${hms(R.left)} left.</p>${GC.leaveRun('pyq')}<button class="btn red" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); finish(app); }; } };
   app.onchange = e => { if (e.target.closest('.px-panel form')) { read(); GC.save(); } };
   clearInterval(tick); let last = Date.now(); tick = setInterval(() => { const now = Date.now(), dt = (now - last) / 1000; last = now; if (document.hidden || !S().pyqRun) return; R.left -= Math.min(dt, 2); (R.tm || (R.tm = {}))[R.i] = (R.tm[R.i] || 0) + Math.min(dt, 2);
     const c = $('.mx-clock', app); if (c) { c.textContent = hms(R.left); c.classList.toggle('low', R.left < 600); } if ((R.left | 0) % 15 === 0) { read(); GC.save(); } if (R.left <= 0) { read(); finish(app, true); } }, 1000);
@@ -159,7 +163,7 @@ GC.leavePyq = () => { clearInterval(tick); if (viewer) { viewer.close(); viewer 
 const finish = (app, late) => { const R = S().pyqRun; if (!R) return; clearInterval(tick); const p = byId(R.id), Q = parse(p); let ga = 0, cs = 0, neg = 0, n = 0;
   
   const r2 = x => Math.round(x * 100) / 100, rec = { id: p.id, at: Date.now(), sc: r2(ga + cs), ga: r2(ga), cs: r2(cs), neg: r2(-neg), n, secs: Math.round(SECS - Math.max(0, R.left)), V: { ...R.V }, t: Q.map((q, i) => Math.round(R.tm?.[i] || 0)) };
-  GC.earn(s => { s.pyqDone = [...(s.pyqDone || []), rec].slice(-60); delete s.pyqRun; }, 'Real paper marked');
+  GC.earn(s => { s.pyqDone = [...(s.pyqDone || []), rec].slice(-60); GC.endRun('pyqRun', s); }, 'Real paper marked');
   GC.sfx('win'); location.hash = 'pyq-result' + (done().length - 1); };
 
 const result = (app, k) => { const d = done()[k]; if (!d) { location.hash = 'pyq'; return; } const p = byId(d.id), Q = parse(p), best = Math.max(...done().filter(x => x.id === d.id).map(x => x.sc));

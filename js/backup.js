@@ -13,7 +13,7 @@ const save = () => { GC.save(); const a = document.createElement('a'), url = URL
 /* a file can come from anywhere: only known fields of the right kind, and no text that could act as HTML */
 const clean = x => typeof x === 'string' ? x.replace(/[<>"&`]/g, '').slice(0, 400) : Array.isArray(x) ? x.map(clean) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== '__proto__').map(([k, v]) => [clean(k), clean(v)])) : x;
 const kind = v => Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
-const EXTRA = { drillSet: 'object', drillRun: 'object', drillOpt: 'object', mockRun: 'object', pyqRun: 'object', pyqDone: 'array', omDone: 'array', omRun: 'object', exam: 'object', missSeeded: 'number' };
+const EXTRA = { drillSet: 'object', drillRun: 'object', drillOpt: 'object', mockRun: 'object', pyqRun: 'object', pyqDone: 'array', omDone: 'array', omRun: 'object', exam: 'object', missSeeded: 'number', ended: 'object' };
 GC.readBackup = text => { const f = JSON.parse(text); if (f?.app !== 'gatecrash' || kind(f.data) !== 'object') throw new Error('not ours'); const like = GC.blank(), out = {};
   for (const [k, v] of Object.entries(f.data)) { const want = k in like ? kind(like[k]) : EXTRA[k]; if (want && kind(v) === want) out[k] = clean(v); }
   if (!out.q || !out.cards) throw new Error('empty'); return out; };

@@ -43,9 +43,13 @@ GC.mockPage = (app, h) => { GC.leaveMock(); const st = S(), run = st.mockRun && 
     <ul class="mxx-rules"><li><b>−1/3, −2/3</b><span>A wrong answer when you <strong>choose one</strong>, for 1 and 2 marks.</span></li><li><b>No minus</b><span>When you <strong>choose all that apply</strong> or <strong>type a number</strong>. Always answer these.</span></li><li><b>Leave any time</b><span>Your answers are kept, and the clock stops until you come back.</span></li><li><b>${best ? `${String(best.sc).replace('-', '−')} of ${best.tot}` : 'Afterwards'}</b><span>${best ? `Your last paper. <a href="#history">See every exam</a>` : 'Every answer is explained, and wrong ones go to your mistake book.'}</span></li></ul>
   </div></section>`;
   app.onclick = e => { const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.start) { const go = () => { st.mockRun = { k: b.dataset.start, ids: build(b.dataset.start), V: {}, mk: {}, seen: {}, i: 0, left: KIND[b.dataset.start].secs }; GC.save(); location.hash = 'mock-go'; };
+    if (b.dataset.start) { const go = () => { S().mockRun = { k: b.dataset.start, ids: build(b.dataset.start), V: {}, mk: {}, seen: {}, i: 0, left: KIND[b.dataset.start].secs, at: Date.now() }; GC.save(); location.hash = 'mock-go'; };
       if (run) { const d = GC.dialog('<h2>Start a new paper?</h2><p>The paper you have not handed in will be thrown away.</p><button class="btn" id="yes">Start a new one</button>', 'Keep the old one'); $('#yes', d).onclick = () => { d.close(); go(); }; } else go(); }
-    if ('drop' in b.dataset) { const d = GC.dialog('<h2>Throw the paper away?</h2><p>Your answers in it are lost, and nothing is marked.</p><button class="btn red" id="yes">Throw it away</button>', 'Keep it'); $('#yes', d).onclick = () => { d.close(); delete st.mockRun; GC.save(); GC.mockPage(app, 'mock'); }; } }; };
+    if ('drop' in b.dataset) GC.dropRun('mockRun', 'the paper', () => GC.mockPage(app, 'mock')); }; };
+/* a paper that waits is thrown away: also a real paper (js/pyq.js) and a timed set (js/drill.js) */
+GC.dropRun = (key, what, then) => { const d = GC.dialog(`<h2>Throw ${what} away?</h2><p>Your answers in it are lost, and nothing is marked.</p><button class="btn red" id="yes">Throw it away</button>`, 'Keep it'); $('#yes', d).onclick = () => { d.close(); GC.endRun(key); GC.save(); then(); }; };
+/* in the window that asks to hand in: the other way out of a paper */
+GC.leaveRun = (href, what = 'paper') => `<p class="small">Not now? <a href="#${href}">Leave the ${what}</a>. The clock stops, and there you can go on or throw it away.</p>`;
 
 /* ---- the paper ---- */
 /* key: where the paper in progress is kept. mockRun for the exam hall, drillRun for a timed set from Build a set (js/drill.js) */
@@ -69,7 +73,7 @@ const paper = GC.paperPage = (app, key = 'mockRun') => { const st = S(), R = st[
     else if ('c' in b.dataset) { delete R.V[q.id]; draw(); }
     else if ('b' in b.dataset) go(R.i - 1);
     else if ('calc' in b.dataset) toggleCalc();
-    else if ('end' in b.dataset) { keep(); GC.save(); const n = Q.length - Object.keys(R.V).length, mk = Object.keys(R.mk).length; const d = GC.dialog(`<h2>Hand in your paper?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer.` : 'Every question has an answer.'}${mk ? ` ${mk} ${mk > 1 ? 'are' : 'is'} marked for review.` : ''} You have ${hms(R.left)} left.</p><button class="btn red" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); finish(app, false, key); }; } };
+    else if ('end' in b.dataset) { keep(); GC.save(); const n = Q.length - Object.keys(R.V).length, mk = Object.keys(R.mk).length; const d = GC.dialog(`<h2>Hand in your paper?</h2><p>${n ? `${n} question${n > 1 ? 's have' : ' has'} no answer.` : 'Every question has an answer.'}${mk ? ` ${mk} ${mk > 1 ? 'are' : 'is'} marked for review.` : ''} You have ${hms(R.left)} left.</p>${GC.leaveRun(K.set ? 'drill' : 'mock', K.set ? 'set' : 'paper')}<button class="btn red" id="yes">Hand in</button>`, 'Keep working'); $('#yes', d).onclick = () => { d.close(); finish(app, false, key); }; } };
   app.onkeydown = null; clearInterval(tick);
   let last = Date.now(); tick = setInterval(() => { const now = Date.now(), dt = (now - last) / 1000; last = now; if (document.hidden || !S()[key]) return; R.left -= Math.min(dt, 2); const id = Q[R.i].id; (R.tm || (R.tm = {}))[id] = (R.tm[id] || 0) + Math.min(dt, 2);
     const c = $('.mx-clock', app); if (c) { c.textContent = hms(R.left); c.classList.toggle('low', R.left < 600); } if ((R.left | 0) % 15 === 0) { keep(); GC.save(); } if (R.left <= 0) { keep(); finish(app, true, key); } }, 1000);
@@ -81,7 +85,7 @@ const finish = (app, late, key) => { const st = S(), R = st[key]; if (!R) return
   const rows = Q.map(q => { const v = R.V[q.id], ok = v != null && GC.isRight(q, v), m = v == null ? 0 : ok ? q.m : q.t === 'mcq' ? -q.m / 3 : 0, w = GC.qHome(q.id), s = w ? w.s : null;
     sc += m; tot += q.m; if (m < 0) neg += m; if (v != null) ok ? right++ : wrong++; if (s) { const b = by[s.id] || (by[s.id] = [0, 0, 0, 0]); b[0] += m; b[1] += q.m; b[2] += ok ? 1 : 0; b[3]++; } return { q, v, ok, m, w }; });
   const rec = { at: Date.now(), full: R.k === 'full', sc: r2(sc), tot, n: right + wrong, of: Q.length, neg: r2(neg), secs: Math.round(K.secs - Math.max(0, R.left)), by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, [r2(v[0]), v[1]]])) };
-  GC.earn(s => { GC.handIn(s, rows.map(r => ({ ...r, secs: R.tm?.[r.q.id] || 0 }))); if (!K.set) s.mocks = [...(s.mocks || []), rec].slice(-30); delete s[key]; }, K.set ? 'Set marked' : 'Paper marked');
+  GC.earn(s => { GC.handIn(s, rows.map(r => ({ ...r, secs: R.tm?.[r.q.id] || 0 }))); if (!K.set) s.mocks = [...(s.mocks || []), rec].slice(-30); GC.endRun(key, s); }, K.set ? 'Set marked' : 'Paper marked');
   const subs = Object.entries(by).map(([id, b]) => ({ s: GC.sub(id), b })).sort((a, b) => (a.b[0] / a.b[1]) - (b.b[0] / b.b[1]));
   const kept = GC.logTry({ at: rec.at, k: R.k, ids: R.ids, a: Q.map(q => R.V[q.id] ?? null), sc: rec.sc, tot, secs: rec.secs, t: Q.map(q => Math.round(R.tm?.[q.id] || 0)), ...(K.set ? { n: K.name } : {}) });
   app.onclick = app.onsubmit = null;

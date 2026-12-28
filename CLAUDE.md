@@ -52,12 +52,15 @@ Styles are read in this order, and a later file wins over an earlier one: `base`
 - **Puzzle**: `GC.play.name = (el, win) => GC.rounds(el, 3, win, (round, done) => …)`. It draws no Next button of its own. Puzzles stay optional.
 - **Revision card**: one line in `js/cards/decks-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» gets hidden, `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. The same id in `js/cards/questions.js` holds the full question and the reason.
 - **Island scene**: `scene(L)` draws one `<li><a>` per topic with its title in `.ttl` inside a frame; `ground` is the strip at the foot; `after(app)` moves its things. `GC.runner` sends the doodle to the topic you point at, `GC.fitTitles` makes a long title smaller. The ship at the title (`.yd-back`) leads back to the sea; it must not make the title row higher. A new kind of frame must be added to `FRAME` in `js/island.js`.
+- **Build a set**: `js/drill.js`. The crate shows one paper per question (`GC.setSlips`), in the colours of the subjects (`GC.cardCol`). Subjects and topics take turns in the same place, so that nothing below them moves.
 - **Creature of an exam**: one entry in `js/beasts.js`, in a space of 200 x 220: what is behind the eyes, the eyes, what is before them, what hangs over the torn edge. Cute, never scary: large pupils, red cheeks, a small mouth. The box gives it about half its width, so thick lines and few things. `node tests/run.mjs creatures` checks that it is large enough and leaves the words alone.
 - **New script or style**: a line in `index.html` without `?v=`, then `tools/stamp.py`. A `puzzles.js` or `why.js` goes into the list of `<link rel="later">` instead: it is fetched when its subject opens. Offline use and the tests read the list from there.
 - **Moved files**: raise the number in `KEEP` in `sw.js`, so that old copies are thrown away.
 
 ## Traps
 
+- **Safari is not Chrome, and the site is used in Safari.** It lays out a `<legend>` in a grid in its own way, and the whole of Build a set once stood in one narrow column there while every test passed. Name a group with a `<p>` and `role="group"`. After a new layout: `osascript -l JavaScript tests/safari.js <address> 1250 745 out.png` takes a picture with Safari's engine.
+- **A paper in progress ends with `GC.endRun(key)`**, never with `delete`: the online copy still has it and would bring it back.
 - **Names on `GC` collide without a word.** Two scripts once both set `GC.net`, and the later one won. `node tests/names.mjs` finds names that are missing, set twice or never used. Run it after every rename.
 - **Puzzles and reasons may not be there yet.** Start a toy with `GC.start(id, 'toys', name, el)`, never with `GC.toys[name]`, and write words that need `GC.notes` inside `GC.withWhy(q, () => …)`. Lessons, sets and scenes must not use anything a `puzzles.js` defines.
 - **`GC.dlFx`, `GC.osData` and the like look unused.** The answer checks need them.

@@ -3,6 +3,7 @@
 {
 const { $, $$, esc } = GC, S = () => GC.state();
 const COL = { pds: '#A84A06', algo: '#17613A', coa: '#5E2216', os: '#4A1430', cn: '#12456F', db: '#124B42', cd: '#4A2F66', toc: '#7A1F46', dm: '#3A5E1C', em: '#5E3F8D', dl: '#3B5AA8', ga: '#7E2468' };
+GC.cardCol = COL;
 const NAMES = { mu: 'μ', sigma: 'σ', L: 'λ', alpha: 'α', Tc: 'T_{c}', Tm: 'T_{m}', Tt: 'T_{t}', Tp: 'T_{p}', m1: 'm_{1}', m2: 'm_{2}', clkQ: 'clock to Q' };
 
 /* every card as an object: { id, sid, topic, q, f, hook, wrong, live, say } */

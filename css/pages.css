@@ -386,10 +386,6 @@ html[data-theme=dark] .fi-out :is(a:hover,a:focus-visible){background:#ffffff14}
 /* ================= build a set ================= */
 .dr-top{padding-bottom:26px!important}
 
-.dr-form fieldset{border:0;margin:0;padding:0}.dr-form legend{padding:0;font:700 18px/1.2 var(--body)}
-.dr-chips{display:flex;flex-wrap:wrap}.dr-chips .chip{border-color:#14284b40}.dr-chips .chip[aria-pressed=true]{border-color:var(--ink)}
-.dr-sum{top:88px}
-.dr-sum .small{font-size:15px}.dr-n{font:700 21px/1 var(--disp)}.dr-n b{font-size:46px;font-weight:800}
 
 .dr-from{font-size:16px;margin-top:14px}
 .mx-bar h1.mx-long{font-size:clamp(20px,2vw,26px);min-width:0}

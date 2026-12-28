@@ -135,14 +135,17 @@ const merge = (a, b) => {
   o.boss = { ...a.boss }; for (const [k, v] of Object.entries(b.boss || {})) { const m = o.boss[k] || {}; o.boss[k] = { won: !!(m.won || v.won), best: Math.max(m.best ?? -99, v.best ?? -99), at: m.at || v.at }; }
   o.rev = { ...a.rev }; for (const [k, v] of Object.entries(b.rev || {})) { const m = o.rev[k]; o.rev[k] = m ? { ...(v.a > m.a || (v.a === m.a && v.b > m.b) ? v : m), t: Math.max(m.t, v.t) } : v; }
   o.beat = { ...b.beat, ...a.beat }; o.miss = {}; for (const [k, v] of Object.entries({ ...b.miss, ...a.miss })) { const x = a.miss?.[k], y = b.miss?.[k], m = x && y ? (y.a > x.a ? y : x) : v; if (!o.beat[k]) o.miss[k] = m; }
-  const seen = new Set(); o.mocks = [...(a.mocks || []), ...(b.mocks || [])].filter(m => !seen.has(m.at) && seen.add(m.at)).sort((x, y) => x.at - y.at).slice(-30); o.missSeeded = a.missSeeded || b.missSeeded; o.mockRun = a.mockRun || b.mockRun;
+  const seen = new Set(); o.mocks = [...(a.mocks || []), ...(b.mocks || [])].filter(m => !seen.has(m.at) && seen.add(m.at)).sort((x, y) => x.at - y.at).slice(-30); o.missSeeded = a.missSeeded || b.missSeeded;
   o.fb = { ...b.fb, ...a.fb };
   o.match = { ...b.match, ...a.match }; for (const [k, v] of Object.entries(b.match || {})) o.match[k] = Math.min(v, o.match[k]);
   o.mastery = { ...a.mastery }; for (const [k, v] of Object.entries(b.mastery || {})) { const m = o.mastery[k] || {}, g = [m.gold, v.gold].filter(Boolean); o.mastery[k] = { gold: g.length ? Math.min(...g) : 0, best: Math.max(m.best ?? 0, v.best ?? 0), last: Math.max(m.last ?? -1, v.last ?? -1) }; if (o.mastery[k].last < 0) delete o.mastery[k].last; }
   { const x = a.plan || {}, y = b.plan || {}, w = (y.at || 0) > (x.at || 0) ? y : x; o.plan = { ...w, ticks: { ...y.ticks, ...x.ticks }, pass: [x.pass, y.pass].filter(Boolean).sort((p, q) => q.n - p.n || q.from - p.from)[0] }; if (!o.plan.pass) delete o.plan.pass; }
   { const seen = new Set(); o.examLog = [...(a.examLog || []), ...(b.examLog || [])].filter(e => !seen.has(e.id + e.at) && seen.add(e.id + e.at)).sort((p, q) => p.at - q.at).slice(-300); }
   { const seen = new Set(); o.tries = [...(a.tries || []), ...(b.tries || [])].filter(t => !seen.has(t.at) && seen.add(t.at)).sort((p, q) => p.at - q.at).slice(-120); }
-  { const seen = new Set(); o.pyqDone = [...(a.pyqDone || []), ...(b.pyqDone || [])].filter(d => !seen.has(d.at) && seen.add(d.at)).sort((p, q) => p.at - q.at).slice(-60); o.pyqRun = a.pyqRun || b.pyqRun; if (!o.pyqRun) delete o.pyqRun; }
+  { const seen = new Set(); o.pyqDone = [...(a.pyqDone || []), ...(b.pyqDone || [])].filter(d => !seen.has(d.at) && seen.add(d.at)).sort((p, q) => p.at - q.at).slice(-60); }
+  /* a paper in progress. One that was handed in or thrown away must not come back from the online copy or another device */
+  o.ended = { ...a.ended }; for (const [k, v] of Object.entries(b.ended || {})) o.ended[k] = Math.max(o.ended[k] || 0, v);
+  for (const k of ['mockRun', 'pyqRun']) { const live = r => r && !((r.at || 0) < (o.ended[k] || 0)) && !(k === 'pyqRun' && o.pyqDone.some(d => d.id === r.id && d.at > (r.at || 0))); o[k] = [a[k], b[k]].find(live); if (!o[k]) delete o[k]; }
   { const m = new Map(); for (const d of [...(a.omDone || []), ...(b.omDone || [])]) if (!m.has(d.at) || (d.up || 0) > (m.get(d.at).up || 0)) m.set(d.at, d); if (m.size) o.omDone = [...m.values()].sort((p, q) => p.at - q.at).slice(-40);
     const r = (b.omRun?.at || 0) > (a.omRun?.at || 0) ? b.omRun : a.omRun; if (r) o.omRun = r; }
   o.exam = { ...b.exam, ...a.exam, ready: { ...b.exam?.ready, ...a.exam?.ready } };
@@ -151,6 +154,8 @@ const merge = (a, b) => {
   return o;
 };
 GC.merge = merge; GC.blank = blank;
+/* a paper leaves the desk, handed in or thrown away: mockRun, pyqRun or drillRun */
+GC.endRun = (k, s = S) => { delete s[k]; s.ended = { ...s.ended, [k]: Date.now() }; };
 /* a copy from a file (js/backup.js) joins what is here; a paper or set in progress here stays */
 GC.takeIn = d => { S = merge(S, d); GC.save(); };
 const OWNER = KEY + '.owner';
