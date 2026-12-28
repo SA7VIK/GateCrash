@@ -1,6 +1,6 @@
 /* helpers for worked solutions: tables, long division, drawings 360 wide. ^{ } and _{ } become <sup> and <sub> */
 const NV = '#14284B', C = { nv: NV, wh: '#fff', yl: '#FFC72C', gn: '#BFEBD3', gd: '#12805C', bl: '#CFE6F8', bd: '#1769B0', gy: '#E9EEF5', rd: '#E8573F', or: '#F58A1F', pk: '#FFD9D0', mut: '#7D899E' };
-const fin = s => { let p; do { p = s; s = s.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>'); } while (s !== p); return s.split(/(<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>|<[^>]+>)/).map((x, i) => i % 2 ? x : x.replace(/ ([=≤≥<>≈−+×÷·→]) (?=\S)/g, ' $1\u00a0')).join(''); };
+const fin = s => { let p; do { p = s; s = s.replace(/([\^_])\{([^{}]*)\}/g, (_, k, x) => { const e = k === '^' ? 'sup' : 'sub'; return `<${e}>${x.replace(/ /g, '\u00a0')}</${e}>`; }); } while (s !== p); return s.split(/(<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>|<[^>]+>)/).map((x, i) => i % 2 ? x : x.replace(/ ([=≤≥<>≈−+×÷·→]) (?=\S)/g, ' $1\u00a0')).join(''); };
 /* t('A|B', '1|2', …): the first row is the head. A row that begins with ! is marked */
 const t = (...R) => `<div class="scroll"><table class="facts">${R.map((r, i) => { const on = r[0] === '!', c = (on ? r.slice(1) : r).split('|'); return `<tr>${c.map(x => i ? `<td>${on ? `<b>${x}</b>` : x}</td>` : `<th>${x}</th>`).join('')}</tr>`; }).join('')}</table></div>`;
 const code = s => `<pre class="code"><code>${s}</code></pre>`;
