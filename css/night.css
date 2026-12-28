@@ -6,7 +6,7 @@
 html[data-theme=dark]{--paper:#111C36}
 html[data-theme=dark] body{background:#0D1730}html[data-theme=dark] body[data-page=topic]{background:#111C36}
 html[data-theme=dark] :is(.quest,.dlg,.sheet,.revise){--ink:#E9EFFB;--soft:#22314F;--line:#B4C3E2;color:var(--ink)}
-html[data-theme=dark] .quest,html[data-theme=dark] section.revise{background:#111C36}
+html[data-theme=dark] .quest{background:#111C36}
 html[data-theme=dark] #hud{background:#0A1225;box-shadow:0 2px 0 #24345A}
 html[data-theme=dark] .nightsky{display:block}
 html[data-theme=dark] .sea{background:#123A5E;color:#E9EFFB}html[data-theme=dark] #sea stop:first-child{stop-color:#123A5E}html[data-theme=dark] #sea stop:last-child{stop-color:#0C2443}
@@ -24,8 +24,8 @@ html[data-theme=dark] .toast{background:#E9EFFB;color:#14284B}html[data-theme=da
 html[data-theme=dark][data-theme] :is(.astr .ttl,.astr .sub,.astr .foot,.yard h1,.yard .lead,.yard .back,.quest-top h1,.quest-top .back){background:none!important}
 html[data-theme=dark] :is(.pit,.hotel,.suite){color:var(--ink)}
 
-html[data-theme=dark] .rv-modes [aria-selected=true]{background:#111C36;color:#E9EFFB}html[data-theme=dark] .rv-sheet{border-color:#B4C3E2}
-html[data-theme=dark] .rv-pips i:not(.ok,.no,.now){background:#2C3D66}html[data-theme=dark] .rv-pips .now{background:#E9EFFB}html[data-theme=dark] :is(.rv-opts,.rv-pairs) .ok{background:#1F5A43;border-color:#6FD3A6}html[data-theme=dark] :is(.rv-opts,.rv-pairs) .no{background:#6B2A22;border-color:#FF9C88}html[data-theme=dark] :is(.rv-hole.done,.rv-cover.seen){background:#1F5A43}
+html[data-theme=dark] .rv-sheet{border-color:#B4C3E2}
+html[data-theme=dark] :is(.rv-opts,.rv-pairs) .ok{background:#1F5A43;border-color:#6FD3A6}html[data-theme=dark] :is(.rv-opts,.rv-pairs) .no{background:#6B2A22;border-color:#FF9C88}html[data-theme=dark] :is(.rv-hole.done,.rv-cover.seen){background:#1F5A43}
 html[data-theme=dark] :is(.cert,.prize,.stamped,.google){--ink:#14284B;--line:#14284B;color:#14284B}
 html[data-theme=dark] :is([style*="FFC72C"],[style*="255, 199, 44"]) :is(.aye,.nay){color:#14284B}
 html[data-theme=dark] .ga-paper [aria-pressed=true]::after{background:#FFC72C}

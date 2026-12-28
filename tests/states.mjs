@@ -21,6 +21,7 @@ export const pages = [
   ...['focus', 'drill', 'mistakes', 'mock', 'pyq', 'history', 'revise', 'revise-today', 'revise-os', 'revise-os-vm', 'progress', 'lamp'].map(h => [h, h, '']),
   waits('pyq'), waits('mock'), waits('drill'), ['drill, topics', 'drill', "GC.state().drillOpt={subs:['dm']};GC.drillPage(q('#app'),'drill');" + tap('.cr-open') + "qa('.cr-tops button')[3].click();await w(30);GC.state().drillOpt={}"],
   ['drill, nothing fits', 'drill', "GC.state().drillOpt={subs:['cd'],seen:'bad',t:'nat',d:'formal',n:30};GC.drillPage(q('#app'),'drill');await w(30);GC.state().drillOpt={}"], ['drill, thirty', 'drill', "GC.state().drillOpt={subs:['os','cn','db'],n:30};GC.drillPage(q('#app'),'drill');await w(30);GC.state().drillOpt={}"],
+  ...[0, 1, 7].map(n => [`revise, a round with ${n} missed`, 'revise-pds', `const c=GC.calm;GC.calm=true;q('.rv-modes [data-m=flip]').click();for(let i=0;i<60&&!q('.rv-end');i++){q('[data-turn]').click();q(i<${n}?'[data-no]':'[data-yes]').click()}GC.calm=c;await w(60)`]), ['revise, a topic', 'revise-pds-bst', ''],
   ['revise card', 'revise', "q('.rvx-flip').click();await w(40);q('[data-next]').click();await w(40)"], ...[1, 2, 3].map(i => [`revise way ${i}`, 'revise-os', `qa('.rv-modes button')[${i}].click();await w(80)`]),
   ['leaderboard', 'leaderboard', board], ['leaderboard time', 'leaderboard', board + "q('[data-race=secs]').click();await w(60)"], ['leaderboard to join', 'leaderboard', board.replace('board=true', 'board=false')], ['crew', 'crew', "qa('.pgx-hole')[0].click()"]
 ];

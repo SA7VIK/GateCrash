@@ -188,31 +188,6 @@ html[data-theme=dark] .hp-b:hover:not(:disabled){background:#2B3B60;color:#E9EFF
   .xm-btns .btn:first-child{min-width:190px!important}
 }
 
-/* ================= revision decks: the same screen as a lesson. A flat header, the card in the middle, the buttons at the foot ================= */
-@media(min-width:701px){
-  .rv-body:has(>.rv-ask){padding-bottom:0}
-  .rv-body>.rv-ask{position:sticky;bottom:0;z-index:20;padding:12px 0 16px;background:var(--paper);min-height:92px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:660px;margin-inline:auto}
-  .rv-body>.rv-ask .btn{min-width:0;min-height:60px}.rv-body>.rv-ask .btn:only-child{grid-column:1/-1}
-  .rv-body>.rv-ask .btn{position:relative;align-items:center;justify-content:center}.rv-body>.rv-ask .kc{position:absolute;right:16px;top:50%;translate:0 -50%;margin:0}
-  .rv-body>.rv-stage{width:100%}.rv-body>.rv-keys{margin:12px 0 10px}
-  .revise:has(.rv-body>.rv-ask){padding-bottom:0}
-}
-@media(min-width:1000px){
-  .rv-head:has(.rv-modes)>.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end}
-  .rv-head:has(.rv-modes) .back,.rv-head:has(.rv-modes) h1{grid-column:1}
-  .rv-head:has(.rv-modes) h1,.rv-head:has(.rv-modes) .wrap>h1:first-child{font-size:36px;line-height:1.1;margin:4px 0 8px}
-  .rv-head:has(.rv-modes) .rv-know{grid-column:1;margin-bottom:14px}
-  .rv-head .rv-modes{grid-column:2;grid-row:1/span 3;align-self:end}
-  .rv-modes button{min-height:56px;padding:12px 18px 10px;white-space:nowrap}.rv-modes span{display:none}
-  .rv-head.rv-day{padding-bottom:16px}.rv-head.rv-day h1{font-size:36px;margin:4px 0 4px}
-  .rv-body{padding-top:20px}.rv-body>.rv-pips{margin-bottom:14px}
-  .rv-know #rv-n{white-space:nowrap;flex:none}
-  .rv-body>.rv-stage .rv-q,.rv-body>.rv-stage .rv-a{min-height:clamp(300px,calc(100dvh - 390px),440px)}
-  .rv-body .rv-a{gap:11px;padding-block:18px 14px}.rv-body .rv-why{line-height:1.45}
-  .rv-pairs>div{gap:7px}.rv-pairs button{min-height:60px;padding-block:2px}.rv-clock #rv-t{font-size:34px}.rv-say2{margin:2px 0 10px}
-}
-@media(max-width:700px){.rv-tools .btn{flex:1 1 auto;justify-content:center;white-space:nowrap;padding-inline:12px}.rv-tools .small{flex-basis:100%}}
-
 /* side by side means equally tall: no card ends early beside a longer one */
 @media(min-width:980px){
   .today:has(.pl-today) .wrap{grid-template-rows:auto 1fr}
@@ -245,15 +220,13 @@ html[data-theme=dark] .hp-b:hover:not(:disabled){background:#2B3B60;color:#E9EFF
 }
 
 /* pages with one job fill the screen exactly: each part hands its spare height down, so the row of buttons rests on the bottom edge */
-body:has(.rv-body>.rv-ask,#stage>div>.pager,.mx-body .mx-q,#app .qz>.qz-f:not(.end)){min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-body:has(.rv-body>.rv-ask,#stage>div>.pager,.mx-body .mx-q,#app .qz>.qz-f:not(.end))>#app,.quest:has(.qz>.qz-f:not(.end)),.quest:has(.qz>.qz-f:not(.end))>.wrap,#stage>div:has(.qz-f:not(.end)),#stage .qz:has(>.qz-f:not(.end)),#app:has(.rv-body>.rv-ask)>.revise,.revise>.rv-body:has(>.rv-ask),#app:has(#stage>div>.pager)>.quest,#stage:has(>div>.pager),#stage>div:has(>.pager),#app:has(.mx-q)>.mx-body:not(.px-body){flex:1 0 auto;display:flex;flex-direction:column}
+body:has(#stage>div>.pager,.mx-body .mx-q,#app .qz>.qz-f:not(.end)){min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body:has(#stage>div>.pager,.mx-body .mx-q,#app .qz>.qz-f:not(.end))>#app,.quest:has(.qz>.qz-f:not(.end)),.quest:has(.qz>.qz-f:not(.end))>.wrap,#stage>div:has(.qz-f:not(.end)),#stage .qz:has(>.qz-f:not(.end)),#app:has(#stage>div>.pager)>.quest,#stage:has(>div>.pager),#stage>div:has(>.pager),#app:has(.mx-q)>.mx-body:not(.px-body){flex:1 0 auto;display:flex;flex-direction:column}
 .mx-body:not(.px-body)>.mx-cols,.qz>.qz-f:not(.end){flex:1 0 auto}
-.rv-body>.rv-ask{margin-top:auto}
-.rv-body:has(>.rv-ask),#stage:has(>div>.pager),.quest:has(.qz>.qz-f:not(.end))>.wrap,.mx-body:not(.px-body)>.mx-cols{box-sizing:border-box;width:100%}
+#stage:has(>div>.pager),.quest:has(.qz>.qz-f:not(.end))>.wrap,.mx-body:not(.px-body)>.mx-cols{box-sizing:border-box;width:100%}
 /* the cards under the signal flags: one height in each row, with the marks on the same line */
 .flags .sigflag{display:flex;flex-direction:column;height:100%}.flags .word{flex-direction:column}
 @media(min-width:1001px) and (max-width:1240px){.mx-q>.mx-btns{gap:10px}.mx-q>.mx-btns .btn{padding-inline:14px;font-size:17px}.mx-q>.mx-btns .btn:first-child{min-width:150px}.mx-q>.mx-btns [data-m]{min-width:232px}}
-@media(min-width:701px) and (max-width:999px){.rv-body>.rv-stage .rv-q,.rv-body>.rv-stage .rv-a{min-height:clamp(260px,calc(100dvh - 450px),440px)}.rv-head .wrap>h1:first-child{margin-top:4px}.rv-body{padding-top:20px}.rv-know{margin-bottom:14px}}
 
 /* the island pop-up on the map: the button always rests at the foot, and only the text above it scrolls when a window is too short */
 #sheet .sheet{display:flex;flex-direction:column;overflow:hidden;max-height:min(640px,calc(100vh - 88px));max-height:min(640px,calc(100dvh - 88px))}
