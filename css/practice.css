@@ -164,6 +164,10 @@ html[data-theme=dark] .dk{background:repeating-linear-gradient(#0000 0 88px,#2A1
 @media(min-width:1000px) and (max-height:760px){.pyx:has(.dk-strip) .om-band p,#app:has(.pyx .dk-strip) .pr-top .lead{display:none}.pyx:has(.dk-strip) .pyx-foot{flex-direction:row;align-items:center}.pyx:has(.dk-strip) .om-band{padding-block:4px 5px;grid-template-columns:auto minmax(0,1fr)}.pyx .om-band li span{white-space:nowrap}}
 @media(min-width:1000px) and (max-height:730px){.pyx:has(.dk-strip) .px-year{padding-block:5px 0}.pyx:has(.dk-strip) .px-year ul{margin-top:3px}.pyx:has(.dk-strip){gap:11px}.pyx .dk-strip{padding-block:4px 7px}.pyx:has(.dk-strip) .px-years{row-gap:10px}.pyx:has(.dk-strip) .px-year li{min-height:46px;padding-block:2px}}
 
+/* before a real paper that is in this browser already: only its admit card */
+.pyx-foot [hidden]{display:none}
+.quest-top:has(+.dk>.px-go){padding-block:12px 16px!important}.quest-top:has(+.dk>.px-go) h1{margin:6px 0 0;font-size:34px;line-height:1.1}.px-go{display:grid;place-items:center}.px-go .mxx-cards{grid-template-columns:minmax(0,1fr);width:100%;max-width:470px}.px-go .mxx-cards>li:hover{transform:none}.px-go .mxx-cards h2{margin-top:15px;font-size:31px}.px-go .mxx-cards .px-org{margin:2px 0 0;color:#4A5A78}.px-go .px-fine>*{font-size:inherit}.px-go .mxx-cards .btn{align-self:stretch}.mxx-cards .px-fine{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 18px;margin-top:18px;font-size:15.5px}
+
 /* exam history */
 .hsx .dk-sheet{height:100%;box-sizing:border-box}.hsx .hs-kinds{flex:none;margin-bottom:10px}.hsx .hs h2{margin:16px 0 6px;font-size:21px}.hsx .hs .dk-roll>h2:first-child{margin-top:4px}.hsx .hs-row{padding-block:10px}.hsx .dk-pic{width:230px;margin:auto auto 6px}.hsx .mk-empty{margin:0 auto auto;text-align:center}
 
