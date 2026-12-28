@@ -44,9 +44,7 @@ topic('algo-trav').worked.push({ q: 'One-way roads: A → B, B → C, C → A, C
   steps: ['A, B and C form a circle, so each of them reaches the other two. They are one group.', 'From C you can reach D, but from D you can never get back to C. So D is not in that group.', 'D → E and E → D: D and E reach each other. A second group.', 'F has no road leaving it, so it reaches nobody else. It is a group on its own.', 'Squashed into dots: {A, B, C} → {D, E} → {F}. No circle is left, as promised.'], ans: '3 groups: {A, B, C}, {D, E} and {F}.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'algo-asym': [
   [q('al-as-m1', 'nat', 1, 'easy', `n starts at 100. What is c at the end?${code('int c = 0;\nfor (i = n; i > 0; i = i / 3)\n  c++;')}`, 0, 5, 'i goes 100, 33, 11, 3, 1, and then 0 stops the loop. That is 5 rounds. Dividing by 3 each time gives about log₃ n rounds.'),
    q('al-as-m2', 'msq', 2, 'hard', 'Which of these are true? Choose all that apply.', ['n = o(n log n)', 'log₂ n = Θ(log₁₀ n)', 'log(n!) = Θ(n²)', 'n² = o(n²)'], [0, 1], 'n ÷ (n log n) = 1 ÷ log n goes to 0, so the first is true. Logs of different bases differ by a constant factor, so the second is true. log(n!) is Θ(n log n), not n². And nothing is small o of itself, because the ratio stays at 1.'),
@@ -136,6 +134,5 @@ const SETS = {
    q('al-sp-g2', 'mcq', 2, 'hard', '<p>In a video game map, some magic portals give you time back, so their edges have negative weight. The designers promise that no loop of moves gives back more time than it costs.</p><p>Which method finds the quickest route from the start?</p>', ['Bellman–Ford', 'Dijkstra', 'BFS', 'Prim'], 0, 'Negative edges rule out Dijkstra, and BFS only counts steps. With no negative cycles, Bellman–Ford gives the right answer after V − 1 rounds. Prim builds a spanning tree, not paths.'),
    q('al-sp-g3', 'nat', 1, 'easy', '<p>The fastest route from the depot to a hospital takes 17 minutes. During a storm every road takes exactly twice as long as before.</p><p>How many minutes does the fastest route take now?</p>', 0, 34, 'Doubling every road doubles every path, so the order of the paths stays the same and the same route still wins: 34 minutes. Adding the same amount to each road would be different, because it hurts paths with many roads more.'),
    q('al-sp-g4', 'nat', 2, 'hard', '<p>Fire stations stand at junctions A and E. Two-way roads with travel minutes: A–B 3, B–C 4, C–D 2, D–E 5, B–D 6, C–F 1, F–E 7. Every junction is served by its nearest station.</p><p>How many minutes away from its nearest station is the worst-served junction?</p>', 0, 7, 'Run Dijkstra once, starting from both stations at 0. B is 3 from A, D is 5 from E, C is 7 (through B or D), F is 7 (from E, or through C). The worst is 7.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

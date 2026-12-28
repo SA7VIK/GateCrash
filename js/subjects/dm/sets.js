@@ -19,9 +19,7 @@ topic('dm-set').worked.push({ q: 'Which of these sets are countable? (a) all C p
   steps: ['(a) A program is a finite word. List them by length, and inside one length like a dictionary: countable.', '(b) A language is any subset of the endless set of words. Subsets of an endless countable set: the diagonal trick shows they cannot be listed.', '(c) List ℤ as 0, 1, −1, 2, −2, …, then walk the diagonals of the grid of pairs: countable.'], ans: '(a) and (c) are countable, (b) is not.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'dm-prop': [
   [q('pr-m1', 'mcq', 1, 'easy', 'Which one is the contrapositive of p → q, and so means the same?', ['¬q → ¬p', 'q → p', '¬p → ¬q', 'p ∧ ¬q'], 0, 'Turn it round and negate both: ¬q → ¬p. The other two arrows are the converse and the inverse, and they mean something else.'),
    q('pr-m2', 'nat', 1, 'easy', 'In how many of the 8 rows is (p → q) ∧ (q → r) true?', 0, 4, 'Both arrows hold when the true letters form a top part of the chain p, q, r: FFF, FFT, FTT, TTT. 4 rows.'),
@@ -111,6 +109,5 @@ const SETS = {
    q('rc-g2', 'nat', 1, 'easy', '<p>A dish starts with 5 cells. Every hour all cells split in two, and then 3 cells die.</p><p>How many cells are there after 4 hours?</p>', 0, 35, 'a(n) = 2a(n − 1) − 3: 5, 7, 11, 19, 35.'),
    q('rc-g3', 'nat', 2, 'hard', '<p>A child climbs 8 stairs, with 1, 2 or 3 steps at a time.</p><p>In how many ways?</p>', 0, 81, 's(n) = s(n − 1) + s(n − 2) + s(n − 3), with s(0) = 1, s(1) = 1, s(2) = 2: 1, 1, 2, 4, 7, 13, 24, 44, 81.'),
    q('rc-g4', 'nat', 2, 'hard', '<p>You pick 6 fruits: any number of apples, an even number of bananas, and at most one cherry.</p><p>In how many ways? (Fruits of one kind look the same.)</p>', 0, 7, `Multiply (1 + x + x² + …)(1 + x² + x⁴ + …)(1 + x) and read x⁶. Count directly: bananas 0, 2, 4 or 6, cherry 0 or 1, apples fill the rest. Bananas 6 leaves no room for a cherry: 4 · 2 − 1 = 7.`)],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

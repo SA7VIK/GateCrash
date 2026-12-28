@@ -8,7 +8,7 @@ const BLANK = { subs: [], tops: [], t: '', d: '', seen: '', n: 10 };
 const opt = () => ({ ...BLANK, ...(S().drillOpt || {}) });
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const KIND = [['', 'Any kind'], ['mcq', 'Choose one'], ['msq', 'Choose all that apply'], ['nat', 'Type a number']];
-const FROM = [['', 'Any source'], ['pyq', 'Previous years only'], ['hard', 'Tough only']];
+const FROM = [['', 'Any source'], ['pyq', 'Previous years only'], ['formal', 'Exam level only'], ['hard', 'Tough only']];
 const SEEN = [['', 'New ones first'], ['new', 'Only new to me'], ['bad', 'Only ones I got wrong']];
 const SIZE = [5, 10, 20, 30];
 
@@ -26,6 +26,7 @@ const marksOf = L => L.reduce((a, q) => a + q.m, 0), mins = m => Math.max(1, Mat
 const weakTops = () => GC.focus().filter(f => f.tried >= 3 && f.know < .75).slice(0, 5);
 const READY = [
   { k: 'pyq', h: 'Past-paper sprint', p: '20 previous-year questions, against the clock.', o: { d: 'pyq', n: 20 }, timed: true },
+  { k: 'exam', h: 'Exam wording', p: '10 long and formal ones, the way GATE writes them.', o: { d: 'formal', n: 10 } },
   { k: 'msq', h: 'Choose all that apply', p: 'Ten in a row. A half-right answer earns nothing.', o: { t: 'msq', n: 10 } },
   { k: 'nat', h: 'Type a number', p: 'Ten to work out on paper, with no options.', o: { t: 'nat', n: 10 } },
   { k: 'weak', h: 'My weak topics', p: '', o: { n: 15 } }];
@@ -55,7 +56,7 @@ GC.drillPage = (app, h) => { const st = S(), okIds = L => L?.ids?.length && L.id
     <div class="drx-main">
     ${run ? `<div class="dk-strip"><p><b>Your timed set is waiting.</b> ${esc(run.name)}: ${Object.keys(run.V).length} of ${run.ids.length} answered, ${GC.mmss(run.left)} left.</p><a class="btn sm hot" href="#drill-go">Go back to it</a><button class="btn sm" type="button" data-drop>Throw it away</button></div>` : ''}
     ${setLeft && setLeft < set.ids.length ? `<div class="dk-strip"><p><b>${esc(set.name)}:</b> ${many(setLeft, 'question')} left in this set.</p><a class="btn sm hot" href="#drill-set">Carry on</a></div>` : ''}
-    <ul class="drx-ready">${readyList().map((r, i) => `<li style="--c:${['#FFC72C', '#9ADBF0', '#A8DDB5', '#FFB3A1'][i % 4]}"><button type="button" data-r="${r.k}" aria-label="Start: ${r.h}"><b>${r.h}</b><span>${esc(r.p)}</span></button></li>`).join('')}</ul>
+    <ul class="drx-ready">${readyList().map((r, i) => `<li style="--c:${['#FFC72C', '#E3B7D6', '#9ADBF0', '#A8DDB5', '#FFB3A1'][i % 5]}"><button type="button" data-r="${r.k}" aria-label="Start: ${r.h}"><b>${r.h}</b><span>${esc(r.p)}</span></button></li>`).join('')}</ul>
     <div class="dk-sheet"><h2>Or choose what goes in</h2><div class="dr-form dk-roll"></div></div></div>
     <aside class="dk-sheet dr-sum" aria-live="polite"></aside></div></section>`;
   const form = $('.dr-form', app), sum = $('.dr-sum', app);

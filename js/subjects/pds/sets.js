@@ -39,9 +39,7 @@ topic('pds-stacks').worked.push({ q: 'A queue is built from two stacks, in and o
   steps: ['Add A, B, C: they go on in. Out is empty.', 'Remove: out is empty, so pour all of in. That is 3 items, and A ends on top of out. A comes out.', 'Add D: it goes on in. Out still holds B and C.', 'Remove twice: B, then C, straight from out with no pouring.', 'Remove once more: out is empty, so pour in. That is 1 item, D, and D comes out.'], ans: 'A, B, C, D come out in that order, and 4 items are poured.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'pds-pointers': [
   [q('pt-m1', 'nat', 1, 'easy', `What number is printed?${code('int i = 0, j = 0, k = 0;\nif (i++ && j++) k = 1;\nif (i++ || j++) k = k + 2;\nprintf("%d", i + j + k);')}`, 0, 4, 'First line: i++ gives 0, so && stops and j++ never runs. i is now 1. Second line: i++ gives 1, so || stops and j++ is skipped again. i is 2, j is 0 and k is 2. The sum is 4.'),
    q('pt-m2', 'mcq', 1, 'easy', `What is printed?${code('printf("%d %d", -7 / 2, -7 % 2);')}`, ['-3 -1', '-4 1', '-3 1', '-4 -1'], 0, 'C drops the fraction towards zero, so −7 / 2 is −3, not −4. The remainder keeps the sign of the left number: −7 = 2 × (−3) − 1, so −7 % 2 is −1.'),
@@ -131,6 +129,5 @@ const SETS = {
    q('gr-g2', 'nat', 2, 'hard', '<p>A travel office writes its ferry routes as a table A, with a 1 where two ports are joined directly. An intern multiplies the table by itself and notices that the entry for port 3 at row 3, column 3 of A² is 5.</p><p>How many ferry routes start at port 3?</p>', 0, 5, 'A² at row i, column j counts the 2-step trips from i to j. A 2-step trip from port 3 back to port 3 goes out on a route and straight back on the same one. So there is one such trip per route, and the diagonal entry is the degree: 5.'),
    q('gr-g3', 'nat', 2, 'hard', '<p>A road map has 1000 towns and 3000 two-way roads. The planners store it as adjacency lists: a 4-byte header for every town, and an 8-byte entry each time a town lists a neighbour.</p><p>How many bytes do the lists need?</p>', 0, 52000, 'The headers take 1000 × 4 = 4000 bytes. Each two-way road appears twice, once in the list of each end, so there are 6000 entries: 48000 bytes. Together 52000. A bit table would need 1000 × 1000 bits, which is 125000 bytes.'),
    q('gr-g4', 'nat', 1, 'easy', '<p>A new town is laid out as a 5 × 5 grid of crossings. Each crossing has a street to the crossing next to it on the left, right, above and below, if there is one.</p><p>How many streets are there?</p>', 0, 40, 'Each of the 5 rows has 4 streets between its 5 crossings: 20. Each of the 5 columns has 4 more: 20. Together 40. A quick check with degrees: 4 corners × 2 + 12 edge crossings × 3 + 9 inner × 4 = 80, and 80 ÷ 2 = 40.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

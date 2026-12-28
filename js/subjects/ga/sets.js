@@ -45,9 +45,7 @@ topic('ga-count').worked.push({ q: 'The marks 4, 8, 12, 16 have a standard devia
   steps: ['Adding 5 to every mark moves them all together: the spread stays the same.', 'Doubling every mark doubles every distance from the mean.', 'So the standard deviation doubles: 2 × 4.47.'], ans: 'About 8.94. (The variance grows 4 times: from 20 to 80.)' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'ga-words': [
   [q('w-m1', 'mcq', 1, 'easy', 'Which is the odd one out?', ['Violin', 'Guitar', 'Flute', 'Sitar'], 2, 'The violin, guitar and sitar have strings. The flute is blown.'),
    q('w-m2', 'mcq', 1, 'easy', 'Fill the blank: “Either the manager or her assistants ____ the keys.”', ['has', 'have', 'is having', 'was having'], 1, 'With either … or, the nearer subject decides. The nearer one is “assistants”, which is plural: have.'),
@@ -137,6 +135,5 @@ const SETS = {
    q('x-g2', 'nat', 2, 'hard', '<p>On a standard die, opposite faces add up to 7. A die lies on a table so that the faces 1, 2 and 3 are seen, all meeting at one corner.</p><p>What is the sum of the three faces you cannot see?</p>', 0, 15, 'All six faces add up to 21. The hidden ones are 21 − (1 + 2 + 3) = 15. They are 6, 5 and 4, opposite the visible ones.'),
    q('x-g3', 'mcq', 1, 'easy', '<p>The small letter b stands at the edge of a still lake. What does its reflection in the water look like?</p>', ['p', 'd', 'q', 'b'], 0, 'Water swaps up and down and keeps left and right. The round part stays on the right and moves to the bottom: p.'),
    q('x-g4', 'nat', 2, 'hard', '<p>A 3 × 3 × 3 cube is built from 27 small cubes. A square tunnel, one small cube wide, is drilled straight through the middle of each face to the opposite face.</p><p>How many small cubes are left?</p>', 0, 20, 'The three tunnels remove the centre of each of the 6 faces and the very centre cube: 7 cubes. 27 − 7 = 20.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

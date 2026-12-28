@@ -38,9 +38,7 @@ topic('dl-num').worked.push({ q: 'Add 38 and 45 in BCD.',
   steps: ['Units: 8 + 5 = 13, in binary 1101. That is more than 9, so add 0110: 1101 + 0110 = 1 0011. Write 0011 and carry 1.', 'Tens: 3 + 4 + 1 = 8, which is 1000. Not more than 9, so nothing to add.', 'Result: 1000 0011.'], ans: '1000 0011, which is 83.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'dl-bool': [
   [q('bo-m1', 'mcq', 1, 'easy', 'Make it short: AB + A′C + BC', ['AB + A′C', 'AB + BC', 'A′C + BC', 'B + C'], 0, 'This is the consensus rule. BC is true only when B and C are both 1, and then A is 0 or 1, so AB or A′C is true anyway. BC adds nothing.'),
    q('bo-m2', 'nat', 1, 'easy', 'How many Boolean functions of 3 letters give 0 for the input 000 and 1 for the input 111?', 0, 64, 'There are 8 rows. Two are fixed, and each of the other 6 can be 0 or 1: 2⁶ = 64.'),
@@ -130,6 +128,5 @@ const SETS = {
    q('fl-g2', 'nat', 2, 'hard', '<p>A sensor sends 8-bit floats: 1 sign bit, 4 exponent bits with bias 7, and 3 fraction bits. Exponent 0000 means a denormal, 0.f × 2⁻⁶.</p><p>The smallest positive value it can send is 2⁻ᵏ. What is k?</p>', 0, 9, 'The smallest fraction is 0.001, which is 2⁻³. Times 2⁻⁶ gives 2⁻⁹.'),
    q('fl-g3', 'nat', 2, 'hard', '<p>A counter is stored as an IEEE single float. It has reached 16 777 216, which is 2²⁴, and the program adds 1.</p><p>What value is stored afterwards?</p>', 0, 16777216, 'Between 2²⁴ and 2²⁵ the gap between neighbouring floats is 2. 2²⁴ + 1 lies exactly halfway and is rounded to the even neighbour, 2²⁴ itself. The counter is stuck.'),
    q('fl-g4', 'nat', 2, 'hard', '<p>A memory dump shows the word 0xBF400000, and the debugger says it is a float.</p><p>What value is it? (two decimals)</p>', 0, -0.75, 'BF40 is 1011 1111 0100 0000. Sign 1. Exponent 0111 1110 = 126, so 2⁻¹. Fraction 1000…: 1.1 × 2⁻¹ = 0.11 in binary = 0.75. Minus: −0.75.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

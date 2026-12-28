@@ -41,9 +41,7 @@ topic('coa-mem').worked.push({ q: 'Sending an address takes 1 cycle, a bank need
   steps: ['One bank: send the address once, then for each word wait 8 cycles and move it in 1.', '1 + 4 × (8 + 1) = 37 cycles.', 'Four banks: all four find their word in the same 8 cycles, then the bus moves them one after the other.', '1 + 8 + 4 × 1 = 13 cycles.'], ans: '37 cycles with one bank, 13 with four interleaved banks.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'coa-isa': [
   [q('is-m1', 'nat', 1, 'easy', 'An accumulator machine (one address per instruction) computes X = A × B + C × D. It has LOAD, STORE, ADD and MUL, and one spare memory word T. How many instructions does it need at least?', 0, 7, 'LOAD A, MUL B, STORE T, LOAD C, MUL D, ADD T, STORE X. The first product must be parked in T while the second is made: 7.'),
    q('is-m2', 'mcq', 1, 'easy', 'A stack grows towards lower addresses, and SP points at the top item. Which addressing mode does a PUSH in one instruction?', ['Auto-decrement: first lower SP, then write', 'Auto-increment: first write, then raise SP', 'Immediate', 'PC-relative'], 0, 'The new item must go below the current top, so SP is lowered first and then used as the address. A POP is the mirror image: read, then raise SP.'),
@@ -115,6 +113,5 @@ const SETS = {
    q('pi-g2', 'nat', 2, 'hard', '<p>A game spends 30% of its time on physics. A new chip makes the physics 10 times faster and changes nothing else.</p><p>How many times faster does the game run? (two decimals)</p>', 0, 1.37, '1 ÷ (0.7 + 0.3 ÷ 10) = 1 ÷ 0.73 ≈ 1.37. The 70% that did not change keeps the gain small.', undefined, 0.01),
    q('pi-g3', 'nat', 2, 'hard', '<p>On a 1 GHz CPU, compiler X makes 5 × 10⁹ instructions with CPI 1, and compiler Y makes 3 × 10⁹ instructions with CPI 1.5. The salesman says X is better, because it reaches 1000 MIPS against 667.</p><p>How many seconds does the faster program take?</p>', 0, 4.5, 'X: 5 × 10⁹ × 1 ÷ 10⁹ = 5 s. Y: 3 × 10⁹ × 1.5 ÷ 10⁹ = 4.5 s. Y is faster although its MIPS are lower: MIPS ignore how much work each instruction does.'),
    q('pi-g4', 'nat', 2, 'hard', '<p>A factory line splits each job into 5 stages of 20, 25, 30, 20 and 25 ns, with 5 ns latches between them. 100 jobs pass through.</p><p>What is the speedup over doing each job whole, one after another? (two decimals)</p>', 0, 3.3, 'Without a pipeline: 100 × 120 = 12 000 ns. With one: the cycle is 30 + 5 = 35 ns, and 100 jobs need 5 + 99 = 104 cycles: 3640 ns. 12 000 ÷ 3640 ≈ 3.30.', undefined, 0.01)],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

@@ -27,7 +27,7 @@ All scripts share one object, `window.GC`. They are loaded in the order of `inde
 | `js/later.js`, `js/kit.js` | fetching a subject's puzzles and reasons when they are needed (`GC.ready`, `GC.start`, `GC.withWhy`); what all toys and puzzles share |
 | `js/config.js` | everything that changes with the exam year, sign-in, giving |
 | `js/world.js` | the twelve subjects, their topics and marks per year, the map |
-| `js/subjects/<id>/` | `lessons.js` (pages, examples, set 1, exam questions), `sets.js` (extra pages, sets 2 and 3), `scene.js` (the drawing), `puzzles.js` (toys and puzzles), `why.js` (why each wrong option is wrong) |
+| `js/subjects/<id>/` | `lessons.js` (pages, examples, set 1, exam questions), `sets.js` (extra pages, set 2), `hall.js` (set 3: exam wording), `scene.js` (the drawing), `puzzles.js` (toys and puzzles), `why.js` (why each wrong option is wrong, and the solutions of set 3) |
 | `js/cards/` | revision cards, and their full questions with reasons |
 | `js/island.js`, `lesson.js`, `quiz.js`, `boss.js` | the page of an island, of a topic, a list of questions, the final exam |
 | `js/beasts.js` | the twelve creatures of the island exams: `GC.beast(id, 'hidden' / 'wild' / 'tame')` |
@@ -45,7 +45,9 @@ Styles are read in this order, and a later file wins over an earlier one: `base`
 
 - **Lesson page**: `{ h, b, fig }`, or `toy` instead of `fig`, or `film: { h, alt, s: [[drawing, words], …] }`. A new page needs a short name `n` (`n: 'n2'`), unique in its topic, so that the read marks of older pages stay right.
 - **Question**: `q(id, type, marks, level, text, options, answer, explanation, year)`, type `mcq`, `msq` or `nat`. Work the answer out with a program and add it to `tests/answers/<id>.cjs`.
-- **Practice set**: `sets: [{ h, sub, note, qs }]` on a topic, in `sets.js`. Only set 1 (`qs`) clears a topic.
+- **Practice sets**: set 1 (`qs`, simple words) teaches and clears a topic. Set 2 is `GC.sets({ topic: [[…], […]] })` in `sets.js`. Set 3 is worded like the real exam: `GC.hall({ topic: [[short id, type, marks, words, options, right ones]] })` in `hall.js`, for a number `[id, 'nat', marks, words, answer, tolerance]`. Its solution comes later, at the end of `why.js`: `GC.solve({ id: [how to work it out, the question in plain words, reasons] })`. The plain words are also the clue, so they must not give the answer away.
+- **Exam wording**: formal, long, complete ("Let … denote", "Which of the following statements is/are TRUE?"), two or more ideas, a trap that a careless reader falls into. A third or more with several right options, sometimes one, sometimes all four. Own questions only, never copied. Each one is worked out again in `tests/answers/<id>-hall.cjs`, or named there under `argued` if only an argument can settle it.
+- **Mock test**: `MIX` in `js/mock.js` holds the share of each kind of question, counted in the official keys. Warm-ups never come.
 - **Puzzle**: `GC.play.name = (el, win) => GC.rounds(el, 3, win, (round, done) => …)`. It draws no Next button of its own. Puzzles stay optional.
 - **Revision card**: one line in `js/cards/decks-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» gets hidden, `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. The same id in `js/cards/questions.js` holds the full question and the reason.
 - **Island scene**: `scene(L)` draws one `<li><a>` per topic with its title in `.ttl` inside a frame; `ground` is the strip at the foot; `after(app)` moves its things. `GC.runner` sends the doodle to the topic you point at, `GC.fitTitles` makes a long title smaller. The ship at the title (`.yd-back`) leads back to the sea; it must not make the title row higher. A new kind of frame must be added to `FRAME` in `js/island.js`.

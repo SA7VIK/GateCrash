@@ -47,6 +47,8 @@ const step = q => { const s = q.e.replace(/^\s*(<p[^>]*>|<ul[^>]*>|<ol[^>]*>|<li
   const t = plain(f); return says(f, q.a) || t.length < 12 || t.length >= plain(q.e).length - 2 ? null : f.replace(/:$/, '.'); };
 /* gives { html, off } : off = the option to cross out. tried = options that were already wrong */
 GC.clue = (q, tried = []) => {
+  /* exam wording: the first help is to say what is asked */
+  if (q.d === 'formal') return q.p ? { html: `<b>In plain words.</b> ${q.p}` } : null;
   if (q.t === 'nat') { const c = GC.clues[q.id] || step(q); return c ? { html: `<b>Start here.</b> ${c}` } : null; }
   const N = GC.notes[q.id] || [], A = [].concat(q.a), W = q.o.map((_, i) => i).filter(i => !A.includes(i) && !tried.includes(i));
   if (!W.length || (q.t === 'mcq' && q.o.length - tried.length <= 2)) return null;
@@ -75,7 +77,7 @@ GC.stuckPanel = (q, r) => { const P = GC.pagesFor(q), c = r.clue || !r.last && G
   return `<div class="hp" tabindex="-1">${r.wrong ? `<h3 class="hp-h">Not quite</h3><p>${r.last ? 'That was the second try. See how it works before you go on.' : 'Read the question once more. What did you assume?'}</p>` : '<h3 class="hp-h">Stuck? Take one step at a time</h3>'}
     <ol class="hp-steps">
       <li>${P.map(p => `<button type="button" class="hp-b" data-peek="${p.t.id}:${p.i}"><b>${p.t.cards[p.i].h}</b><span>Lesson page, free to read</span></button>`).join('')}</li>
-      ${c ? `<li>${r.clue ? `<p class="hp-clue">${c.html}</p>` : `<button type="button" class="hp-b" data-clue><b>${q.t === 'nat' ? 'Show the first step' : 'Cross out a wrong option'}</b><span>A clue, for half the XP</span></button>`}</li>` : ''}
+      ${c ? `<li>${r.clue ? `<p class="hp-clue">${c.html}</p>` : `<button type="button" class="hp-b" data-clue><b>${q.d === 'formal' ? 'Say it in plain words' : q.t === 'nat' ? 'Show the first step' : 'Cross out a wrong option'}</b><span>A clue, for half the XP</span></button>`}</li>` : ''}
       ${r.wrong ? '' : `<li><button type="button" class="hp-b" data-show ${canShow(q) ? '' : 'disabled'}><b>Show the solution <span data-cost>${cost(q)}</span></b><span data-left>${left(q)}</span></button><p class="hp-t">It comes back tomorrow, and counts once you solve it yourself.</p></li>`}
     </ol>
     ${r.clue || r.wrong ? '' : `<p class="hp-foot">${GC.heartRow()} <span>Five hearts a day. Win one back with three right in a row, or by solving a question from your mistake book.</span></p>`}</div>`; };

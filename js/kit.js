@@ -12,4 +12,16 @@ const pips = (n, k) => `<div class="rounds" aria-label="Round ${Math.min(k + 1, 
 GC.kit = { btn, say, on, keys, tap, pips };
 /* filled by js/subjects/<id>/puzzles.js. toys[name](el) runs inside a lesson, play[name](el, win) is the puzzle of a topic */
 GC.toys = {}; GC.play = {};
+
+/* ---------- question sets ----------
+   Set 1 (qs of a topic, in lessons.js) teaches the idea and clears the topic. Set 2 is more practice in simple words. Set 3 is worded like the real exam. */
+const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
+const S3 = { h: 'Set 3', sub: 'Exam level', note: 'Long, formal and hard, the way GATE words it. Read every condition before you start. If you cannot see what is asked, press “I’m stuck”: the clue says it in plain words.' };
+const topic = id => GC.content[id.split('-')[0]].topics.find(t => t.id === id);
+/* js/subjects/<id>/sets.js: { topic id: [questions, more questions] } */
+GC.sets = SETS => { for (const [id, L] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: L.flat() }]; };
+/* js/subjects/<id>/hall.js: { topic id: [[short id, type, marks, words, options or number, right options or tolerance], …] }.
+   The solution comes later, with why.js: GC.solve({ question id: [how to work it out, the question in plain words, a reason for each option] }) */
+GC.hall = H => { for (const [id, L] of Object.entries(H)) topic(id).sets.push({ ...S3, qs: L.map(([k, t, m, q, o, a]) => ({ id: `${id}-${k}`, t, m, d: 'formal', q, ...(t === 'nat' ? { a: o, ...(a ? { tol: a } : {}) } : { o, a }) })) }); };
+GC.solve = A => { for (const [id, [e, p, w]] of Object.entries(A)) { const q = GC.qById(id); if (!q) continue; q.e = e; q.p = p; if (w) GC.notes[id] = w; } };
 }

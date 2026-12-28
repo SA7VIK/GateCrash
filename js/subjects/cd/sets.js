@@ -46,9 +46,7 @@ int main() { swap(i, A[i]); }`)}`,
   steps: ['By name, x stands for the text i and y for the text A[i]. Each use works the text out again.', 't = i, so t = 1.', 'x = y means i = A[i] = A[1] = 2. Now i is 2.', 'y = t means A[i] = 1, but i is 2 now, so A[2] = 1.'], ans: 'i = 2 and A = {4, 2, 1}. A[1] was never changed, so the swap failed.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'cd-lex': [
   [q('lx-m1', 'nat', 1, 'easy', `How many tokens are in this line?${code('int a[10] = {1, 2};')}`, 0, 12, 'int, a, [, 10, ], =, {, 1, the comma, 2, }, ;. Every bracket and every comma is a token of its own: 12.'),
    q('lx-m2', 'mcq', 1, 'easy', 'A lexer knows the keyword if, names [a-z][a-z0-9]* and numbers [0-9]+. What does it make of if8x ?', ['One name: if8x', 'The keyword if, then the name 8x', 'The keyword if, the number 8 and the name x', 'An error: no pattern fits'], 0, 'The longest bite wins. The name pattern fits all four letters, the keyword only two. The keyword wins only when the piece is exactly if.'),
@@ -198,6 +196,5 @@ x = b + s`)}<p>How many registers are needed at least?</p>`, 0, 3, 'Live between
 5: d = a + y
 6: b = d - a
 7: e = b + c`)}<p>How many lines are deleted in the end?</p>`, 0, 4, 'Line 7 writes e, which nobody reads: gone. Now c is never read, so line 3 goes. Then the b of line 2 is overwritten by line 6 before any read: gone. Then the a of line 1 is never read: gone. Lines 4, 5 and 6 stay. 4 lines.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

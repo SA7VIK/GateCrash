@@ -30,9 +30,7 @@ topic('toc-fa').worked.push({ q: 'A Mealy machine has 3 states and outputs 0 or 
   steps: ['In a Moore machine the output belongs to the state, so a state must always print the same thing.', 'B is entered with output 0 and with output 1, so it splits into B/0 and B/1.', 'A and C keep one copy each.', 'The worst case would be 3 × 2 = 6, if every state were entered with both outputs.'], ans: '4 states: A, B/0, B/1 and C.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'toc-fa': [
   [q('fa-m1', 'nat', 1, 'easy', 'How many states does the smallest DFA have for all words over { a, b } that start with a and end with b?', 0, 4, 'The start state, a trap for words that begin with b, and two states for words that began with a: one where the last letter is b (yes) and one where it is a (no). That is 4.'),
    q('fa-m2', 'nat', 2, 'hard', 'An NFA has ε-arrows 1 → 2, 2 → 3 and 4 → 1, and letter arrows 1 → 5 with a and 3 → 4 with a. It starts in state 1. How many states are lit after reading the word a?', 0, 5, 'Start with ε-closure(1) = {1, 2, 3}. Reading a leads to 5 and 4. The ε-closure of {4, 5} adds 1, and with it 2 and 3. All 5 states are lit.'),
@@ -112,6 +110,5 @@ const SETS = {
    q('un-g2', 'mcq', 2, 'hard', '<p>An online judge runs each student\'s program on one test for at most 10⁹ steps, and says "too slow" if it has not stopped by then.</p><p>Is "does the program stop within 10⁹ steps on this test" decidable?</p>', ['Yes: just run it for 10⁹ steps', 'No: it is the halting problem', 'Only for programs without loops', 'Only if the test is short'], 0, 'With a fixed limit, you run the program step by step and stop counting at 10⁹. You always get an answer. The halting problem has no limit, and that is what makes it undecidable.'),
    q('un-g3', 'mcq', 2, 'hard', '<p>A compiler shows a warning "this function never returns". The developers promise that it warns about every such function, never warns about a function that does return, and always finishes.</p><p>What is true?</p>', ['The promise is impossible to keep for all programs', 'The promise is easy to keep with enough memory', 'It is possible, but only for recursive functions', 'It is possible, because the compiler sees the whole code'], 0, 'A perfect checker for "never returns" would decide the halting problem. Real compilers keep one side of the promise: they warn only when they are sure, and miss some cases.'),
    q('un-g4', 'nat', 2, 'hard', '<p>A puzzle uses two kinds of dominoes. Kind 1 has a on top and aa below. Kind 2 has ab on top and b below. You may use each kind as often as you like.</p><p>What is the smallest number of dominoes in a row whose top and bottom spell the same word?</p>', 0, 2, 'One domino is never enough: a against aa, or ab against b. Kind 1 then kind 2 gives a + ab = aab on top, and aa + b = aab below. So 2.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

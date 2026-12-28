@@ -1,6 +1,7 @@
 /* The exam hall (#mock): a full paper built like GATE CS, or a half paper, with an on-screen calculator.
    Full: General Aptitude 5 one-mark + 5 two-mark, then Computer Science 25 one-mark + 30 two-mark = 65 questions, 100 marks, 3 hours.
-   Each subject gets questions in line with its marks in past papers. Questions not seen before come first.
+   Each subject gets questions in line with its marks in past papers, and the kinds of question are mixed as in the last papers.
+   Warm-ups never come, questions in exam wording often do, and those not seen before come first.
    A paper in progress is saved in mockRun, so it survives a reload; the clock stops while the paper is not on screen. */
 {
 const { $, esc } = GC, S = () => GC.state();
@@ -16,10 +17,17 @@ const share = (n, w) => { const tot = w.reduce((a, b) => a + b, 0), raw = w.map(
   raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } }); return out; };
 const pick = (pool, n, used) => { const st = S(), fresh = GC.shuffle(pool.filter(q => !used.has(q.id) && !st.q[q.id])), old = GC.shuffle(pool.filter(q => !used.has(q.id) && st.q[q.id])), got = [...fresh, ...old].slice(0, n); got.forEach(q => used.add(q.id)); return got; };
 const allOf = id => { const c = GC.content[id]; return c ? [...c.topics.flatMap(GC.topicQs), ...c.bossQs] : []; };
-const build = k => { const K = KIND[k], used = new Set(), cs = GC.subjects.filter(s => s.id !== 'ga' && GC.content[s.id]), ga = allOf('ga');
-  const gaQ = ga.length ? [...pick(ga.filter(q => q.m === 1), K.ga[0], used), ...pick(ga.filter(q => q.m === 2), K.ga[1], used)] : [];
-  const part = m => { const n = m === 1 ? K.cs[0] + (ga.length ? 0 : K.ga[0]) : K.cs[1] + (ga.length ? 0 : K.ga[1]), want = share(n, cs.map(s => s.avg)); let L = cs.flatMap((s, i) => pick(allOf(s.id).filter(q => q.m === m), want[i], used));
-    if (L.length < n) L = [...L, ...pick(cs.flatMap(s => allOf(s.id)).filter(q => q.m === m), n - L.length, used)]; return GC.shuffle(L); };
+/* the kinds of question in the Computer Science part, as counted in the official keys of 2022 to 2026 */
+const MIX = [['mcq', .39], ['msq', .305], ['nat', .305]];
+/* one question for a place in the paper: the kind that is still missing most, new ones first, and more often one in exam wording than a shorter one. No warm-ups */
+const place = (pool, need, used) => { const st = S(), free = pool.filter(q => q.d !== 'easy' && !used.has(q.id)); let L = free.filter(q => !st.q[q.id]); if (!L.length) L = free; if (!L.length) return null;
+  const t = Object.keys(need).filter(t => L.some(q => q.t === t)).sort((a, b) => need[b] - need[a])[0]; L = L.filter(q => q.t === t); need[t]--;
+  const real = L.filter(q => q.d === 'formal'), rest = L.filter(q => q.d !== 'formal'), from = real.length && (!rest.length || Math.random() < .65) ? real : rest, q = from[Math.random() * from.length | 0]; used.add(q.id); return q; };
+const build = k => { const K = KIND[k], used = new Set(), cs = GC.subjects.filter(s => s.id !== 'ga' && GC.content[s.id]), ga = allOf('ga'), real = ga.filter(q => q.d !== 'easy');
+  const gaQ = ga.length ? [...pick(real.filter(q => q.m === 1), K.ga[0], used), ...pick(real.filter(q => q.m === 2), K.ga[1], used)] : [];
+  const part = m => { const n = m === 1 ? K.cs[0] + (ga.length ? 0 : K.ga[0]) : K.cs[1] + (ga.length ? 0 : K.ga[1]), want = share(n, cs.map(s => s.avg)), amount = share(n, MIX.map(x => x[1])), need = Object.fromEntries(MIX.map(([t], i) => [t, amount[i]]));
+    const L = GC.shuffle(cs.flatMap((s, i) => Array(want[i]).fill(allOf(s.id).filter(q => q.m === m)))).map(pool => place(pool, need, used)).filter(Boolean);
+    while (L.length < n) { const q = place(cs.flatMap(s => allOf(s.id)).filter(q => q.m === m), need, used); if (!q) break; L.push(q); } return GC.shuffle(L); };
   return [...gaQ, ...part(1), ...part(2)].map(q => q.id); };
 
 /* ---- the hall ---- */

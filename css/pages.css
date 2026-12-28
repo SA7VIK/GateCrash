@@ -296,7 +296,7 @@ html[data-theme=dark] .qsets [aria-selected=true]{color:#14284B}
 .why{font:400 19.5px/1.6 var(--read);max-width:68ch}
 .why p{margin:0 0 .8em}.why ul,.why ol{margin:0 0 .8em;padding-left:1.25em}.why li{margin:.35em 0;padding-left:.2em}.why>:last-child{margin-bottom:0}.why b{font-weight:700}.why table{font-size:18px}
 .why sup,.why sub,.an-opts sup,.an-opts sub{line-height:0;font-size:.74em}
-.an-why{margin-top:26px}.an-why h3{font-size:23px;margin-bottom:8px;color:var(--ink)}
+.an-why{margin-top:26px}.an-why h3{font-size:23px;margin-bottom:8px;color:var(--ink)}.an-why .an-then{margin-top:16px}
 .res .an-why{margin-top:10px}.ok .res .an-why h3,.no .res .an-why h3{color:var(--ink)}
 .an-opts{list-style:none;padding:0;margin:20px 0 0;max-width:760px;font-family:var(--read)}
 .an-opts li{padding:13px 0 13px 24px;border-top:1px solid var(--faint)}

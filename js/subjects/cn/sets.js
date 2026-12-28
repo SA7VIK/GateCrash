@@ -33,9 +33,7 @@ topic('cn-web').worked.push({ q: 'Asha writes a mail in her mail program, and Ra
   steps: ['From Asha’s program to her server: pushed with SMTP.', 'From her server to Ravi’s server: pushed with SMTP again.', 'Ravi’s phone keeps the mail on the server, so it pulls with IMAP.'], ans: 'SMTP, SMTP, IMAP. Had Ravi used web mail, the last step would be HTTP.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'cn-layer': [
   [q('ly-m1', 'mcq', 1, 'easy', 'A router gets an Ethernet frame and sends the packet inside on to the next link. Which header does it throw away and write anew?', ['The Ethernet (link) header', 'The TCP header', 'The IP header, completely', 'No header at all'], 0, 'A router takes the packet out of the frame and puts it into a new frame for the next link. It only changes a few IP fields, such as TTL and checksum. It never looks at TCP.'),
    q('ly-m2', 'nat', 2, 'hard', 'A full TCP segment carries 1460 bytes of data. TCP adds 20 bytes, IP 20 and Ethernet 18. What percent of the bytes in the frame is data? (two decimals)', 0, 96.18, '1460 + 20 + 20 + 18 = 1518 bytes. 1460 ÷ 1518 ≈ 96.18%.', undefined, 0.01),
@@ -125,6 +123,5 @@ const SETS = {
    q('we-g2', 'nat', 2, 'hard', '<p>A page has one HTML file and 10 small images on the same server. The browser opens one persistent connection with pipelining. The RTT is 30 ms. The address is already known, and sending times can be ignored.</p><p>How many ms until everything has arrived?</p>', 0, 90, '1 RTT to open the connection, 1 RTT for the HTML, and 1 RTT for all 10 images at once: 3 × 30 = 90 ms.'),
    q('we-g3', 'nat', 1, 'hard', '<p>A UDP time server answers 5 clients at the same moment.</p><p>How many sockets does it need for this?</p>', 0, 1, 'UDP has no connections. One socket receives every question and answers each sender. A TCP server would need a listening socket plus one per client.'),
    q('we-g4', 'msq', 2, 'hard', '<p>A firewall must let through every protocol that uses TCP, and block the others.</p><p>Which of these must it let through? Choose all that apply.</p>', ['SMTP', 'A normal DNS lookup', 'FTP', 'DHCP'], [0, 2], 'SMTP and FTP run over TCP. A normal DNS lookup and DHCP use UDP.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

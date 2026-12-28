@@ -55,9 +55,7 @@ topic('os-disk').worked.push({ q: 'A disk has 8 surfaces, 2048 cylinders, 128 se
   ans: '1 GB, 21 bits, and sector number 5521.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'os-proc': [
   [q('pr-m1', 'mcq', 1, 'easy', 'A child process has called <code>exit()</code>. Its parent is still running and has not called <code>wait()</code>. What is the child now?', ['An orphan', 'A zombie', 'A waiting process', 'A ready process'], 1, 'It has ended, but its entry in the process table stays until the parent collects the exit status with wait(). Dead but still listed: a zombie.'),
    q('pr-m2', 'nat', 2, 'hard', `How many lines does this program print?${code('for (i = 0; i < 3; i++) {\n    fork();\n    printf("x\\n");\n}')}`, 0, 14, 'In each round the number of processes doubles, and then all of them print. Round 0: 2 lines. Round 1: 4. Round 2: 8. 2 + 4 + 8 = 14.'),
@@ -137,6 +135,5 @@ const SETS = {
    q('fi-g2', 'nat', 2, 'hard', '<p>A camera writes to a 2 GB card with a FAT. Blocks are 4 KB. The table has one entry per block, and each entry uses the fewest whole bytes that can hold any block number.</p><p>How many KB does the FAT take?</p>', 0, 1536, '2³¹ ÷ 2¹² = 2¹⁹ blocks, so a block number needs 19 bits, which is 3 bytes. 2¹⁹ × 3 bytes = 1.5 MB = 1536 KB.'),
    q('fi-g3', 'nat', 2, 'hard', '<p>A Unix-like i-node has 12 direct pointers and one single, one double and one triple indirect pointer. Blocks are 1 KB and pointers 4 bytes. Only the i-node is in memory.</p><p>A video player jumps to byte 70 000 000 of a film. How many disk blocks must be read to get that byte?</p>', 0, 4, 'A block holds 256 pointers. Direct, single and double together cover 12 + 256 + 65 536 = 65 804 blocks, about 67.4 million bytes. Byte 70 000 000 is in block 68 359, beyond that, so it is in the triple part: 3 index blocks and then the data block.'),
    q('fi-g4', 'nat', 2, 'hard', '<p>On a Unix system a user creates file a and then runs, in order: ln a b (a hard link), ln -s a c (a soft link), ln b d (another hard link), and rm a.</p><p>What is the link count in the i-node of the file now?</p>', 0, 2, 'Only hard links count. a gives 1, b makes 2, the soft link c changes nothing, d makes 3, and removing a leaves 2 (b and d). The soft link c now points at nothing.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

@@ -17,9 +17,7 @@ topic('em-sys').worked.push({ q: `Are the arrows (1, 2, 1), (2, 1, 0) and (4, 5,
   steps: [`Put the arrows into a matrix as rows. As columns would give the same determinant.`, `${mx([[1, 2, 1], [2, 1, 0], [4, 5, 2]], 1)} = 1 · (2 − 0) − 2 · (4 − 0) + 1 · (10 − 4) = 2 − 8 + 6 = 0.`, 'So they are dependent. Indeed 2 · (1, 2, 1) + (2, 1, 0) = (4, 5, 2).', 'The first two point in different directions, so the rank is 2.'], ans: 'Dependent. Their span is a plane: dimension 2.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'em-mat': [
   [q('ma-m1', 'nat', 1, 'easy', `What is ${mx([[2, 0, 1], [1, 3, 2], [1, 1, 3]], 1)}?`, 0, 12, 'Along the first row: 2 · (9 − 2) − 0 + 1 · (1 − 3) = 14 − 2 = 12. The zero saves one small determinant.'),
    q('ma-m2', 'nat', 2, 'hard', `A is a 3 × 3 matrix with det A = 9. What is det(3${up('A', '−1')})?`, 0, 3, `det ${up('A', '−1')} = 1/9. Multiplying a 3 × 3 matrix by 3 multiplies the determinant by 3³ = 27. 27 / 9 = 3.`),
@@ -109,6 +107,5 @@ const SETS = {
    q('ds-g2', 'nat', 1, 'easy', '<p>The heights of students are normal with the mean 170 cm and the standard deviation 10 cm.</p><p>About what percent are taller than 190 cm?</p>', 0, 2.5, '190 is 2 σ above the middle. 95% lie within 2 σ, so 5% outside, half of it on the top: 2.5%.', undefined, 0.1),
    q('ds-g3', 'nat', 2, 'hard', '<p>Lamps last an exponential time with the mean 1000 hours. A lamp has already burned for 500 hours.</p><p>What is the chance that it burns another 1000 hours? (two decimals)</p>', 0, 0.37, 'The exponential has no memory: the 500 hours do not count. P(another 1000) = e⁻¹ ≈ 0.37.', undefined, 0.01),
    q('ds-g4', 'nat', 2, 'hard', '<p>A box holds 10 chips. Each one is faulty with the chance 0.1, independently. The box is accepted if at most one chip is faulty.</p><p>What is the chance that it is accepted? (two decimals)</p>', 0, 0.74, 'Binomial: 0.9¹⁰ + 10 · 0.1 · 0.9⁹ ≈ 0.349 + 0.387 = 0.74.', undefined, 0.01)],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

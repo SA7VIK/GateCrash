@@ -17,7 +17,7 @@ GC.answerView = (q, v, gave) => { const P = GC.qParts();
     const f = right ? flag('good', mine ? 'Right, and you chose it' : q.t === 'msq' && M.length ? 'Right, but you left it out' : 'Right answer') : mine ? flag('bad', 'You chose this') : '';
     return `<li class="${c}">${f}<p class="an-t"><span class="an-l">${'ABCDEFGH'[i]}</span><span>${P.rich(o)}</span></p>${GC.withWhy(q, () => GC.notes[q.id]?.[i] ? `<p class="an-r">${GC.notes[q.id][i]}</p>` : '')}</li>`; }).join('')}</ol>`; };
 /* vote: also ask whether the explanation helped, so vague ones come to light (js/feedback.js) */
-GC.whyView = (q, vote, more = '') => `<div class="an-why"><h3>How to work it out</h3><div class="why">${q.e}</div>${more}${vote ? GC.fbBar('why:' + q.id, 'explanation') : ''}</div>`;
+GC.whyView = (q, vote, more = '') => `<div class="an-why">${q.d === 'formal' ? GC.withWhy(q, () => `<h3>In plain words</h3><div class="why">${q.p}</div><h3 class="an-then">How to work it out</h3><div class="why">${q.e}</div>`, 'The solution is on its way. It needs the internet once.') : `<h3>How to work it out</h3><div class="why">${q.e}</div>`}${more}${vote ? GC.fbBar('why:' + q.id, 'explanation') : ''}</div>`;
 /* a lucky right answer is not a known one: one press sends it to the mistake book, so it comes back */
 GC.guessBtn = q => S().miss[q.id] ? '' : `<button class="btn ghost an-guess" type="button" data-guess="${q.id}" data-w="g">I guessed it</button>`;
 /* a question left blank in an exam, for the same book */
@@ -25,7 +25,7 @@ GC.keepBtn = q => S().miss[q.id] ? '' : `<button class="btn ghost an-guess" type
 addEventListener('click', e => { const b = e.target.closest('[data-guess]'); if (!b) return; GC.missAdd(b.dataset.guess, b.dataset.w); GC.save(); GC.sfx('tap');
   const p = document.createElement('p'); p.className = 'an-guessed'; p.setAttribute('role', 'status'); p.tabIndex = -1; p.innerHTML = 'It is in your <a href="#mistakes">mistake book</a> now, and comes back tomorrow.'; b.replaceWith(p); p.focus({ preventScroll: true }); });
 /* the question itself with its answer, for practice */
-GC.qMarked = (q, v, gave) => { const P = GC.qParts(); return `<div class="q-meta"><span class="tag ${q.d}">${q.d === 'pyq' ? q.y : P.level[q.d]}</span><span>${P.kind[q.t]}</span><span>${many(q.m, 'mark')}</span></div><div class="q">${q.q}</div>${GC.answerView(q, v, gave)}`; };
+GC.qMarked = (q, v, gave) => { const P = GC.qParts(); return `<div class="q-meta"><span class="tag ${q.d}">${q.d === 'pyq' ? q.y : P.level[q.d]}</span>${q.d === 'pyq' ? '<span>in simpler words</span>' : ''}<span>${P.kind[q.t]}</span><span>${many(q.m, 'mark')}</span></div><div class="q">${q.q}</div>${GC.answerView(q, v, gave)}`; };
 /* wide screens: the options keep their size after an answer, so the reasons stand here, in the side */
 GC.reasons = (q, v) => q.t === 'nat' ? '' : GC.withWhy(q, () => { const N = GC.notes[q.id]; if (!N?.some(Boolean)) return ''; const A = [].concat(q.a), M = v == null ? [] : [].concat(v);
   return `<div class="qz-why"><h3>Option by option</h3><ul>${N.map((n, i) => n ? `<li class="${A.includes(i) ? 'good' : M.includes(i) ? 'bad' : ''}"><b class="lt">${'ABCDEFGH'[i]}</b><span>${n}</span></li>` : '').join('')}</ul></div>`; });
@@ -61,7 +61,7 @@ GC.reviewPart = (el, t) => { const rows = rowsOf(t), bad = rows.filter(r => !r.o
     $('.an-tabs', el).innerHTML = sets.map(([id, name, x]) => `<button type="button" data-set="${id}" aria-pressed="${id === on}">${name} <b>${x.length}</b></button>`).join('');
     $('.an-list', el).innerHTML = L.map(x => `<li><button type="button" class="${st(x)}" data-n="${x.n}" ${x === cur ? 'aria-current="true"' : ''} aria-label="Question ${x.n}, ${word[st(x)]}"><b>${x.n}</b><span>${esc(x.w?.t?.name || x.w?.s.short || '')}</span>${trial ? '' : `<i>${x.m > 0 ? '+' : ''}${neat(x.m)}</i>`}</button></li>`).join('');
     $('.an-q', el).innerHTML = `<header class="an-head"><h2>Question ${r.n}</h2><p class="an-verdict ${st(r)}">${r.v == null ? 'Left blank' : r.ok ? 'Right' : 'Wrong'}${trial ? '' : `, ${r.m > 0 ? '+' : ''}${neat(r.m)} of ${many(q.m, 'mark')}`}${r.s ? `<span>${GC.mmss(r.s)}</span>` : ''}</p></header>
-      <p class="an-from">${q.d === 'pyq' ? `${q.y}. ` : ''}${P.kind[q.t]}. ${home ? esc(home.t ? home.t.name + ', ' + home.s.name : home.s.name) : ''}</p>
+      <p class="an-from">${q.d === 'pyq' ? `${q.y}, in simpler words. ` : ''}${P.kind[q.t]}. ${home ? esc(home.t ? home.t.name + ', ' + home.s.name : home.s.name) : ''}</p>
       <div class="q">${q.q}</div>${GC.answerView(q, r.v)}${GC.whyView(q, true)}
       ${(r.ok || r.v == null) && !S().miss[q.id] || home && home.t && !r.ok ? `<div class="row an-more">${r.ok ? GC.guessBtn(q) : r.v == null ? GC.keepBtn(q) : ''}${home && home.t && !r.ok ? `<a class="an-lesson" href="#${home.t.id}">Read the lesson: ${esc(home.t.name)}</a>` : ''}</div>` : ''}<div class="row an-next">${nx ? `<button class="btn" type="button" data-n="${nx.n}">${on === 'fix' ? 'Next one to fix' : 'Next question'}${GC.key('Enter')}</button>` : '<a class="btn" href="#history">See all my exams</a>'}${pv ? `<button class="btn ghost" type="button" data-n="${pv.n}">Previous</button>` : ''}</div>`; };
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return;

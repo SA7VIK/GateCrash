@@ -39,9 +39,7 @@ topic('db-txn').worked.push({ q: 'T1 = r1(A) w1(A) r1(B) w1(B) and T2 = r2(B) w2
   steps: ['All mixes: 6! ÷ (4! × 2!) = 15.', 'Only B is shared, so the conflicts are between r1(B), w1(B) and both steps of T2.', 'Like T1 → T2: both steps of T2 after w1(B). That is only the serial order: 1 mix.', 'Like T2 → T1: both steps of T2 before r1(B). They may mix freely with r1(A) and w1(A): 4! ÷ (2! × 2!) = 6 mixes.'], ans: '1 + 6 = 7 of the 15 mixes.' });
 
 /* ------------------------------------------------------------------ question sets */
-const S2 = { h: 'Set 2', sub: 'More practice', note: 'New kinds of questions on the same ideas. They do not change whether the topic is cleared, but each right answer earns XP and a wrong one goes to your mistake book.' };
-const S3 = { h: 'Set 3', sub: 'GATE-style stories', note: 'Longer questions, the way GATE writes them: a small story, and you must first see which idea it is really about. Read slowly and find what is being asked.' };
-const SETS = {
+GC.sets({
 'db-er': [
   [q('er-m1', 'nat', 2, 'hard', 'A and B are joined 1 : 1, and every A must take part. B and C are joined N : M. C has a multivalued attribute. All other attributes are simple. How many tables do you need at least, without empty boxes (NULL)?', 0, 5, 'A carries the key of B, because every A has exactly one B: no table for that connection. B and C are two more. N : M needs its own table, and so does the multivalued attribute. A, B, C, BC and the attribute table: 5.'),
    q('er-m2', 'mcq', 1, 'easy', 'Each employee has at most one manager, who is also an employee. How do you store this with the fewest tables?', ['A column manager in Employee that is a foreign key into Employee itself', 'A new table Manages(employee, manager)', 'A second table Manager with a copy of every manager', 'It cannot be stored with a foreign key'], 0, 'This is a 1 : N connection of Employee with itself. The N-side gets the key of the 1-side, here in the same table. A foreign key may point into its own table.'),
@@ -131,6 +129,5 @@ const SETS = {
    q('tx-g2', 'mcq', 1, 'easy', '<p>A transaction runs: lock-S(A), read(A), lock-X(B), write(B), unlock(A), lock-X(C), write(C), unlock(B), unlock(C).</p><p>Which step first breaks two-phase locking?</p>', ['lock-X(B)', 'unlock(A)', 'lock-X(C)', 'unlock(C)'], 2, 'After the first unlock, the shrinking phase has begun, and no new lock may be taken. lock-X(C) comes after unlock(A). Taking C before unlocking A would fix it.'),
    q('tx-g3', 'nat', 2, 'hard', '<p>A bank log, with old and new values: T1 start; T1: A from 100 to 80; T2 start; T2: B from 50 to 70; T1 commit; T2: A from 80 to 60. Then the power fails. Recovery redoes the committed and undoes the rest.</p><p>What is A after recovery?</p>', 0, 80, 'Redo T1: A = 80. Undo T2, going backwards: A gets its old value 80, and B gets 50. A = 80.'),
    q('tx-g4', 'mcq', 2, 'hard', '<p>Timestamp ordering with TS(T1) = 1 and TS(T2) = 2. The steps come as r1(x), w2(x), w1(x).</p><p>What happens at w1(x) under Thomas\' write rule?</p>', ['T1 goes on, and its write of x is simply skipped', 'T1 is rolled back', 'T2 is rolled back', 'Both writes are kept, T2\'s first'], 0, 'RTS(x) = 1, so no younger transaction read x. Only WTS(x) = 2 is newer. T1\'s write would be overwritten by T2 in the stamp order anyway, so it is skipped. Plain timestamp ordering would roll T1 back.')],
-] };
-for (const [id, [m, g]] of Object.entries(SETS)) topic(id).sets = [{ ...S2, qs: m }, { ...S3, qs: g }];
+] });
 }

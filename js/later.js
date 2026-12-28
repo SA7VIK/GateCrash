@@ -21,10 +21,10 @@ GC.start = (id, list, name, el, ...more) => { const go = () => GC[list][name](el
         b.onclick = () => { if (here.has(id + 'puzzles')) return location.reload(); el.innerHTML = ''; get(); }; el.append(b); }); }; get(); };
 
 /* the reasons for the options of a question. Real papers bring none */
-const home = q => q.t === 'nat' ? null : GC.qHome(q.id)?.s.id, waits = [];
+const home = q => q.t === 'nat' && q.d !== 'formal' ? null : GC.qHome(q.id)?.s.id, waits = [];
 GC.whyHere = q => { const id = home(q); return !id || here.has(id + 'why'); };
 GC.bringWhy = qs => Promise.all([...new Set(qs.map(home))].filter(Boolean).map(id => GC.bring(id, 'why')));
-/* words that need the reasons: written now, or a mark that turns into them as soon as they are here */
-GC.withWhy = (q, words) => { if (GC.whyHere(q)) return words(); const n = waits.push(words) - 1;
-  GC.bringWhy([q]).then(() => { document.querySelectorAll(`[data-wait="${n}"]`).forEach(e => { e.outerHTML = waits[n](); }); waits[n] = null; }, () => {}); return `<i hidden data-wait="${n}"></i>`; };
+/* words that need the reasons: written now, or a mark that turns into them as soon as they are here. wait = what to say until then */
+GC.withWhy = (q, words, wait) => { if (GC.whyHere(q)) return words(); const n = waits.push(words) - 1;
+  GC.bringWhy([q]).then(() => { document.querySelectorAll(`[data-wait="${n}"]`).forEach(e => { e.outerHTML = waits[n](); }); waits[n] = null; }, () => {}); return wait ? `<p class="why" data-wait="${n}">${wait}</p>` : `<i hidden data-wait="${n}"></i>`; };
 }
