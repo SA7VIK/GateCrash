@@ -10,7 +10,7 @@ module.exports = (sub, load = require('./load.cjs')) => {
   const argued = s => s.split(' ').forEach(id => { seen.add(id); if (!Q[id]) out.push('BAD ' + id + ' no such question'); });
   const plain = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   const rows = id => [...Q[id].q.matchAll(/<tr>(.*?)<\/tr>/g)].map(m => [...m[1].matchAll(/<t[hd]>(.*?)<\/t[hd]>/g)].map(x => plain(x[1])));
-  const done = () => { const all = Object.keys(Q), left = all.filter(id => !seen.has(id)); for (const id of all) { const q = Q[id]; if (!q.e || !q.p || q.t !== 'nat' && (GC.notes[q.id] || []).length !== 4) out.push('BAD ' + id + ' has no full solution'); if (/undefined|NaN|\[object/.test(J(q))) out.push('BAD ' + id + ' broken text'); }
+  const done = () => { const all = Object.keys(Q), left = all.filter(id => !seen.has(id)); for (const id of all) { const q = Q[id]; if (!q.e || !q.p || q.t !== 'nat' && (GC.notes[q.id] || []).length !== 4) out.push('BAD ' + id + ' has no full solution'); if (/undefined|\[object|:null/.test(J(q))) out.push('BAD ' + id + ' broken text'); }
     if (left.length) out.push('BAD not checked: ' + left.join(' ')); console.log(out.filter(x => process.argv.includes('all') || x.startsWith('BAD')).join('\n')); console.log(sub, all.length, 'exam-level questions, bad:', out.filter(x => x.startsWith('BAD')).length); };
   return { Q, ok, is, opts, argued, plain, rows, done };
 };
