@@ -92,6 +92,29 @@ const openViewer = async (host, p, onReady) => { host.innerHTML = '<p class="px-
   viewer = { host, map, go: i => { const m = map[i]; if (!m) return; const box = pages.find(b => +b.dataset.n === m.page); if (!box) return; host.scrollTo({ top: box.offsetTop + m.y * (box.clientHeight / box.dataset.h) - 20, behavior: GC.calm ? 'auto' : 'smooth' }); }, close: () => io.disconnect() };
   onReady && onReady(viewer); return viewer; };
 
+/* ---------- the original of a question that stands in simpler words in a lesson ----------
+   Cut out of the student's own copy of the paper. A paper that is not there yet can be opened right here, once. */
+let FROM; const origin = id => { if (!FROM) { FROM = {}; for (const p of GC.pyqs) for (const x of (p.from || '').split(' ').filter(Boolean)) { const [q, n] = x.split(':'); FROM[q] = { p, i: n - 1 }; } } return FROM[id]; };
+/* what stands beside the year of a previous-year question */
+GC.pyqNote = q => origin(q.id) ? `<button type="button" class="linky px-see" data-original="${q.id}">See the original wording</button>` : '<span>in simpler words</span>';
+/* the paper names its institute and its session on every page: a file of another year or session is refused */
+const fits = async (doc, p) => { let t = ''; for (let n = 1; n <= Math.min(4, doc.numPages); n++) t += (await (await doc.getPage(n)).getTextContent()).items.map(x => x.str).join('') + ' '; const org = /Organi[sz]ing\s*Institute\s*:?\s*(.{0,24})/i.exec(t)?.[1].replace(/\s/g, ''), set = /CS\s*-?\s*([12])\b/.exec(t)?.[1];
+  return !(org && !org.includes(p.org.replace(/\s/g, ''))) && !(set && /-\d$/.test(p.id) && set !== p.id.slice(-1)); };
+const EDGE = /Page\s*\d+\s*of|Organi[sz]ing\s*Institute|Computer Science and Information|^\s*GATE\s*20\d\d/i;
+const cut = async (host, p, i) => { const blob = await get(fileKey(p)), L = await pdfjs(), doc = await L.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise; let map = await get('map:' + p.id).catch(() => null); if (!map) { map = await mapQuestions(doc, p); put('map:' + p.id, map); }
+  const a = map[i], b = map.slice(i + 1).find(Boolean); if (!a) throw new Error('not found'); host.replaceChildren(); const wide = host.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
+  for (let n = a.page; n <= Math.min(doc.numPages, b ? b.page : a.page); n++) { const pg = await doc.getPage(n), base = pg.getViewport({ scale: 1 }), words = (await pg.getTextContent()).items.filter(x => x.str?.trim()).map(x => ({ s: x.str, y: base.height - x.transform[5] })); let top = n === a.page ? Math.max(0, a.y) : 0, low = b && n === b.page ? b.y : base.height;
+    /* the foot of the page, and on a further page also its head, do not belong to the question */
+    low = Math.min(low, ...words.filter(x => x.y > base.height * .8 && EDGE.test(x.s)).map(x => x.y - 24)); if (n > a.page) { const mine = words.filter(x => x.y < low - 4 && !EDGE.test(x.s) && x.y > 70); if (!mine.length) continue; top = Math.min(...mine.map(x => x.y)) - 22; } if (low - top < 16) continue;
+    const vp = pg.getViewport({ scale: wide / base.width * dpr }), k = vp.width / base.width, all = document.createElement('canvas'), c = document.createElement('canvas'); all.width = vp.width; all.height = vp.height; await pg.render({ canvasContext: all.getContext('2d'), viewport: vp }).promise;
+    c.width = vp.width; c.height = Math.round((low - top) * k); c.getContext('2d').drawImage(all, 0, -Math.round(top * k)); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Question ${i + 1} in the official paper`); host.append(c); } };
+const showOriginal = async id => { const { p, i } = origin(id), have = await get(fileKey(p)).catch(() => null), d = GC.dialog(`<div class="px-orig"><h2>${esc(p.name).replace('-', '\u2011')}, question ${i + 1}</h2><div class="px-cut">${have ? '<p>Opening the paper…</p>' : `<p>The original stands in the official paper. You need the file only once: it stays in this browser and is not uploaded.</p><ol><li><a href="${p.qp}" target="_blank" rel="noopener" download>Download ${esc(p.name)}</a> from the GATE site (a free PDF).</li><li><label class="btn sm px-file">Choose the PDF<input type="file" accept="application/pdf,.pdf" hidden></label></li></ol><p class="px-msg" role="status"></p>`}</div><p class="small px-hint" ${have ? '' : 'hidden'}>The options may stand in another order than here.</p></div>`), box = $('.px-cut', d);
+  const draw = () => cut(box, p, i).then(() => { $('.px-hint', d).hidden = false; }, () => { box.innerHTML = `<p>The question could not be shown. Check your connection, or <a href="#pyq-${p.id}">look at the whole paper</a>.</p>`; });
+  if (have) return draw();
+  $('input[type=file]', d).onchange = async e => { const f = e.target.files[0], msg = $('.px-msg', d); if (!f) return; msg.textContent = 'Reading the paper…'; try { const L = await pdfjs(), doc = await L.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, map = await mapQuestions(doc, p);
+    if (map.filter(Boolean).length < 40 || !await fits(doc, p)) { msg.textContent = `This is not ${p.name}. Choose the file from the link above.`; return; } await put(fileKey(p), f); await put('map:' + p.id, map); GC.sfx('ok'); draw(); } catch { msg.textContent = 'That file could not be opened. Check your connection and try again.'; } }; };
+addEventListener('click', e => { const b = e.target.closest('[data-original]'); if (!b) return; e.preventDefault(); e.stopPropagation(); GC.sfx('tap'); showOriginal(b.dataset.original); }, true);
+
 /* ---------- the exam ---------- */
 let tick;
 const exam = async app => { const R = S().pyqRun; if (!R) { location.hash = 'pyq'; return; } const p = byId(R.id), Q = parse(p), wide = () => innerWidth >= 1000;
