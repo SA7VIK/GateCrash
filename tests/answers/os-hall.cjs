@@ -8,7 +8,7 @@ const explore = (init, P, see) => { const seen = new Set(), st = [[init, P.map((
 // processes
 is('proc-x1', sum(procs((f, p) => { if (f() === 0) { f(); p('A'); } else if (f() || f()) p('B'); p('C'); }).map(x => x.own.length)));
 is('proc-x2', sum(procs((f, p) => { p('A'); f(); p('B'); f(); p('C'); }).map(x => x.all.length)));
-{ const S = Array.from({ length: 16 }, (_, b) => ({ b, run: Math.min(4, 15 - b), ready: Math.max(0, 11 - b) })); opts('proc-x3', [S.some(s => s.run === 0), Math.max(...S.map(s => s.ready)) === 11, S[9].ready === 2, S.every(s => s.run >= 4)]); }
+{ const S = Array.from({ length: 16 }, (_, b) => ({ b, run: Math.min(4, 15 - b), ready: Math.max(0, 11 - b) })); opts('proc-x3', [S.some(s => s.run === 0), Math.max(...S.map(s => s.ready)) === 11, S[9].ready === 2, S.every(s => 15 - s.b < 4 || s.run === 4)]); }
 { let t = 0; const back = [], q = [0, 1, 2]; let end = 0; const free = i => { t = Math.max(t, 0) + 4; back.push(t + 6); }; q.forEach(free); back.forEach(b => { t = Math.max(t, b) + 2; end = t; }); is('proc-x4', 3 * 12 - end); }
 { const out = new Set(), W = c => s => (s.o += c, s.n++, s); explore({ o: '', n: 0 }, [[W('0')], [W('1')], [s => s.n < 2 ? null : (s.o += 'P', s)]], (s, pc) => { if (pc.every(x => x === 1)) out.add(s.o); }); is('proc-x5', Q['proc-x5'].o.map((o, i) => out.has(o) ? i : -1).filter(i => i >= 0)); }
 argued('proc-x6 proc-x7');
