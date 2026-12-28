@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const WHY = { dc: 'hard to follow', dm: 'something is wrong', dl: 'too long', ds: 'too easy' };
+const WHY = { dc: 'hard to follow', dm: 'something is wrong', dt: 'too short', dl: 'too long', ds: 'too easy' };
 
 /* names for each item, read from the site's own content files */
 export const names = () => {

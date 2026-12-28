@@ -263,13 +263,13 @@ html[data-theme=dark] .today .pl-list li.next+li{background:none}
 
 /* ---- feedback: did this help? ---- */
 .fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 0;font-size:15px}
-.fb-q{font-weight:600;opacity:.8;margin-right:4px}
+.fb-q{font-weight:600;opacity:.8;margin-right:2px}.fb-two{display:flex;gap:8px}.fb,.fb button{scroll-margin-block:70px 100px}.fb-ok{display:flex;align-items:center;gap:7px;margin:0;font-weight:600;color:#0B5F44}.fb-ok svg{flex:none}.fb .linky{min-height:40px;font-size:15px}html[data-theme=dark] .fb-ok{color:#8BE3B8}
 .fb-b{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:0;border-radius:999px;background:#14284b0f;color:inherit;font:600 15px var(--body);cursor:pointer}
 .fb-b:hover{background:#14284b1c}
 .fb-b[aria-pressed=true][data-v=u]{background:#D6F0E4;color:#0B5F44}
 .fb-b[aria-pressed=true][data-v=d]{background:#FBE0D8;color:#9A2A12}
 .fb-b:focus-visible,.fb .chip:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
-.fb-why{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.fb-why{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}.fb-why p{flex-basis:100%;margin:2px 0 2px;font:600 15px/1.35 var(--body)}
 .fb-why .chip{min-height:36px;font-size:14px}
 .fb-why .chip[aria-pressed=true]{background:var(--ink);color:#fff}
 html[data-theme=dark] .fb-b{background:#ffffff14}
@@ -295,9 +295,11 @@ html[data-theme=dark] .qsets [aria-selected=true]{color:#14284B}
 :root{--read:"Source Sans 3",Mukta,"Segoe UI",sans-serif;--good:#12805C;--goodbg:#E6F5EC;--bad:#B3260F;--badbg:#FDEBE6;--faint:#14284b24;--mut:#4A5B7A}
 .why{font:400 19.5px/1.6 var(--read);max-width:68ch}
 .why p{margin:0 0 .8em}.why ul,.why ol{margin:0 0 .8em;padding-left:1.25em}.why li{margin:.35em 0;padding-left:.2em}.why>:last-child{margin-bottom:0}.why b{font-weight:700}.why table{font-size:18px}
+.wk-fig{margin:2px 0 14px}.wk-fig svg{display:block;width:100%;max-width:440px;height:auto}.why .hp-steps.wk{margin:0;padding:0;gap:11px}.why .wk li{display:block;margin:0;padding:1px 0 0 40px}.why .wk li::before{top:0;width:28px;height:28px;font-size:15.5px}.why .wk li:not(:last-child)::after{left:12px;top:15px;bottom:-15px;width:4px}.why .wk table{margin:7px 0 2px;font-size:.92em}.why .wk pre{margin:6px 0}
+.why .wk-keep{margin:15px 0 0;padding:9px 13px 10px;border-radius:10px;background:#FFF3CC;color:#14284B}html[data-theme=dark] .why .wk-keep{background:#4A3B12;color:#FFF3DC}
 .why sup,.why sub,.an-opts sup,.an-opts sub{line-height:0;font-size:.74em}
 .an-why{margin-top:26px}.an-why h3{font-size:23px;margin-bottom:8px;color:var(--ink)}.an-why .an-then{margin-top:16px}
-.res .an-why{margin-top:10px}.ok .res .an-why h3,.no .res .an-why h3{color:var(--ink)}
+.res .an-why{margin-top:10px}.ok .res .an-why h3,.no .res .an-why h3,html[data-theme=dark] :is(.ok,.no) .res .an-why h3{color:var(--ink)}
 .an-opts{list-style:none;padding:0;margin:20px 0 0;max-width:760px;font-family:var(--read)}
 .an-opts li{padding:13px 0 13px 24px;border-top:1px solid var(--faint)}
 .an-opts li:last-child{border-bottom:1px solid var(--faint)}

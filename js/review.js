@@ -17,7 +17,7 @@ GC.answerView = (q, v, gave) => { const P = GC.qParts();
     const f = right ? flag('good', mine ? 'Right, and you chose it' : q.t === 'msq' && M.length ? 'Right, but you left it out' : 'Right answer') : mine ? flag('bad', 'You chose this') : '';
     return `<li class="${c}">${f}<p class="an-t"><span class="an-l">${'ABCDEFGH'[i]}</span><span>${P.rich(o)}</span></p>${GC.withWhy(q, () => GC.notes[q.id]?.[i] ? `<p class="an-r">${GC.notes[q.id][i]}</p>` : '')}</li>`; }).join('')}</ol>`; };
 /* vote: also ask whether the explanation helped, so vague ones come to light (js/feedback.js) */
-GC.whyView = (q, vote, more = '') => `<div class="an-why">${q.d === 'formal' ? GC.withWhy(q, () => `<h3>In plain words</h3><div class="why">${q.p}</div><h3 class="an-then">How to work it out</h3><div class="why">${q.e}</div>`, 'The solution is on its way. It needs the internet once.') : `<h3>How to work it out</h3><div class="why">${q.e}</div>`}${more}${vote ? GC.fbBar('why:' + q.id, 'explanation') : ''}</div>`;
+GC.whyView = (q, vote, more = '') => `<div class="an-why">${q.d === 'formal' ? GC.withWhy(q, () => `<h3>In plain words</h3><div class="why">${q.p}</div><h3 class="an-then">How to work it out</h3><div class="why">${q.e}</div>`, 'The solution is on its way. It needs the internet once.') : `<h3>How to work it out</h3>${GC.withWhy(q, () => `<div class="why">${GC.workView(q)}</div>`, q.e)}`}${more}${vote ? GC.fbBar('why:' + q.id, 'explanation') : ''}</div>`;
 /* a lucky right answer is not a known one: one press sends it to the mistake book, so it comes back */
 GC.guessBtn = q => S().miss[q.id] ? '' : `<button class="btn ghost an-guess" type="button" data-guess="${q.id}" data-w="g">I guessed it</button>`;
 /* a question left blank in an exam, for the same book */

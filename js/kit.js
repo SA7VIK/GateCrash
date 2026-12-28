@@ -23,5 +23,8 @@ GC.sets = SETS => { for (const [id, L] of Object.entries(SETS)) topic(id).sets =
 /* js/subjects/<id>/hall.js: { topic id: [[short id, type, marks, words, options or number, right options or tolerance], …] }.
    The solution comes later, with why.js: GC.solve({ question id: [how to work it out, the question in plain words, a reason for each option] }) */
 GC.hall = H => { for (const [id, L] of Object.entries(H)) topic(id).sets.push({ ...S3, qs: L.map(([k, t, m, q, o, a]) => ({ id: `${id}-${k}`, t, m, d: 'formal', q, ...(t === 'nat' ? { a: o, ...(a ? { tol: a } : {}) } : { o, a }) })) }); };
+/* a longer solution of a question outside set 3, in why.js: { question id: [[step, step, …], what to remember, a drawing or table] }. Until it is here, the short one (e) stands */
+GC.worked = {}; GC.work = A => Object.assign(GC.worked, A);
+GC.workView = q => { const w = GC.worked[q.id]; return w ? `${w[2] ? `<div class="wk-fig">${w[2]}</div>` : ''}<ol class="hp-steps wk">${w[0].map(s => `<li>${s}</li>`).join('')}</ol>${w[1] ? `<p class="wk-keep"><b>Remember:</b> ${w[1]}</p>` : ''}` : q.e; };
 GC.solve = A => { for (const [id, [e, p, w]] of Object.entries(A)) { const q = GC.qById(id); if (!q) continue; q.e = e; q.p = p; if (w) GC.notes[id] = w; } };
 }
