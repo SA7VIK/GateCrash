@@ -1,5 +1,5 @@
-/* Databases: pages that fill gaps found in a review, and two more question sets per topic.
-   Set 2 asks new kinds of questions on the same ideas. Set 3 is GATE-style: a story first, and the idea to use is only hinted.
+/* Databases: pages that fill gaps found in a review, and Set 2 of every topic, in simple words: new kinds of questions on the same ideas,
+   and small stories in which the idea to use is only hinted. Set 3, in exam wording, is in hall.js.
    Every answer was computed by a program: closures, keys and normal forms by brute force, the table test for lossless cuts,
    the SQL questions in a real database (with its NULL rules), and every mix of two transactions for the schedule questions. */
 {

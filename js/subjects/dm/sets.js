@@ -1,6 +1,6 @@
 /* Discrete Mathematics: a page for the one syllabus idea that had none (countable and uncountable sets),
-   and two more question sets per topic. Set 2 asks new kinds of questions on the same ideas.
-   Set 3 is GATE-style: a small story first, and the idea to use is only hinted.
+   and Set 2 of every topic, in simple words: new kinds of questions
+   on the same ideas, and small stories in which the idea to use is only hinted. Set 3, in exam wording, is in hall.js.
    Every answer was computed by a program: truth tables, brute force over relations, orders, colourings and matchings, and counting. */
 {
 const { C, T, fig } = GC, { up, lo } = GC.dmKit;

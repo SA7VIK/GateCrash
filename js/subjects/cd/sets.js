@@ -1,5 +1,5 @@
-/* Compiler Design: pages that fill gaps found in a review, and two more question sets per topic.
-   Set 2 asks new kinds of questions on the same ideas. Set 3 is GATE-style: a story first, and the idea to use is only hinted.
+/* Compiler Design: pages that fill gaps found in a review, and Set 2 of every topic, in simple words: new kinds of questions on the same ideas,
+   and small stories in which the idea to use is only hinted. Set 3, in exam wording, is in hall.js.
    Every answer was computed by a program: a lexer, FIRST/FOLLOW and LL(1) tables, LR(0)/LR(1)/LALR automata,
    an SLR parser, DAG building, leaders, and liveness and reaching definitions. */
 {

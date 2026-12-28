@@ -1,6 +1,6 @@
 /* Computer Networks: pages for syllabus items that had none (framing, ARP/DHCP/ICMP, mail and FTP),
-   and two more question sets per topic. Set 2 asks new kinds of questions on the same ideas.
-   Set 3 is GATE-style: a small story first, and the idea to use is only hinted.
+   and Set 2 of every topic, in simple words: new kinds of questions
+   on the same ideas, and small stories in which the idea to use is only hinted. Set 3, in exam wording, is in hall.js.
    Every number was computed by a program: bit stuffing, CRC, Dijkstra, address blocks, window sizes and cwnd traces. */
 {
 const { C, T, fig, blk, arr } = GC;

@@ -4,7 +4,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 
 ## 1. What it has to do
 
-- Teach the whole GATE CSE syllabus: 12 subjects, 103 topics, 2,209 questions, 103 puzzles, 498 revision cards, mock tests and real papers.
+- Teach the whole GATE CSE syllabus: 12 subjects, 103 topics, 2,781 questions, 103 puzzles, 498 revision cards, mock tests and real papers.
 - Work on a phone and a laptop, by day and night, without internet once it was opened, and without an account.
 - Cost nothing to run, and be looked after by one person. That rules out a server of our own.
 
@@ -49,6 +49,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 | Decision | What it gives | What it costs |
 | --- | --- | --- |
 | Plain scripts, no build | Edit, push, done. Nothing to update or to break | Shared names, load order matters, no minifying |
+| Three kinds of question sets: simple words, more practice, exam wording | Learning needs simple words, but the exam has long, formal ones. Measured in two official papers: 43 to 47 words for a question, against 25 in ours, and 11 to 24 questions with several right options in a paper, against 4 or 5 in our old mock test | Every exam-level question needs a solution, a version in plain words and a check by a program |
 | Lessons and questions are loaded on the first visit, puzzles and reasons when a subject opens | Every page opens at once, search and XP know all questions | About 1.05 MB compressed before the first use, and a puzzle on a slow line can be a moment late |
 | The offline helper fetches the rest in the background | Everything works without internet, also what nobody has opened | The first visit still moves 1.3 MB in all, only not before the page is ready |
 | The whole progress as one JSON text | One write per save, merging in one place, no migrations | Each save sends all of it: 228 KB at the very most (every question answered, a year of daily use) |
@@ -66,7 +67,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 
 ## 6. Still weak
 
-1. **Weight of the first visit.** Measured on a slow phone line (1.6 Mbit/s) the map is ready after 6.4 s; before the puzzles and reasons were taken out it was 7.8 s. What is left is mostly lessons (480 KB) and question sets (160 KB). The search, the XP and the mock test need the questions, so the next step would be to split each lesson file into questions and pages.
+1. **Weight of the first visit.** Measured on a slow phone line (1.6 Mbit/s) the map is ready after 6.4 s; before the puzzles and reasons were taken out it was 7.8 s. What is left is mostly lessons (470 KB) and question sets (155 KB, and 77 KB in exam wording; their solutions come later, with the reasons). The search, the XP and the mock test need the questions, so the next step would be to split each lesson file into questions and pages.
 2. **Widths.** The styles ask for the window in 46 different ways, among them 620, 700, 900, 999, 1000, 1099 and 1100 px. Two would be enough for most of them. Worth doing file by file whenever a page is touched anyway.
 3. **`pages.css`** still holds the first form of pages that later files change again. New rules belong into the file of the page.
 4. **Two kinds of online copy.** `core.js` can still talk to Claude's own storage (`GC.initCloud`), from the time when the site ran there. It does nothing on GitHub Pages.

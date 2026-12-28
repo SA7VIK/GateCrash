@@ -22,7 +22,7 @@ const MIX = [['mcq', .39], ['msq', .305], ['nat', .305]];
 /* one question for a place in the paper: the kind that is still missing most, new ones first, and more often one in exam wording than a shorter one. No warm-ups */
 const place = (pool, need, used) => { const st = S(), free = pool.filter(q => q.d !== 'easy' && !used.has(q.id)); let L = free.filter(q => !st.q[q.id]); if (!L.length) L = free; if (!L.length) return null;
   const t = Object.keys(need).filter(t => L.some(q => q.t === t)).sort((a, b) => need[b] - need[a])[0]; L = L.filter(q => q.t === t); need[t]--;
-  const real = L.filter(q => q.d === 'formal'), rest = L.filter(q => q.d !== 'formal'), from = real.length && (!rest.length || Math.random() < .65) ? real : rest, q = from[Math.random() * from.length | 0]; used.add(q.id); return q; };
+  const real = L.filter(q => q.d === 'formal'), rest = L.filter(q => q.d !== 'formal'), from = real.length && (!rest.length || Math.random() < .8) ? real : rest, q = from[Math.random() * from.length | 0]; used.add(q.id); return q; };
 const build = k => { const K = KIND[k], used = new Set(), cs = GC.subjects.filter(s => s.id !== 'ga' && GC.content[s.id]), ga = allOf('ga'), real = ga.filter(q => q.d !== 'easy');
   const gaQ = ga.length ? [...pick(real.filter(q => q.m === 1), K.ga[0], used), ...pick(real.filter(q => q.m === 2), K.ga[1], used)] : [];
   const part = m => { const n = m === 1 ? K.cs[0] + (ga.length ? 0 : K.ga[0]) : K.cs[1] + (ga.length ? 0 : K.ga[1]), want = share(n, cs.map(s => s.avg)), amount = share(n, MIX.map(x => x[1])), need = Object.fromEntries(MIX.map(([t], i) => [t, amount[i]]));

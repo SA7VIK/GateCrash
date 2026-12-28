@@ -1,5 +1,5 @@
-/* Operating Systems: pages that fill gaps found in a review, and two more question sets per topic.
-   Set 2 asks new kinds of questions on the same ideas. Set 3 is GATE-style: a story first, and the idea to use is only hinted.
+/* Operating Systems: pages that fill gaps found in a review, and Set 2 of every topic, in simple words: new kinds of questions on the same ideas,
+   and small stories in which the idea to use is only hinted. Set 3, in exam wording, is in hall.js.
    Every answer was computed by a program: fork trees, every order of two racing processes, mailbox timelines,
    the banker's safety check, CPU schedulers with I/O, disk arm walks, page replacement and the file-system formulas. */
 {
