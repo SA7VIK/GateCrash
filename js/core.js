@@ -2,7 +2,7 @@
 window.GC = { subjects: [], content: {}, notes: {} };
 {
 const KEY = 'gatecrash.v1';
-const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, hp: {}, examLog: [], mocks: [], tries: [], fb: {}, chests: 0, bought: {}, wear: {}, mends: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, hp: {}, examLog: [], mocks: [], tries: [], fb: {}, chests: 0, bought: {}, wear: {}, mends: {}, jobs: {}, weak: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -91,7 +91,7 @@ addEventListener('visibilitychange', () => { if (document.hidden) { GC.save(); p
    Gives { held, book }: held = right, but the solution was seen today; book = what the mistake book made of it */
 GC.answer = (q, ok, o = {}) => {
   const n = GC.dayN(), seen = S.q[q.id], held = ok && !!seen && !seen.ok && seen.s === n; let book = null;
-  today().q++;
+  today().q++; GC.jobTried?.(q.id);
   if (!ok) { GC.missAdd(q.id); book = 'again'; } else if (S.miss[q.id]) book = GC.missTry(q.id, true, o.clue);
   else if (o.clue) S.miss[q.id] = { b: 1, d: n + GC.MREST[1], a: n, w: 'c' };
   if (held) { seen.n++; GC.save(); return { held, book }; }
@@ -103,7 +103,7 @@ GC.answer = (q, ok, o = {}) => {
    rows = [{ q, v, ok, secs }]; call it inside GC.earn, so all the XP comes in one message */
 GC.handIn = (s, rows) => rows.forEach(({ q, v, ok, secs }) => { const n = GC.dayN();
   if (v == null) { if (secs >= 20 && !s.miss[q.id]) GC.missAdd(q.id, 'l'); return; }
-  today().q++; if (!ok) GC.missAdd(q.id); else if (s.miss[q.id]) missStep(q.id);
+  today().q++; GC.jobTried?.(q.id); if (!ok) GC.missAdd(q.id); else if (s.miss[q.id]) missStep(q.id);
   const x = s.q[q.id]; if (!x) s.q[q.id] = { ok, first: ok, n: 1 }; else { x.n++; x.ok = x.ok || (ok && x.s !== n); }
   if (!ok) s.q[q.id].s = n; /* the marked paper shows every solution */ });
 
@@ -145,6 +145,9 @@ const merge = (a, b) => {
   o.fb = { ...b.fb, ...a.fb };
   /* the daily repair (js/repair.js) */
   o.mends = { ...b.mends, ...a.mends }; for (const [k, v] of Object.entries(b.mends || {})) o.mends[k] = Math.max(o.mends[k], v); { const f = [a.mend0, b.mend0].filter(x => x != null); if (f.length) o.mend0 = Math.min(...f); const l = Math.max(a.sailOn ?? -1, b.sailOn ?? -1); if (l >= 0) o.sailOn = l; if ((b.mend?.d ?? -1) > (a.mend?.d ?? -1)) o.mend = b.mend; }
+  /* the daily jobs (js/jobs.js) */
+  o.jobs = { ...b.jobs, ...a.jobs }; for (const [k, v] of Object.entries(b.jobs || {})) o.jobs[k] |= v; o.weak = { ...b.weak, ...a.weak }; for (const [k, v] of Object.entries(b.weak || {})) o.weak[k] = Math.max(o.weak[k], v);
+  { const x = a.job, y = b.job; if (y && (!x || y.d > x.d)) o.job = y; else if (x && y && x.d === y.d) o.job = { ...x, t: x.t || y.t, f: { ...y.f, ...x.f }, w: { ...(x.t && y.t !== x.t ? {} : y.w), ...x.w } }; }
   /* the harbour: chests are opened in order, so the larger number holds both. Of two sets of clothes the newer one counts */
   o.chests = Math.max(a.chests || 0, b.chests || 0); o.bought = { ...b.bought, ...a.bought }; o.wear = { ...((b.wear?.at || 0) > (a.wear?.at || 0) ? b.wear : a.wear) }; o.ship = Math.max(a.ship ?? -1, b.ship ?? -1); if (o.ship < 0) delete o.ship;
   o.match = { ...b.match, ...a.match }; for (const [k, v] of Object.entries(b.match || {})) o.match[k] = Math.min(v, o.match[k]);

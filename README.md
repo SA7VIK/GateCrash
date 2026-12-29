@@ -22,6 +22,8 @@ Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (
 
 **The daily repair** (`#mistakes-fix`) brings the mistake book to life: ten mistakes a day, the ones worth most marks, keep the ship whole. Study days on which the book was skipped show on the ship: a patch after one, a leak after three (new treasure chests stay shut), and after five it leans to one side, and a repair is offered before a new topic. Nothing is ever locked or taken away, days without study do not count, trying is enough, and one repair makes everything good.
 
+**Three jobs a day** hang on a board in the harbour and pay coins: the repair (25), five questions in exam wording and five from the weakest started topic (15 each). An answer counts wherever it is given, and trying is enough.
+
 **The harbour** (`#harbour`) makes XP worth collecting for longer: sixteen ships up to 75,000 XP, a treasure chest every 500 XP, a shop where the coins buy sails, flags, hats and company for the map, and a cabinet with 24 finds from the history of computing. It is only for looks. XP is never spent.
 
 **Study next** (`#focus`) ranks every topic by the marks it is worth in a paper and how well you know it (pages read, right on first try, open mistakes). The home page shows the top topic, the mistake book and the mock test as today's plan.

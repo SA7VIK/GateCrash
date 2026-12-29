@@ -73,14 +73,17 @@ const scene = () => { const c = GC.chests(), sea = trying?.k === 'sea' ? trying.
   <g class="hb-chest" transform="translate(340 290)"><g class="hb-c">${GC.chestArt(!c.wait)}</g></g></svg>`; };
 
 /* ---------- the page ---------- */
-let tab = 'shop', kind = 'sail', sel = {}, seen = null;
+const TABS = [['jobs', 'Jobs'], ['shop', 'Shop'], ['finds', 'Treasures']];
+let tab = 'jobs', kind = 'sail', sel = {}, seen = null;
 const coin = n => `<span class="hb-coin"><svg viewBox="-12 -12 24 24" width="20" height="20" aria-hidden="true">${GC.coinArt}</svg>${n.toLocaleString('en-IN')}</span>`;
+GC.coinsOf = coin;
 GC.lootIcon = '<svg viewBox="-50 -66 100 72" width="27" aria-hidden="true">' + GC.chestArt(false) + '</svg>';
 GC.harbourPage = app => { trying = null; seen = seen || GC.found()[0]?.id || null;
   const figs = () => { const c = GC.chests(), fig = (b, t) => `<p><b>${b}</b><span>${t}</span></p>`; return fig(GC.coins().toLocaleString('en-IN'), 'coins') + fig(c.open, `chest${c.open === 1 ? '' : 's'} opened`) + fig(`${GC.found().length} of ${GC.finds.length}`, 'treasures found'); };
   app.innerHTML = `<section class="quest-top pr-top pgx-top hb-top"><div class="wrap"><h1>The harbour</h1><div class="pgx-fig"></div></div></section>
   <section class="dk pgx hb"><div class="wrap dk-one"><div class="hb-l"><div class="hb-quay"></div><div class="hb-act"><p class="hb-word" role="status"></p><div class="hb-btns"><button class="btn" type="button" data-open></button><button class="btn ghost" type="button" data-all></button></div><div class="hb-next"><span class="meter"><i></i></span><span></span></div></div></div>
-    <section class="hb-deck"><div class="hb-tabs" role="tablist" aria-label="Shop or treasures">${[['shop', 'Shop'], ['finds', 'Treasures']].map(([k, t]) => `<button type="button" role="tab" id="hb-t-${k}" data-tab="${k}" aria-controls="hb-${k}"><b>${t}</b><span></span></button>`).join('')}</div>
+    <section class="hb-deck"><div class="hb-tabs" role="tablist" aria-label="Jobs, shop or treasures">${TABS.map(([k, t]) => `<button type="button" role="tab" id="hb-t-${k}" data-tab="${k}" aria-controls="hb-${k}"><b>${t}</b><span></span></button>`).join('')}</div>
+      <div class="hb-jobs" id="hb-jobs" role="tabpanel" aria-labelledby="hb-t-jobs"><div class="jb-list">${GC.jobBoard()}</div><p class="jb-foot">Three new ones every day. Trying is enough.</p></div>
       <div class="hb-shop" id="hb-shop" role="tabpanel" aria-labelledby="hb-t-shop"><div class="hb-kinds" role="group" aria-label="What to look at">${Object.entries(GC.shop).map(([k, s]) => `<button type="button" data-kind="${k}">${s.h}</button>`).join('')}</div><div class="hb-grid"></div><div class="hb-bar"></div></div>
       <div class="hb-finds" id="hb-finds" role="tabpanel" aria-labelledby="hb-t-finds"><div class="hb-case"></div><div class="hb-bar"></div></div></section></div></section>`;
   const word = t => { $('.hb-word', app).innerHTML = `<span>${t}</span>`; };
@@ -97,8 +100,8 @@ GC.harbourPage = app => { trying = null; seen = seen || GC.found()[0]?.id || nul
   const cabinet = () => { const F = GC.found(), next = GC.nextFind(), cur = GC.finds.find(f => f.id === seen) || GC.finds[0], has = F.includes(cur);
     $('.hb-case', app).innerHTML = GC.finds.map(f => { const on = F.includes(f); return `<button type="button" class="hb-f${on ? '' : ' off'}${f === cur ? ' on' : ''}" data-find="${f.id}" aria-pressed="${f === cur}" aria-label="${on ? esc(f.name) : 'Not found yet'}">${GC.findPic(f, 72, on)}</button>`; }).join('');
     $('.hb-finds .hb-bar', app).innerHTML = has ? `<p><b>${cur.name}<i>${cur.year}</i></b><span>${cur.say}</span></p>` : `<p><b>Not found yet</b><span>${next ? `The next treasure lies in chest ${next}.` : ''} Two of them belong to each of the twelve islands.</span></p>`; };
-  const tabs = focus => { $$('[data-tab]', app).forEach(b => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); }); $('#hb-shop').hidden = tab !== 'shop'; $('#hb-finds').hidden = tab !== 'finds'; $('.hb-deck', app).dataset.on = tab;
-    $('#hb-t-shop span').textContent = `${GC.coins().toLocaleString('en-IN')} coins`; $('#hb-t-finds span').textContent = `${GC.found().length} of ${GC.finds.length}`; };
+  const tabs = focus => { $$('[data-tab]', app).forEach(b => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); }); for (const [k] of TABS) $('#hb-' + k).hidden = tab !== k; $('.hb-deck', app).dataset.on = tab;
+    $('#hb-t-jobs span').textContent = GC.jobsLine(); $('#hb-t-shop span').textContent = `${GC.coins().toLocaleString('en-IN')} coins`; $('#hb-t-finds span').textContent = `${GC.found().length} of ${GC.finds.length}`; };
   const all = () => { quay(); shop(); cabinet(); tabs(); }, here = () => !!$('.hb-deck', app); /* a window can close after its page has gone */
   /* the lid springs open, the coins fly, and the next chest takes its place */
   const pop = c => { const g = $('.hb-c', app); if (!g) return; g.innerHTML = GC.chestArt(true) + (GC.calm ? '' : Array.from({ length: c.big ? 16 : 9 }, (_, i) => `<g class="hb-fly" style="--x:${((i * 53) % 17 - 8) * 9}px;--y:${-60 - (i * 37) % 70}px;animation-delay:${i * 18}ms"><g transform="translate(0 -36) scale(.8)">${GC.coinArt}</g></g>`).join('')); g.classList.add('open'); };
@@ -115,7 +118,7 @@ GC.harbourPage = app => { trying = null; seen = seen || GC.found()[0]?.id || nul
     if (d.it) { GC.sfx('tap'); sel[kind] = d.it; trying = item(kind, d.it); shop(); quay(); return $(`[data-it="${d.it}"]`, app)?.focus({ preventScroll: true }); }
     if (d.find) { GC.sfx('tap'); seen = d.find; cabinet(); return $(`[data-find="${d.find}"]`, app)?.focus({ preventScroll: true }); }
     if (d.do) { const g = item(kind, sel[kind]); trying = null; if (d.do === 'buy') { if (!GC.buy(g.key)) return; GC.sfx('win'); GC.confetti(50); } else { GC.sfx('tap'); putOn(g, d.do === 'on'); } all(); $('[data-do]', app)?.focus({ preventScroll: true }); } };
-  $('.hb-tabs', app).onkeydown = e => { if (!/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); tab = tab === 'shop' ? 'finds' : 'shop'; trying = null; quay(); tabs(true); };
+  $('.hb-tabs', app).onkeydown = e => { if (!/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); tab = TABS[(TABS.findIndex(x => x[0] === tab) + (e.key === 'ArrowRight' ? 1 : 2)) % 3][0]; trying = null; quay(); tabs(true); };
   all(); rest(); };
 /* leaving the harbour: what was only held up goes back on the shelf */
 GC.leaveHarbour = () => { trying = null; };

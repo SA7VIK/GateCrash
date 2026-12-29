@@ -31,7 +31,7 @@ setInterval(() => { if (document.hidden) return; const f = document.querySelecto
 /* open the solution: takes a heart if it is not free yet. false = not possible now */
 GC.reveal = (q, wrong) => { if (!canShow(q)) return false; if (GC.freeIn(q)) hp().u++;
   const s = S(), n = GC.dayN(), r = s.q[q.id]; if (r) r.s = n; else s.q[q.id] = { ok: false, first: false, n: 0, s: n };
-  if (!wrong || !s.miss[q.id]) GC.missAdd(q.id, 's'); GC.save(); GC.hud && GC.hud(); return true; };
+  if (!wrong || !s.miss[q.id]) GC.missAdd(q.id, 's'); GC.jobTried(q.id); GC.save(); GC.hud && GC.hud(); return true; };
 
 /* ---------- clues ---------- */
 GC.clues = {}; /* js/clue.js: number questions whose working starts with the answer, or lists it */
