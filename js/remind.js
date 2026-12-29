@@ -48,7 +48,7 @@ const draw = () => { if (!box) return; const r = mine(), at = r.at || '07:30', b
       <label class="pl-tog"><input type="checkbox" name="on"${r.on ? ' checked' : ''}> <span>Remind me every day<small>On this device. Each phone or computer has its own.</small></span></label>
       <label class="rm-time">At <input type="time" name="at" value="${at}" required></label>
       <label class="pl-tog"><input type="checkbox" name="late"${r.late ?? true ? ' checked' : ''}> <span>And at ${nice(LATE)} if I have not studied yet that day</span></label>
-      <div class="rm-eg" aria-hidden="true"><b>Time to study</b><span>4 mistakes are back for another try. Your plan today: 1 h 30 min.</span></div>
+      <div class="rm-eg" aria-hidden="true"><b>Time to study</b><span>10 mistakes keep your ship whole today. Your plan today: 1 h 30 min.</span></div>
       <p class="small">The reminder says what is waiting for you. Times go to the nearest quarter hour, and the reminder arrives within about 20 minutes of it.</p>
       <div class="row"><button class="btn" ${busy ? 'disabled' : ''}>Save</button><button class="btn ghost" type="button" data-rm="test" ${busy ? 'disabled' : ''}>Send a test now</button></div></form>`}`;
   if (note) { const p = document.createElement('p'); p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = note; box.append(p); } };

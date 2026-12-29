@@ -1,17 +1,17 @@
 /* Chests, coins and the cabinet of 24 finds.
    Every 500 XP bring a chest. What lies in chest number n is fixed, so only the number of opened chests is saved (state.chests) and coins can never drift:
-   coins = all that lay in the opened chests minus the prices of all that was bought */
+   coins = all that lay in the opened chests, plus 25 for each full repair, minus the prices of all that was bought */
 {
 const N = '#14284B', S = () => GC.state(), STEP = 500, BIG = 10;
 /* the chests with a find in them, in this order */
 const AT = [1, 3, 6, 9, 13, 17, 21, 26, 31, 36, 42, 48, 54, 61, 68, 75, 83, 91, 99, 108, 117, 126, 136, 146];
 const inside = n => n % BIG ? 30 + (n * 37 + 11) % 9 * 5 : 150;
 GC.chest = n => ({ n, coins: inside(n), big: n % BIG === 0, find: GC.finds[AT.indexOf(n)] || null });
-/* open: how many are open, wait: how many stand on the quay, left: XP to the next one, part: 0 to 1 on the way there */
-GC.chests = (x = GC.xp()) => { const open = S().chests || 0, all = Math.floor(x / STEP); return { open, wait: Math.max(0, all - open), left: STEP - x % STEP, part: x % STEP / STEP }; };
-GC.coins = () => { let c = 0; for (let n = 1; n <= (S().chests || 0); n++) c += inside(n); return Math.max(0, c - GC.spent()); };
+/* open: how many are open, wait: how many stand on the quay, shut: they stay closed while the ship leaks (js/repair.js), left: XP to the next one, part: 0 to 1 on the way there */
+GC.chests = (x = GC.xp()) => { const open = S().chests || 0, all = Math.floor(x / STEP); return { open, wait: Math.max(0, all - open), shut: all > open && GC.mend().k > 1, left: STEP - x % STEP, part: x % STEP / STEP }; };
+GC.coins = () => { let c = 0; for (let n = 1; n <= (S().chests || 0); n++) c += inside(n); return Math.max(0, c + GC.mendCoins() - GC.spent()); };
 /* opens the next k chests and says what was in them */
-GC.openChests = (k = 1) => { const s = S(), n = Math.min(k, GC.chests().wait), out = Array.from({ length: n }, (_, i) => GC.chest((s.chests || 0) + i + 1)); if (n) { s.chests = (s.chests || 0) + n; GC.save(); GC.hud(); } return out; };
+GC.openChests = (k = 1) => { const s = S(), c = GC.chests(), n = c.shut ? 0 : Math.min(k, c.wait), out = Array.from({ length: n }, (_, i) => GC.chest((s.chests || 0) + i + 1)); if (n) { s.chests = (s.chests || 0) + n; GC.save(); GC.hud(); } return out; };
 GC.found = () => GC.finds.filter((_, i) => AT[i] <= (S().chests || 0));
 GC.nextFind = () => AT.find(n => n > (S().chests || 0));
 GC.chestEarned = (a, b) => { if (Math.floor(b / STEP) <= Math.floor(a / STEP)) return; GC.toast('A treasure chest', 'It waits in the harbour'); const l = document.querySelector('#loot'); if (l) { l.classList.remove('hop'); void l.offsetWidth; l.classList.add('hop'); } };

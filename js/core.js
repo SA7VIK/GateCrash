@@ -2,7 +2,7 @@
 window.GC = { subjects: [], content: {}, notes: {} };
 {
 const KEY = 'gatecrash.v1';
-const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, hp: {}, examLog: [], mocks: [], tries: [], fb: {}, chests: 0, bought: {}, wear: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, hp: {}, examLog: [], mocks: [], tries: [], fb: {}, chests: 0, bought: {}, wear: {}, mends: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -110,12 +110,12 @@ GC.handIn = (s, rows) => rows.forEach(({ q, v, ok, secs }) => { const n = GC.day
 /* ---- the mistake book: miss[id] = { b: right answers in a row 0-2, d: day it is due, a: day last seen, w: why it is here }. Three in a row and it moves to beat.
    w: none = wrong answer, s = solution shown, g = guessed, l = left blank in an exam, c = solved with a clue ---- */
 GC.MREST = [1, 3, 7];
-GC.missAdd = (id, w) => { if (!GC.qById(id)) return; const n = GC.dayN(); S.miss[id] = { b: 0, d: n + 1, a: n, ...(w ? { w } : {}) }; delete S.beat[id]; };
+GC.missAdd = (id, w) => { if (!GC.qById(id)) return; const n = GC.dayN(), due = S.miss[id]?.d <= n; S.miss[id] = { b: 0, d: n + 1, a: n, ...(w ? { w } : {}) }; delete S.beat[id]; if (due) GC.mended?.(); };
 GC.missDue = (n = GC.dayN()) => Object.keys(S.miss).filter(id => S.miss[id].d <= n && GC.qById(id));
 /* a right answer moves a question on, but only on the day it is due, wherever it was answered. With a clue it stays where it is */
-const missStep = (id, clue) => { const n = GC.dayN(), r = S.miss[id]; r.a = n; if (r.d > n) return 'early'; if (clue) { r.d = n + 1; return 'clue'; }
-  if (r.b + 1 >= GC.MREST.length) { delete S.miss[id]; S.beat[id] = n; return 'beat'; }
-  r.b++; r.d = n + GC.MREST[r.b]; return 'next'; };
+const missStep = (id, clue) => { const n = GC.dayN(), r = S.miss[id]; r.a = n; if (r.d > n) return 'early'; let res = 'next';
+  if (clue) { r.d = n + 1; res = 'clue'; } else if (r.b + 1 >= GC.MREST.length) { delete S.miss[id]; S.beat[id] = n; res = 'beat'; } else { r.b++; r.d = n + GC.MREST[r.b]; }
+  GC.mended?.(); return res; };
 GC.missTry = (id, ok, clue) => { if (!S.miss[id]) return ok ? 'next' : 'again'; if (!ok) { GC.missAdd(id); GC.save(); return 'again'; }
   let res; GC.earn(() => { res = missStep(id, clue); }, 'Mistake beaten'); if (res === 'next' || res === 'beat') GC.heartBack && GC.heartBack(); return res; };
 GC.qById = id => (GC._qi || (GC._qi = Object.fromEntries(GC.allQ().map(q => [q.id, q]))))[id];
@@ -143,6 +143,8 @@ const merge = (a, b) => {
   o.beat = { ...b.beat, ...a.beat }; o.miss = {}; for (const [k, v] of Object.entries({ ...b.miss, ...a.miss })) { const x = a.miss?.[k], y = b.miss?.[k], m = x && y ? (y.a > x.a ? y : x) : v; if (!o.beat[k]) o.miss[k] = m; }
   const seen = new Set(); o.mocks = [...(a.mocks || []), ...(b.mocks || [])].filter(m => !seen.has(m.at) && seen.add(m.at)).sort((x, y) => x.at - y.at).slice(-30); o.missSeeded = a.missSeeded || b.missSeeded;
   o.fb = { ...b.fb, ...a.fb };
+  /* the daily repair (js/repair.js) */
+  o.mends = { ...b.mends, ...a.mends }; for (const [k, v] of Object.entries(b.mends || {})) o.mends[k] = Math.max(o.mends[k], v); { const f = [a.mend0, b.mend0].filter(x => x != null); if (f.length) o.mend0 = Math.min(...f); const l = Math.max(a.sailOn ?? -1, b.sailOn ?? -1); if (l >= 0) o.sailOn = l; if ((b.mend?.d ?? -1) > (a.mend?.d ?? -1)) o.mend = b.mend; }
   /* the harbour: chests are opened in order, so the larger number holds both. Of two sets of clothes the newer one counts */
   o.chests = Math.max(a.chests || 0, b.chests || 0); o.bought = { ...b.bought, ...a.bought }; o.wear = { ...((b.wear?.at || 0) > (a.wear?.at || 0) ? b.wear : a.wear) }; o.ship = Math.max(a.ship ?? -1, b.ship ?? -1); if (o.ship < 0) delete o.ship;
   o.match = { ...b.match, ...a.match }; for (const [k, v] of Object.entries(b.match || {})) o.match[k] = Math.min(v, o.match[k]);

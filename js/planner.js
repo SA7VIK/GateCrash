@@ -116,12 +116,12 @@ GC.planDrawerOpen = openDrawer;
 const keyOf = c => [c.o.mins, c.o.syllabus, c.o.exams, c.o.papers, c.o.passes, c.o.rest, c.phase, isRest(c.n)].join('|');
 const build = c => { const n = c.n, budget = c.f.mins, items = [], st = S(), add = x => { items.push(x); return x.m; }; let used = 0;
   if (isRest(n)) return [];
-  const idx = n - (P().start ?? n), due = GC.missDue().length, cardsDue = GC.dueCount ? GC.dueCount() : 0;
+  const idx = n - (P().start ?? n), M = GC.mend(), due = M.left.length, cardsDue = GC.dueCount ? GC.dueCount() : 0;
   const examPick = () => subs().filter(s => s.open && GC.content[s.id].topics.filter(t => st.cleared[t.id]).length >= 6 && examsDone(s.id) < c.o.exams).sort((a, b) => examsDone(a.id) - examsDone(b.id) || b.avg - a.avg)[0];
   const every = (left, days) => left > 0 && idx % Math.max(1, Math.floor(days / left)) === 0;
   if (c.phase === 'end' && every(c.f.w.papers, c.f.endDays * .9)) { used += add({ k: 'paper', t: 'Full-length paper', d: 'A real GATE paper, three hours, then go through every mistake', m: PAPER, href: '#pyq' });
     used += add({ k: 'cards', t: 'Revision cards', d: cardsDue ? `${Math.min(cardsDue, 20)} due today` : 'Today’s ten', m: 10, href: '#revise-today' }); return items; }
-  if (due) used += add({ k: 'mist', t: 'Mistake book', d: `${Math.min(due, 8)} question${due === 1 ? '' : 's'} back for another try`, m: Math.max(5, Math.min(due, 8) * 2), href: '#mistakes-go' });
+  if (due) used += add({ k: 'mist', t: 'Repair your ship', d: `${due} question${due === 1 ? '' : 's'} from your mistake book`, m: M.mins, href: '#mistakes-fix' });
   used += add({ k: 'cards', t: 'Revision cards', d: cardsDue ? `${Math.min(cardsDue, 20)} due today` : 'Today’s ten', m: 10, href: '#revise-today' });
   const tr = GC.trialsOpen ? GC.trialsOpen()[0] : null; if (tr) used += add({ k: 'trial:' + tr.id, t: `Mastery trial: ${tr.place}`, d: 'Ten questions from memory for the gold star', m: 15, href: `#${tr.id}-trial` });
   const ex = examPick(); if (ex && every(c.f.w.exams, (c.phase === 'learn' ? c.f.learnDays : c.f.endDays) * .9)) used += add({ k: 'exam:' + ex.id, t: `Island exam: ${ex.place}`, d: `${ex.name}. Fifteen minutes, marked like GATE`, m: EXAM, href: `#${ex.id}-boss` });
@@ -131,7 +131,7 @@ const build = c => { const n = c.n, budget = c.f.mins, items = [], st = S(), add
     for (const f of GC.focus().filter(f => !f.fresh)) { if (used >= budget - 10) break; used += add({ k: 'weak:' + f.t.id, t: `Sharpen: ${f.t.name}`, d: `${f.s.name}. Questions you got wrong come first`, m: 30, href: '#' + f.t.id }); } }
   return items; };
 const auto = (it, n) => { const st = S(), [k, id] = it.k.split(':'), today = GC.day();
-  if (k === 'mist') return GC.missDue().length === 0;
+  if (k === 'mist') return GC.mend().left.length === 0;
   if (k === 'cards') return Object.values(st.rev).filter(r => r.a === n).length >= 10;
   if (k === 'topic') return !!st.cleared[id];
   if (k === 'exam') return (st.examLog || []).some(e => e.id === id && GC.day(new Date(e.at)) === today);

@@ -42,9 +42,9 @@ GC.shop = {
 const item = (k, id) => { const [name, price, line] = GC.shop[k].items[id]; return { k, id, key: `${k}.${id}`, name, price, line }; }, owned = key => !!S().bought?.[key];
 const goods = Object.keys(GC.shop).flatMap(k => Object.keys(GC.shop[k].items).map(id => item(k, id)));
 GC.spent = () => goods.reduce((a, g) => a + (owned(g.key) ? g.price : 0), 0);
-/* what is worn now: only things that were bought. trying: something from the shop that is held up for a look, in the harbour only */
+/* how your ship looks now: only things that were bought, and how worn it is (k and shine, js/repair.js). trying: something from the shop that is held up for a look, in the harbour only */
 let trying = null;
-GC.wear = () => { const w = S().wear || {}, out = {}; for (const k of ['sail', 'flag', 'bow', 'hat']) if (w[k] && owned(`${k}.${w[k]}`)) out[k] = w[k]; if (trying && trying.k !== 'sea') out[trying.k] = trying.id; return out; };
+GC.wear = () => { const w = S().wear || {}, out = {}; for (const k of ['sail', 'flag', 'bow', 'hat']) if (w[k] && owned(`${k}.${w[k]}`)) out[k] = w[k]; if (trying && trying.k !== 'sea') out[trying.k] = trying.id; const m = GC.mend(); out.k = m.k; out.shine = m.done; return out; };
 const isOn = g => g.k === 'sea' ? owned(g.key) && !S().wear?.off?.[g.id] : owned(g.key) && S().wear?.[g.k] === g.id;
 const putOn = (g, on) => { const w = S().wear || {}; S().wear = g.k === 'sea' ? { ...w, off: { ...w.off, [g.id]: on ? 0 : 1 }, at: Date.now() } : { ...w, [g.k]: on ? g.id : '', at: Date.now() }; GC.save(); };
 GC.buy = key => { const g = goods.find(x => x.key === key); if (!g || owned(key) || GC.coins() < g.price) return false; (S().bought ||= {})[key] = Date.now(); putOn(g, true); return true; };
@@ -65,7 +65,7 @@ const scene = () => { const c = GC.chests(), sea = trying?.k === 'sea' ? trying.
   <g class="hb-clouds" fill="#fff"><path d="M300 44q2-16 19-15 9-15 25-6 16-6 20 9 14 1 13 12z"/><path d="M26-6q2-13 16-13 8-13 22-5 13-5 17 8 12 1 11 10z" opacity=".8"/><path d="M-120 40q2-16 19-15 9-15 25-6 16-6 20 9 14 1 13 12zM520 60q2-16 19-15 9-15 25-6 16-6 20 9 14 1 13 12z"/></g><path class="hb-gulls" d="M70 26q6-8 12 0 6-8 12 0M104 48q5-7 10 0 5-7 10 0M392 62q5-7 10 0 5-7 10 0" stroke="#14284B" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <path class="hb-sea" d="M-400 148h1260v300H-400z"/><g stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"><path d="M24 178q8-8 16 0t16 0M262 170q8-8 16 0t16 0M-60 196q8-8 16 0t16 0M414 206q8-8 16 0t16 0M300 216q8-8 16 0t16 0M500 176q8-8 16 0t16 0"/></g>
   ${sea ? `<g transform="translate(372 152) scale(.86)"><g class="rock">${GC.seaArt[sea]}</g></g>` : ''}
-  <g transform="translate(176 200) scale(1.5)"><ellipse cy="22" rx="58" ry="8" fill="#0C6F80" opacity=".4"/><g class="rock">${GC.hull(GC.rank(), GC.wear())}${GC.onDeck(GC.rank())}</g></g>
+  <g transform="translate(176 200) scale(1.5)"><ellipse cy="22" rx="58" ry="8" fill="#0C6F80" opacity=".4"/><g class="rock">${GC.hull(GC.rank(), GC.wear(), true)}</g></g>
   <path d="M-400 236h1260v14H-400z" fill="#D9A066"/><path d="M-400 250h1260v400H-400z" fill="#A8672E"/><g stroke="#7A4517" stroke-width="3">${Array.from({ length: 21 }, (_, i) => `<path d="M${-395 + i * 62} 237v13"/>`).join('')}<path d="M-400 251h1260M-400 278h1260"/></g>
   <g fill="#5F3210" stroke="${N}" stroke-width="3"><path d="M104 246v-22h18v22zM238 246v-22h18v22z"/><ellipse cx="113" cy="223" rx="12" ry="5"/><ellipse cx="247" cy="223" rx="12" ry="5"/></g>
   <g transform="translate(50 284) scale(.98)">${GC.cat(0, 0, { fur: '#F0A04B' })}${GC.hatOn([0, -84, 1.05])}</g>
@@ -85,10 +85,10 @@ GC.harbourPage = app => { trying = null; seen = seen || GC.found()[0]?.id || nul
       <div class="hb-finds" id="hb-finds" role="tabpanel" aria-labelledby="hb-t-finds"><div class="hb-case"></div><div class="hb-bar"></div></div></section></div></section>`;
   const word = t => { $('.hb-word', app).innerHTML = `<span>${t}</span>`; };
   const knobs = () => { const c = GC.chests(); $('.pgx-fig', app).innerHTML = figs();
-    const o = $('[data-open]', app), a = $('[data-all]', app); o.textContent = 'Open a chest'; o.disabled = !c.wait; a.textContent = c.wait > 1 ? `Open all ${c.wait}` : 'Open all'; a.disabled = c.wait < 2;
+    const o = $('[data-open]', app), a = $('[data-all]', app); o.textContent = c.shut ? 'Repair the ship' : 'Open a chest'; o.disabled = !c.wait; a.textContent = c.wait > 1 ? `Open all ${c.wait}` : 'Open all'; a.disabled = c.wait < 2 || c.shut;
     $('.hb-next i', app).style.width = c.part * 100 + '%'; $('.hb-next span:last-child', app).textContent = `${c.left} XP to the next chest`; };
   const quay = () => { $('.hb-quay', app).innerHTML = scene(); knobs(); };
-  const rest = () => { const c = GC.chests(); word(c.wait ? `<b>${c.wait} chest${c.wait === 1 ? '' : 's'}</b> ${c.wait === 1 ? 'waits' : 'wait'} for you.` : c.open ? 'All your chests are open. Every 500 XP bring a new one.' : 'Every 500 XP bring a chest with coins, and sometimes a treasure.'); };
+  const rest = () => { const c = GC.chests(); word(c.shut ? `<b>The hold is wet.</b> ${c.wait === 1 ? 'Your chest stays' : `Your ${c.wait} chests stay`} shut until the ship is repaired.` : c.wait ? `<b>${c.wait} chest${c.wait === 1 ? '' : 's'}</b> ${c.wait === 1 ? 'waits' : 'wait'} for you.` : c.open ? 'All your chests are open. Every 500 XP bring a new one.' : 'Every 500 XP bring a chest with coins, and sometimes a treasure.'); };
   const shop = () => { const ids = Object.keys(GC.shop[kind].items), on = sel[kind] && ids.includes(sel[kind]) ? sel[kind] : ids.find(id => isOn(item(kind, id))) || ids[0], money = GC.coins(); sel[kind] = on;
     $$('[data-kind]', app).forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
     $('.hb-grid', app).innerHTML = ids.map(id => { const g = item(kind, id), own = owned(g.key), w = isOn(g); return `<button type="button" class="hb-it${id === on ? ' on' : ''}${own ? ' own' : money < g.price ? ' far' : ''}" data-it="${id}" aria-pressed="${id === on}">${thumb(g)}<b>${g.name}</b>${own ? `<span class="hb-own">${w ? (kind === 'sea' ? 'Out at sea' : 'In use') : 'Yours'}</span>` : coin(g.price)}</button>`; }).join('');
@@ -104,7 +104,7 @@ GC.harbourPage = app => { trying = null; seen = seen || GC.found()[0]?.id || nul
   const pop = c => { const g = $('.hb-c', app); if (!g) return; g.innerHTML = GC.chestArt(true) + (GC.calm ? '' : Array.from({ length: c.big ? 16 : 9 }, (_, i) => `<g class="hb-fly" style="--x:${((i * 53) % 17 - 8) * 9}px;--y:${-60 - (i * 37) % 70}px;animation-delay:${i * 18}ms"><g transform="translate(0 -36) scale(.8)">${GC.coinArt}</g></g>`).join('')); g.classList.add('open'); };
   const show = f => { seen = f.id; GC.sfx('win'); GC.confetti(70); GC.dialog(`<div class="hb-got">${GC.findPic(f, 150)}</div><h2>${f.name}</h2><p>${f.say}</p>`, 'Into the cabinet', () => { if (here()) { cabinet(); tabs(); } }); };
   let busy = 0;
-  const openOne = () => { if (busy) return; const [c] = GC.openChests(1); if (!c) return; busy = 1; GC.sfx('clunk'); pop(c); word(`<b>${c.coins} coins</b>${c.big ? ' in a very full chest' : ''}${c.find ? `, and a treasure: ${c.find.name}` : ''}.`); knobs(); shop(); cabinet(); tabs();
+  const openOne = () => { if (busy) return; if (GC.chests().shut) { location.hash = 'mistakes-fix'; return; } const [c] = GC.openChests(1); if (!c) return; busy = 1; GC.sfx('clunk'); pop(c); word(`<b>${c.coins} coins</b>${c.big ? ' in a very full chest' : ''}${c.find ? `, and a treasure: ${c.find.name}` : ''}.`); knobs(); shop(); cabinet(); tabs();
     setTimeout(() => { busy = 0; if (!here()) return; quay(); if (c.find) show(c.find); }, GC.calm ? 60 : 1000); };
   const openAll = () => { if (busy) return; const L = GC.openChests(1e9); if (!L.length) return; const f = L.map(c => c.find).filter(Boolean), sum = L.reduce((a, c) => a + c.coins, 0); if (f.length) seen = f[0].id; GC.sfx('win'); GC.confetti(150); all(); word(`<b>${sum.toLocaleString('en-IN')} coins</b> from ${L.length} chests.`);
     GC.dialog(`<h2>${L.length} chests, all open</h2><p class="hb-sum">${coin(sum)}<span>coins${f.length ? ` and ${f.length} treasure${f.length === 1 ? '' : 's'}` : ''}</span></p>${f.length ? `<ul class="hb-new">${f.map(x => `<li>${GC.findPic(x, 72)}<b>${x.name}</b></li>`).join('')}</ul>` : ''}`, 'Splendid', () => { if (f.length && here()) { tab = 'finds'; trying = null; quay(); tabs(); } }); };

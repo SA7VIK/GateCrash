@@ -16,8 +16,9 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /* kind: 'daily' at the time picked, 'late' at 8:30 pm. Returns null when there is nothing worth saying. */
 export const compose = (S, kind, now, off) => {
   const today = dayN(now, off), secs = S?.days?.[dayKey(now, off)]?.s || 0, mins = S?.plan?.mins || 0;
-  const due = Object.values(S?.miss || {}).filter(x => x && typeof x.d === 'number' && x.d <= today).length;
-  const mist = due ? `${plural(due, 'mistake is', 'mistakes are')} back for another try.` : '';
+  /* ten a day at most, and none once the ship is repaired: js/repair.js */
+  const due = S?.mends?.[today] === 2 ? 0 : Math.min(10, Object.values(S?.miss || {}).filter(x => x && typeof x.d === 'number' && x.d <= today).length);
+  const mist = due ? `${plural(due, 'mistake keeps', 'mistakes keep')} your ship whole today.` : '';
   if (kind === 'late') {
     if (secs >= 60) return null;
     return { title: 'Nothing yet today', body: `Ten minutes of revision cards still counts.${mist ? ' ' + mist : ''}`, url: './#revise-today', tag: 'gatecrash-late' };

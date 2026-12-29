@@ -133,7 +133,7 @@ GC.drawMap = (host, onPick) => {
         <text y="${r * .72 + 38}" font-size="${M.f}" class="lab">${esc(s.short)}</text></g>`; }).join('')}
     <g class="bottle hit" tabindex="0" role="button" transform="translate(${M.bottle})">${bottleArt(!!S.bottle[GC.day()])}</g>
     <g class="whale hit" tabindex="0" role="button" aria-label="A whale with an exam tip" transform="translate(${M.whale})"><circle r="62" fill="transparent"/><g class="rock"><path d="M-60 8q4-38 50-38 46 0 60 30 6-22-6-34 14-2 20 10 8-14 20-12-4 20-22 24-2 34-48 34-50 2-74-14z" fill="#27517F"/><path d="M-58 12q30 10 56 8 34-2 48-14-6 20-40 22-42 2-64-16z" fill="#CFE6F2"/><circle cx="-34" cy="-4" r="4" fill="#fff"/><path class="spout" d="M-12-34q-2-16-16-18M-12-34q0-18 14-20M-12-32v-26" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><path d="M-72 22q18-8 36 0t36 0 36 0 36 0" stroke="#D8F6F2" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-    <g id="boat" pointer-events="none"><ellipse cy="20" rx="46" ry="9" fill="#0C6F80" opacity=".5"/><g class="rock" id="hull">${GC.hull(GC.rank(), GC.wear())}${GC.onDeck(GC.rank())}</g></g></svg>`;
+    <g id="boat" pointer-events="none"><ellipse cy="20" rx="46" ry="9" fill="#0C6F80" opacity=".5"/><g class="rock" id="hull">${GC.hull(GC.rank(), GC.wear(), true)}</g></g></svg>`;
   const bt = $('.bottle', host); bt.setAttribute('aria-label', bottleLabel(!!S.bottle[GC.day()])); wake(host);
   const boat = $('#boat', host), put = ([x, y]) => boat.setAttribute('transform', `translate(${x} ${y}) scale(${M.k})`);
   put(dock(at));

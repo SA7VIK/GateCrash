@@ -55,6 +55,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 | The whole progress as one JSON text | One write per save, merging in one place, no migrations | Each save sends all of it: 228 KB at the very most (every question answered, a year of daily use) |
 | Merging in the browser | No server | The rules can check shape and size, not whether the XP was earned: a determined student can cheat on the leaderboard |
 | Chests, coins and XP are worked out, not saved: only the number of opened chests and the list of bought things are | They cannot drift, and two devices agree without a server | The contents of a chest and the prices must not change later, or somebody's purse changes with them |
+| Ten mistakes a day, and a ship that shows skipped study days | In a simulation (40 new questions a day, 70 % right at the first try, 80 % when they come back) about 60 mistakes are due every day and 180 after a week away. Damage by number would sink the most diligent. Ten are possible, trying is enough, days off do not count | The rest of the book is not repeated by itself. The ten are the ones worth most marks |
 | Pages drawn as text (`innerHTML`) | Short code, fast | Every text from a person must go through `GC.esc` or be set as text |
 | Each laptop page fits one window | Calm, no scrolling | Needs many special cases by window size, hence `tests/run.mjs fit` |
 
