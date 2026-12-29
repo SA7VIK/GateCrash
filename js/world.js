@@ -30,19 +30,7 @@ GC.subjects = [
 ];
 GC.sub = id => GC.subjects.find(s => s.id === id);
 
-/* ---- boats: one per rank ---- */
 const N = '#14284B';
-const boats = [
-  '<path d="M-34 4h68l-5 12h-58z" fill="#A8672E"/><path d="M-34 4h68v4h-68z" fill="#C98445"/><path d="M-12 4v12M10 4v12" stroke="#7A4517" stroke-width="3"/><path d="M0 4v-46" stroke="#7A4517" stroke-width="5"/><path d="M3-42q26 14 2 32z" fill="#FFF6DF"/>',
-  '<path d="M-36 0h72q-6 20-20 20h-32q-16 0-20-20z" fill="#E23B1E"/><path d="M-36 0h72l-1 6h-70z" fill="#FF7A5C"/><path d="M0 0v-50" stroke="#7A4517" stroke-width="5"/><path d="M4-50q34 22 2 44z" fill="#fff"/>',
-  '<path d="M-38-2h78q-6 24-22 24h-36q-16 0-20-24z" fill="#14284B"/><path d="M-38-2h78l-2 7h-74z" fill="#FFC72C"/><path d="M0-2v-60" stroke="#7A4517" stroke-width="5"/><path d="M4-62l38 52h-38z" fill="#fff"/><path d="M4-48l10 0 10 14h-20zM4-24h28l8 12h-36z" fill="#E23B1E"/><path d="M-4-54l-26 44h26z" fill="#FFE1A0"/>',
-  '<path d="M-44-4h88q-4 28-24 28h-40q-20 0-24-28z" fill="#0F7F86"/><path d="M-44-4h88l-1 7h-86z" fill="#FFF6DF"/><path d="M-16-4v-58M16-4v-66" stroke="#7A4517" stroke-width="5"/><path d="M-34-56q22 8 34 0v38q-14 8-34 0z" fill="#FFC72C"/><path d="M0-64q18 8 36 0v46q-18 8-36 0z" fill="#fff"/>',
-  '<path d="M-52-18l14 8h74l16-14-8 36q-4 14-20 14h-48q-16 0-20-14z" fill="#8A4A1C"/><path d="M-48-4h92l-2 7h-88z" fill="#FFC72C"/><path d="M-20-10v-58M14-10v-70" stroke="#5F3210" stroke-width="5"/><path d="M-42-62q22 9 42 0v44q-20 9-42 0z" fill="#FFF6DF"/><path d="M-8-72q24 10 46 0v52q-22 10-46 0z" fill="#E23B1E"/><path d="M14-80h20l-6 6 6 6h-20z" fill="#14284B"/><g fill="#14284B"><circle cx="-24" cy="11" r="4"/><circle cx="-4" cy="11" r="4"/><circle cx="16" cy="11" r="4"/></g>',
-  '<path d="M-54-20l14 8h76l18-16-8 40q-4 14-20 14h-50q-18 0-22-14z" fill="#F2A900"/><path d="M-50-4h98l-2 8h-94z" fill="#FFE27A"/><path d="M-20-10v-62M14-10v-76" stroke="#8A4A1C" stroke-width="5"/><path d="M-44-66q24 9 46 0v48q-22 9-46 0z" fill="#fff"/><path d="M-10-80q26 10 50 0v58q-24 10-50 0z" fill="#fff"/><path d="M15-64l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#F2A900"/><path d="M14-86h22l-6 6 6 6h-22z" fill="#E23B1E"/><g fill="#8A4A1C"><circle cx="-26" cy="12" r="4"/><circle cx="-4" cy="12" r="4"/><circle cx="18" cy="12" r="4"/></g>',
-  '<path d="M-50-6q4 30 30 30h40q30 0 36-34l6-34q2-18-14-20l-18 4 4 8 12 0q4 4 0 14l-12 32z" fill="#0B6B4F"/><path d="M-50-6q-12-6-8-22l12 6 6 16z" fill="#0B6B4F"/><path d="M-50-6h92l-2 8h-88z" fill="#FFC72C"/><circle cx="42" cy="-56" r="3" fill="#fff"/><path d="M44-64l4-12 6 10zM54-62l10-8v12z" fill="#E23B1E"/><path d="M-6-6v-74" stroke="#7A4517" stroke-width="5"/><path d="M-36-74q30 10 60 0v46q-30 12-60 0z" fill="#fff"/><path d="M-24-71q4 22 0 46l10 2q4-24 0-47zM2-70q4 24 0 47l10-2q4-24 0-47z" fill="#E23B1E"/><g fill="#FFC72C" stroke="#14284B" stroke-width="2"><circle cx="-28" cy="8" r="7"/><circle cx="-8" cy="8" r="7"/><circle cx="12" cy="8" r="7"/></g>',
-  '<ellipse cx="0" cy="-54" rx="56" ry="30" fill="#E23B1E"/><path d="M-56-54q56-26 112 0-56 24-112 0z" fill="#FFC72C"/><path d="M-50-40q50 34 100 0-14 16-50 16t-50-16z" fill="#A3290F"/><path d="M-50-60l-14-18v44zM-28-30l-4 32M28-30l4 32M0-24v26" stroke="#14284B" stroke-width="3" fill="#1F5FBF"/><path d="M-36 0h72q-4 24-20 24h-32q-16 0-20-24z" fill="#8A4A1C"/><path d="M-36 0h72l-1 6h-70z" fill="#FFE1A0"/><g fill="#CDEBF0"><circle cx="-16" cy="13" r="4"/><circle cx="0" cy="13" r="4"/><circle cx="16" cy="13" r="4"/></g><path d="M36 10h12M48 0v20" stroke="#14284B" stroke-width="4"/>'];
-GC.boat = (r, w = 100) => `<svg class="boatpic" viewBox="-64 -96 128 130" width="${w}" role="img" aria-label="${GC.ranks[r].ship}">${boats[r]}</svg>`;
-
 /* ---- landmarks, drawn standing on (0,0) ---- */
 const win = (x, y, w = 6, h = 8, f = '#FFE27A') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
 const L = {
@@ -76,9 +64,12 @@ const order = GC.subjects.map(s => s.id);
 const lay = {
   /* wide: a winding lane, bottom row left to right, up the right side, middle row back to the left, then up and on to the Gate.
      Islands step up and down inside each row so the lane has to twist; the top-left corner stays free for the title */
-  wide: { w: 1600, h: 935, f: 24, pos: [[150, 800], [385, 735], [615, 805], [850, 730], [1085, 805], [1335, 740], [1460, 520], [1215, 470], [975, 540], [745, 470], [880, 225], [1140, 185]], gate: [1450, 190], bottle: [640, 668], whale: [1040, 372], moon: [960, 70], k: 1.02 },
-  mid: { w: 1000, h: 1420, f: 26, pos: [[180, 170], [500, 225], [815, 165], [815, 475], [500, 420], [180, 480], [180, 760], [500, 705], [815, 765], [815, 1045], [500, 990], [180, 1050]], gate: [500, 1290], bottle: [345, 335], whale: [660, 600], moon: [660, 64], k: 1.02 },
-  tall: { w: 720, h: 1462, f: 28, pos: [[138, 160], [360, 210], [586, 154], [586, 464], [360, 426], [134, 470], [134, 780], [360, 814], [586, 776], [586, 1086], [360, 1042], [134, 1090]], gate: [360, 1316], bottle: [120, 1316], whale: [596, 1316], moon: [664, 48], k: .8 }
+  wide: { w: 1600, h: 935, f: 24, pos: [[150, 800], [385, 735], [615, 805], [850, 730], [1085, 805], [1335, 740], [1460, 520], [1215, 470], [975, 540], [745, 470], [880, 225], [1140, 185]], gate: [1450, 190], bottle: [640, 668], whale: [1040, 372], moon: [960, 70], k: 1.02,
+    sea: { boats: [800, 885], dolphins: [1236, 872], isle: [1330, 352], penguins: [1520, 742], light: [668, 236], balloon: [1274, 170], serpent: [1105, 655], kraken: [1500, 880] } },
+  mid: { w: 1000, h: 1420, f: 26, pos: [[180, 170], [500, 225], [815, 165], [815, 475], [500, 420], [180, 480], [180, 760], [500, 705], [815, 765], [815, 1045], [500, 990], [180, 1050]], gate: [500, 1290], bottle: [345, 335], whale: [660, 600], moon: [660, 64], k: 1.02,
+    sea: { boats: [340, 640], dolphins: [660, 900], isle: [120, 330], penguins: [900, 625], light: [810, 1260], balloon: [345, 120], serpent: [340, 900], kraken: [190, 1290] } },
+  tall: { w: 720, h: 1462, f: 28, pos: [[138, 160], [360, 210], [586, 154], [586, 464], [360, 426], [134, 470], [134, 780], [360, 814], [586, 776], [586, 1086], [360, 1042], [134, 1090]], gate: [360, 1316], bottle: [120, 1316], whale: [596, 1316], moon: [664, 48], k: .8,
+    sea: { boats: [248, 300], dolphins: [480, 620], isle: [240, 640], penguins: [250, 950], light: [84, 640], balloon: [480, 330], serpent: [470, 945], kraken: [78, 1238] } }
 };
 const radius = (s, k) => (34 + (s.size || s.avg) * 3.9) * k; /* size: a smaller island where many marks would crowd the map */
 const blob = (r, seed) => {
@@ -114,7 +105,7 @@ GC.drawMap = (host, onPick) => {
   const W = host.clientWidth; M = W >= 1000 ? lay.wide : W >= 560 ? lay.mid : lay.tall; host.dataset.w = W >= 1000 ? 'wide' : 'flow';
   /* a wide, short window: widen the sea instead of letting the map run below the fold, and keep the islands in the middle */
   if (M === lay.wide) { const vw = Math.max(1600, Math.round(W * 935 / Math.max(560, innerHeight - 64))), dx = (vw - 1600) / 2, mv = ([x, y]) => [x + dx, y];
-    if (dx) M = { ...lay.wide, w: vw, dx, pos: lay.wide.pos.map(mv), gate: mv(lay.wide.gate), bottle: mv(lay.wide.bottle), whale: mv(lay.wide.whale), moon: mv(lay.wide.moon) }; }
+    if (dx) M = { ...lay.wide, w: vw, dx, pos: lay.wide.pos.map(mv), gate: mv(lay.wide.gate), bottle: mv(lay.wide.bottle), whale: mv(lay.wide.whale), moon: mv(lay.wide.moon), sea: Object.fromEntries(Object.entries(lay.wide.sea).map(([k, p]) => [k, mv(p)])) }; }
   const S = GC.state(), keys = Object.values(S.boss).filter(b => b.won).length;
   at = Math.max(0, order.indexOf(S.pos));
   const pts = [...M.pos.map((_, i) => dock(i)), [M.gate[0], M.gate[1] + 70]], segs = lane(pts), route = 'M' + pts[0].map(f).join(' ') + segs.join('');
@@ -128,6 +119,7 @@ GC.drawMap = (host, onPick) => {
     <g stroke="#fff" stroke-opacity=".38" stroke-width="3" fill="none" stroke-linecap="round" pointer-events="none">${waves}</g>
     <path id="lane" d="${route}" fill="none" stroke="#FFF6DF" stroke-width="5" stroke-dasharray="2 15" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
     <path id="wake" d="${route}" fill="none" stroke="#FFC72C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" style="display:none"/>
+    ${GC.seaPieces(M.sea, M.k * .92)}
     <g id="buoy" style="display:none"><title></title><ellipse cy="14" rx="16" ry="5" fill="#0C6F80" opacity=".45"/><g class="rock"><path d="M-12 10q12 8 24 0l-4-18h-16z" fill="#fff" stroke="${N}" stroke-width="3" stroke-linejoin="round"/><path d="M-10.500 1h21l-1.500-6h-18z" fill="#E23B1E"/><path d="M0-8v-22" stroke="${N}" stroke-width="3"/><path class="flag" d="M1-30h16l-4 5 4 5h-16z" fill="#FFF6DF" stroke="${N}" stroke-width="2.500"/></g></g>
     <g id="rip" pointer-events="none"></g>
     <g class="gate hit" tabindex="0" role="button" aria-label="The Gate: ${keys} of ${NS} keys found" transform="translate(${M.gate})"><g class="bob">${gateArt(keys)}</g><text y="82" font-size="${M.f + 5}" class="lab">The Gate</text><text y="${82 + M.f + 3}" font-size="${M.f - 3}" class="lab2">${keys} of ${NS} keys</text></g>
@@ -141,7 +133,7 @@ GC.drawMap = (host, onPick) => {
         <text y="${r * .72 + 38}" font-size="${M.f}" class="lab">${esc(s.short)}</text></g>`; }).join('')}
     <g class="bottle hit" tabindex="0" role="button" transform="translate(${M.bottle})">${bottleArt(!!S.bottle[GC.day()])}</g>
     <g class="whale hit" tabindex="0" role="button" aria-label="A whale with an exam tip" transform="translate(${M.whale})"><circle r="62" fill="transparent"/><g class="rock"><path d="M-60 8q4-38 50-38 46 0 60 30 6-22-6-34 14-2 20 10 8-14 20-12-4 20-22 24-2 34-48 34-50 2-74-14z" fill="#27517F"/><path d="M-58 12q30 10 56 8 34-2 48-14-6 20-40 22-42 2-64-16z" fill="#CFE6F2"/><circle cx="-34" cy="-4" r="4" fill="#fff"/><path class="spout" d="M-12-34q-2-16-16-18M-12-34q0-18 14-20M-12-32v-26" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><path d="M-72 22q18-8 36 0t36 0 36 0 36 0" stroke="#D8F6F2" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-    <g id="boat" pointer-events="none"><ellipse cy="20" rx="46" ry="9" fill="#0C6F80" opacity=".5"/><g class="rock" id="hull">${boats[GC.rank()]}${(GC.crewIds ? GC.crewIds().slice(-3) : []).map((id, k, a) => GC.crewHead(id, [-24, -6, 12][k + 3 - a.length], -13, .32)).join('')}</g></g></svg>`;
+    <g id="boat" pointer-events="none"><ellipse cy="20" rx="46" ry="9" fill="#0C6F80" opacity=".5"/><g class="rock" id="hull">${GC.hull(GC.rank(), GC.wear())}${GC.onDeck(GC.rank())}</g></g></svg>`;
   const bt = $('.bottle', host); bt.setAttribute('aria-label', bottleLabel(!!S.bottle[GC.day()])); wake(host);
   const boat = $('#boat', host), put = ([x, y]) => boat.setAttribute('transform', `translate(${x} ${y}) scale(${M.k})`);
   put(dock(at));

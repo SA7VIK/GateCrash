@@ -15,10 +15,10 @@ GC.fitTitles = app => { const box = $('.yd-scene', app), A = $$('.yd-scene li>a'
     const own = A.map((a, i) => { let v = base; while (v > low && crowded(a)) { v -= .5; T[i].style.fontSize = v + 'px'; } if (v <= low && crowded(a)) T[i].style.hyphens = 'auto'; return v; }), all = Math.max(Math.min(base, 17.5), Math.min(...own)); T.forEach((t, i) => { const v = Math.min(all, own[i]); t.style.fontSize = v < base ? v + 'px' : ''; }); };
   let w = 0, h = 0; fit(); document.fonts?.ready.then(fit); const ro = new ResizeObserver(() => { if (!box.isConnected) return ro.disconnect(); const x = box.clientWidth, y = innerWidth > 700 ? box.clientHeight : 0; if (x === w && y === h) return; w = x; h = y; requestAnimationFrame(fit); }); ro.observe(box); };
 /* The doodle of an island. It waits at the topic that is next, and comes to the topic you point at or tab to.
-   svg faces right, box is its viewBox, w its width as a share of the scene. at(a, h) is where it stands at a topic: left and top in the window, h its height.
+   svg faces right, box is its viewBox, head the top of its head for a hat from the harbour: [x, y, size, turn], w its width as a share of the scene. at(a, h) is where it stands at a topic: left and top in the window, h its height.
    home: where it lives while nobody points (Databases). fly: it flies instead of hopping. on(a): something else that answers */
 GC.runner = (app, o) => { const box = $('.yd-scene', app), A = $$('.yd-scene li>a', app); if (!box || !A.length) return;
-  const w = document.createElement('div'); w.className = `walker${o.fly ? ' fly' : ''}`; w.setAttribute('aria-hidden', 'true'); w.innerHTML = `<div class="w-flip"><svg viewBox="${o.box}">${o.svg}</svg></div>`; box.append(w);
+  const w = document.createElement('div'); w.className = `walker${o.fly ? ' fly' : ''}`; w.setAttribute('aria-hidden', 'true'); w.innerHTML = `<div class="w-flip"><svg viewBox="${o.box}">${o.svg}${GC.hatOn(o.head)}</svg></div>`; box.append(w);
   const start = Math.max(0, A.findIndex(a => a.matches('.nextup,.up'))); let at = -1, x0 = 0, y0 = 0, done, back;
   const go = (i, now) => { if (!box.isConnected) return; clearTimeout(back); const b = box.getBoundingClientRect(); w.style.width = Math.max(o.min || 40, Math.min(o.max || 64, b.width * o.w)) + 'px';
     const [px, py] = i < 0 ? o.home() : o.at(A[i], w.offsetHeight), x = Math.min(px - b.left, b.width - w.offsetWidth + (o.over || 16)), y = py - b.top, d = Math.hypot(x - x0, y - y0), ms = now || GC.calm ? 0 : Math.min(1500, 300 + d * (o.fly ? 1.1 : .9));
@@ -42,7 +42,7 @@ GC.subjectPage = (app, sub) => {
       <ul class="tc-bars">${R.map(([k, a, b]) => `<li>${k}<b>${a} of ${b}</b><span class="meter"><i style="width:${Math.min(100, a / b * 100)}%"></i></span></li>`).join('')}</ul>
       <a class="btn" href="#${t.id}">${done ? 'Open again' : R.some(r => r[1]) ? 'Continue' : 'Start'}${GC.key('Enter')}</a>`; };
   app.innerHTML = `<section class="yard yd">${th.ground ? `<div class="yd-ground" aria-hidden="true">${th.ground}</div>` : ''}<div class="wrap yd-one">
-    <div class="yard-top"><a class="yd-back" href="#"><span aria-hidden="true">${GC.boat(GC.rank(GC.xp()), 46)}</span><b><i>Back to </i>the sea</b></a><div><h1>${sub.place}</h1><p class="yd-name">${sub.name}</p></div><p class="lead">${sub.line}</p></div>
+    <div class="yard-top"><a class="yd-back" href="#"><span aria-hidden="true">${GC.boat(GC.rank(GC.xp()), 46, true)}</span><b><i>Back to </i>the sea</b></a><div><h1>${sub.place}</h1><p class="yd-name">${sub.name}</p></div><p class="lead">${sub.line}</p></div>
     <dl class="plate"><div><dt>Worth about</dt><dd>${Math.round(sub.avg)} marks</dd></div><div><dt>Cleared</dt><dd>${cleared} of ${c.topics.length}</dd></div></dl>
     <div class="yd-scene">${th.scene(L)}</div>
     <div class="yd-side"><section class="yd-topic" aria-label="About this topic"></section>

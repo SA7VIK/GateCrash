@@ -2,7 +2,7 @@
 window.GC = { subjects: [], content: {}, notes: {} };
 {
 const KEY = 'gatecrash.v1';
-const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, hp: {}, examLog: [], mocks: [], tries: [], fb: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
+const blank = () => ({ days: {}, cards: {}, solved: {}, puzzles: {}, q: {}, boss: {}, bottle: {}, cleared: {}, rev: {}, match: {}, miss: {}, beat: {}, mastery: {}, plan: {}, hp: {}, examLog: [], mocks: [], tries: [], fb: {}, chests: 0, bought: {}, wear: {}, revMode: 'flip', pos: 'pds', mute: false, name: '', board: false, boardAt: 0 });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -25,7 +25,7 @@ GC.save = () => {
 const today = () => S.days[GC.day()] || (S.days[GC.day()] = { s: 0, q: 0 });
 
 /* ---- XP is always worked out from what was done, so it can never drift ---- */
-const QXP = { easy: 10, hard: 20, pyq: 25 };
+const QXP = { easy: 10, hard: 20, pyq: 25, formal: 30 }; /* formal: set 3, worded like the exam */
 GC.qxp = (q, first) => Math.round((QXP[q.d] || 10) * (first ? 1 : .5));
 /* a topic's questions: set 1 (clears the topic) and any extra practice sets */
 GC.topicQs = t => t.sets ? [...t.qs, ...t.sets.flatMap(s => s.qs)] : t.qs;
@@ -40,7 +40,12 @@ GC.ranks = [
   { xp: 0, name: 'Stowaway', ship: 'Raft' }, { xp: 150, name: 'Deckhand', ship: 'Red dinghy' },
   { xp: 500, name: 'Navigator', ship: 'Striped sloop' }, { xp: 1100, name: 'First mate', ship: 'Twin-sail cutter' },
   { xp: 1800, name: 'Captain', ship: 'Royal galleon' }, { xp: 2600, name: 'Admiral', ship: 'Golden flagship' },
-  { xp: 3800, name: 'Sea legend', ship: 'Dragon longship' }, { xp: 5000, name: 'Storm rider', ship: 'Flying airship' }];
+  { xp: 3800, name: 'Sea legend', ship: 'Dragon longship' }, { xp: 5000, name: 'Storm rider', ship: 'Flying airship' },
+  /* everything on the site together gives about 87,000 XP: the last ship is for those who have done nearly all of it */
+  { xp: 8000, name: 'Deep diver', ship: 'Brass submarine' }, { xp: 12000, name: 'Ice captain', ship: 'Ice breaker' },
+  { xp: 17000, name: 'Lantern bearer', ship: 'Lantern junk' }, { xp: 24000, name: 'Turtle rider', ship: 'Turtle ship' },
+  { xp: 33000, name: 'Whale singer', ship: 'Whale ship' }, { xp: 44000, name: 'Fire sailor', ship: 'Phoenix' },
+  { xp: 58000, name: 'Star sailor', ship: 'Comet clipper' }, { xp: 75000, name: 'Legend of the Gate', ship: 'Twelve-key ark' }];
 GC.rank = (x = GC.xp()) => { let i = 0; GC.ranks.forEach((r, k) => { if (x >= r.xp) i = k; }); return i; };
 
 GC.stats = () => {
@@ -59,12 +64,13 @@ GC.stats = () => {
 GC.earn = (change, label) => {
   const a = GC.xp(), ra = GC.rank(a); change(S); const b = GC.xp(), rb = GC.rank(b);
   GC.save();
-  if (b > a) GC.toast('+' + (b - a) + ' XP', label);
+  if (b > a) { GC.toast('+' + (b - a) + ' XP', label); GC.chestEarned?.(a, b); }
   /* a rank-up waits until the key of a won exam has landed, so the two never cover each other */
+  if (rb > ra) { S.ship = Math.max(rb, S.ship ?? 0); GC.save(); }
   if (rb > ra) setTimeout(function up() {
     const kp = document.querySelector('.kp'); if (kp && !kp.classList.contains('landed')) return setTimeout(up, 300);
     GC.sfx('win'); GC.confetti(120);
-    GC.dialog(`<div class="prize">${GC.boat(rb, 220)}</div><h2>You are now ${/^A/.test(GC.ranks[rb].name) ? 'an' : 'a'} ${GC.ranks[rb].name}</h2><p>New ship unlocked: the ${GC.ranks[rb].ship}. It is already waiting for you on the map.</p>`, 'Take the wheel');
+    GC.dialog(`<div class="prize">${GC.boat(rb, 220, true)}</div><h2>You are now ${/^A/.test(GC.ranks[rb].name) ? 'an' : 'a'} ${GC.ranks[rb].name}</h2><p>New ship unlocked: the ${GC.ranks[rb].ship}. It is already waiting for you on the map.</p>`, 'Take the wheel');
   }, 700);
   GC.hud && GC.hud();
 };
@@ -137,6 +143,8 @@ const merge = (a, b) => {
   o.beat = { ...b.beat, ...a.beat }; o.miss = {}; for (const [k, v] of Object.entries({ ...b.miss, ...a.miss })) { const x = a.miss?.[k], y = b.miss?.[k], m = x && y ? (y.a > x.a ? y : x) : v; if (!o.beat[k]) o.miss[k] = m; }
   const seen = new Set(); o.mocks = [...(a.mocks || []), ...(b.mocks || [])].filter(m => !seen.has(m.at) && seen.add(m.at)).sort((x, y) => x.at - y.at).slice(-30); o.missSeeded = a.missSeeded || b.missSeeded;
   o.fb = { ...b.fb, ...a.fb };
+  /* the harbour: chests are opened in order, so the larger number holds both. Of two sets of clothes the newer one counts */
+  o.chests = Math.max(a.chests || 0, b.chests || 0); o.bought = { ...b.bought, ...a.bought }; o.wear = { ...((b.wear?.at || 0) > (a.wear?.at || 0) ? b.wear : a.wear) }; o.ship = Math.max(a.ship ?? -1, b.ship ?? -1); if (o.ship < 0) delete o.ship;
   o.match = { ...b.match, ...a.match }; for (const [k, v] of Object.entries(b.match || {})) o.match[k] = Math.min(v, o.match[k]);
   o.mastery = { ...a.mastery }; for (const [k, v] of Object.entries(b.mastery || {})) { const m = o.mastery[k] || {}, g = [m.gold, v.gold].filter(Boolean); o.mastery[k] = { gold: g.length ? Math.min(...g) : 0, best: Math.max(m.best ?? 0, v.best ?? 0), last: Math.max(m.last ?? -1, v.last ?? -1) }; if (o.mastery[k].last < 0) delete o.mastery[k].last; }
   { const x = a.plan || {}, y = b.plan || {}, w = (y.at || 0) > (x.at || 0) ? y : x; o.plan = { ...w, ticks: { ...y.ticks, ...x.ticks }, pass: [x.pass, y.pass].filter(Boolean).sort((p, q) => q.n - p.n || q.from - p.from)[0] }; if (!o.plan.pass) delete o.plan.pass; }
@@ -167,7 +175,7 @@ async function pushCloud() {
   try {
     await c.sync(old => { if (old) S = merge(S, JSON.parse(old)); return JSON.stringify(S); });
     localStorage.setItem(KEY, JSON.stringify(S));
-    if (S.board) { const s = GC.stats(); await c.post({ name: (S.name || 'A sailor').slice(0, 24), xp: GC.xp(), solved: s.solved, secs: Math.round(s.secs), cleared: s.cleared }); }
+    if (S.board) { const s = GC.stats(); await c.post({ name: (S.name || 'A sailor').slice(0, 24), xp: Math.min(99999, GC.xp()), solved: s.solved, secs: Math.round(s.secs), cleared: s.cleared }); }
     c.savedAt = Date.now();
   } catch (e) { dirty = true; ok = false; }
   c.failed = !ok; writing = false; return ok;

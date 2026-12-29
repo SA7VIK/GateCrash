@@ -17,7 +17,7 @@ GC.content.db.theme = {
   ground: '<i class="boards"></i>',
   scene: L => `<div class="library">${top}<div class="cabinet">
     <ol class="drawers">${L.map(({ t, i, p, done, next }) => `<li><a class="drawer${done ? ' filed' : next ? ' nextup' : ''}" href="#${t.id}"><span class="index" aria-hidden="true">${Array.from({ length: done ? 5 : Math.ceil(p.pct / 25) }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</span><span class="front"><span class="plaque"><span class="ttl">${i + 1}.&nbsp;${t.name}</span><span class="sub">${t.tag}</span><span class="foot">${t.hot ? '<em class="hot">Asked often</em>' : '<em class="lite">Good to know</em>'}<span class="st">${done ? 'In order' : next ? 'Next up' : p.pct + '%'}</span></span></span><i class="pull" aria-hidden="true"></i></span></a></li>`).join('')}</ol></div><i class="feet" aria-hidden="true"></i></div>`,
-  after: app => { const lib = app.querySelector('.library'), kip = app.querySelector('.kip'); GC.runner(app, { box: '-34 -100 88 102', svg: GC.cat(0, 0, { fur: C.org }), w: .06, min: 38, max: 54, asleep: on => lib.classList.toggle('awake', !on),
+  after: app => { const lib = app.querySelector('.library'), kip = app.querySelector('.kip'); GC.runner(app, { box: '-34 -100 88 102', head: [0, -84], svg: GC.cat(0, 0, { fur: C.org }), w: .06, min: 38, max: 54, asleep: on => lib.classList.toggle('awake', !on),
     home: () => { const r = kip.getBoundingClientRect(); return [r.left + r.width * .2, r.top + r.height * .1]; }, at: (a, h) => { const r = a.querySelector('.front').getBoundingClientRect(); return [r.left + 9, r.top - h + 5]; } }); }
 };
 }

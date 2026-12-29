@@ -1,0 +1,77 @@
+/* The harbour: the quay with the chests, the shop under its awning, the cabinet with the finds. And the chest in the top bar. */
+#loot{position:relative;color:#fff;text-decoration:none}#loot svg{display:block;overflow:visible}#loot[aria-current]{background:#ffffff1f;border-color:var(--yel)}
+#loot b{position:absolute;right:-7px;top:-6px;min-width:21px;height:21px;box-sizing:border-box;padding:3px 5px 0;border:2px solid #14284B;border-radius:11px;background:var(--yel);color:#14284B;font:800 13px/1 var(--disp);text-align:center}#loot b[hidden]{display:none}
+#loot.hop svg{animation:hb-hop .9s cubic-bezier(.3,.7,.4,1) 2}@keyframes hb-hop{30%{transform:translateY(-9px) rotate(-8deg)}60%{transform:translateY(2px) rotate(5deg)}}
+/* the quay */
+.hb-top .pgx-fig b{white-space:nowrap}.hb-top .pgx-fig.pgx-fig{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hb{--ink:#14284B}.hb-l{display:flex;flex-direction:column;min-width:0;border:4px solid #14284B;border-radius:18px;overflow:hidden;background:#FFF8E6;color:#14284B}
+.hb-quay{position:relative;min-height:230px;overflow:hidden}.hb-pic{display:block;width:100%;height:100%;overflow:visible}
+.hb-sky{fill:#CDEFF2}.hb-sea{fill:#25AEB9}.hb-stars{display:none}
+.hb-chest{cursor:pointer}.hb-c{animation:hb-in .5s cubic-bezier(.3,1.5,.5,1)}.hb-c.open{animation:hb-pop .45s cubic-bezier(.3,1.4,.5,1)}.hb-chest:hover .hb-c:not(.open){transform:rotate(-2deg) scale(1.04)}
+@keyframes hb-in{from{transform:translateY(-26px)}}@keyframes hb-pop{35%{transform:scale(1.12,.86)}70%{transform:scale(.95,1.08)}}
+.hb-fly{animation:hb-fly .95s cubic-bezier(.2,.6,.5,1) both}@keyframes hb-fly{0%{transform:none;opacity:1}55%{transform:translate(calc(var(--x)*.7),var(--y));opacity:1}100%{transform:translate(var(--x),0);opacity:0}}
+.hb-act{flex:none;display:grid;gap:9px;padding:11px 18px 15px;border-top:4px solid #14284B}
+.hb-word{margin:0;min-height:2.6em;display:grid;align-content:center;font-size:17px;line-height:1.3}.hb-word b{font:800 21px/1.1 var(--disp)}
+.hb-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hb-btns .btn{padding-inline:8px;white-space:nowrap}
+.hb-next{display:flex;align-items:center;gap:12px;font-size:15.5px;line-height:1.2;white-space:nowrap}.hb-next .meter{flex:1 1 auto;height:11px;border-radius:6px;background:#14284B26;overflow:hidden}.hb-next .meter i{display:block;height:100%;border-radius:6px;background:#F2A900}
+/* the shop and the cabinet share one place, with one switch */
+.hb-deck{display:flex;flex-direction:column;min-width:0;border:4px solid #14284B;border-radius:18px;overflow:hidden;--shelf:#7A4A22}.hb-deck [hidden]{display:none!important}
+.hb-tabs{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hb-tabs button{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 11px;min-height:54px;padding:12px 14px 9px;border:0;border-bottom:4px solid #14284B;cursor:pointer;color:#14284B;background:#F2DDB4}
+.hb-tabs b{font:800 21px/1.1 var(--disp)}.hb-tabs span{font-size:15.5px;line-height:1.2}
+#hb-t-shop{border-right:4px solid #14284B}#hb-t-shop[aria-selected=true]{background:#FFF8E6;border-bottom-color:#FFF8E6}#hb-t-finds{background:var(--shelf);color:#fff}#hb-t-finds[aria-selected=true]{border-bottom-color:#0000}#hb-t-finds[aria-selected=false]{background:linear-gradient(#0004,#0004),var(--shelf)}
+.hb-tabs [aria-selected=false]:hover{filter:brightness(1.08)}.hb-tabs button:focus-visible{outline-offset:-7px}
+.hb-shop,.hb-finds{flex:1 1 auto;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;padding:12px 16px 14px}
+.hb-shop{background:#FFF8E6;color:#14284B}
+/* the awning is the row of shelves you can choose from */
+.hb-kinds{flex:none;display:grid;grid-template-columns:repeat(5,auto);margin:-12px -16px 12px}
+.hb-kinds button{position:relative;min-height:46px;padding:10px 6px 9px;border:0;border-radius:0 0 17px 17px;font:700 17px/1.1 var(--disp);cursor:pointer;color:#14284B;background:#fff;box-shadow:inset 0 -4px #14284B26,0 3px #14284B1f}
+.hb-kinds button:nth-child(odd){background:#E23B1E;color:#fff}.hb-kinds button:hover{filter:brightness(1.05)}.hb-kinds [aria-pressed=true]{min-height:52px}.hb-kinds [aria-pressed=true]:nth-child(n){background:var(--yel);color:#14284B;box-shadow:inset 0 -4px #14284B}
+.hb-kinds button:focus-visible{outline-offset:-6px;outline-color:#14284B}
+.hb-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+.hb-it{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0;min-height:0;padding:7px 6px 8px;border:2px solid #14284B40;border-radius:14px;background:#fff;color:#14284B;cursor:pointer;font:600 15.5px/1.2 var(--body)}
+.hb-it>svg{flex:1 1 0;min-height:40px;width:100%;overflow:visible}.hb-it b{font:700 16.5px/1.1 var(--disp);margin-top:4px}
+.hb-it:hover{border-color:#14284B}.hb-it.on{border:4px solid #14284B;padding:5px 4px 6px;background:var(--yel)}
+.hb-it.far .hb-coin{opacity:.62}.hb-coin{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-variant-numeric:tabular-nums}.hb-own{font-weight:700;color:#0B5F44}.hb-it.on .hb-own{color:inherit}
+.hb-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:74px;box-sizing:border-box;margin-top:12px;padding:8px 12px 9px 16px;border:3px solid #14284B;border-radius:14px;background:#fff;color:#14284B}
+.hb-bar p{margin:0;min-width:0}.hb-bar b{display:block;font:800 19px/1.15 var(--disp)}.hb-bar b i{margin-left:10px;font:700 15px/1 var(--body);opacity:.75}.hb-bar span{font-size:16px;line-height:1.35}.hb-bar .btn{flex:none;min-width:148px}
+.hb-try{display:none}
+/* the cabinet */
+.hb-finds{background:var(--shelf)}
+.hb-case{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:9px}
+.hb-f{display:grid;place-items:center;min-width:0;min-height:0;padding:5px;border:2px solid #14284B;border-radius:10px;background:#FFF1D0;box-shadow:inset 0 5px 0 #0000001f;cursor:pointer}.hb-f.off{background:#5C3516}
+.hb-f svg{display:block;width:100%;height:100%;min-height:36px;max-height:92px}.hb-f.on{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel)}.find .shade :is(path,circle,ellipse,rect){fill:#7A4F2B!important;stroke:#7A4F2B!important}
+.hb-finds .hb-bar{min-height:96px;background:#FFF8E6}
+/* windows */
+.hb-got{display:grid;place-items:center;padding:16px;border-radius:16px;background:#FFF1D0;border-bottom:14px solid #7A4A22}
+.hb-sum{display:flex;align-items:baseline;gap:9px;font-size:19px}.hb-sum .hb-coin{font:800 38px/1 var(--disp)}.hb-sum svg{width:34px;height:34px;align-self:center}
+.hb-new{list-style:none;margin:6px 0 20px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;text-align:center}.hb-new b{display:block;font:700 15.5px/1.15 var(--disp)}
+.prize.hb-ships{display:flex;justify-content:center;align-items:flex-end;gap:10px;padding-inline:14px}.hb-ships .boatpic{flex:0 1 150px;min-width:0;height:auto}
+.boatpic{overflow:visible}.walker svg{overflow:visible}
+/* on the map */
+@keyframes hb-float{50%{transform:translateY(-9px)}}.float{animation:hb-float 6s ease-in-out infinite}
+html[data-theme=dark] #loot b{border-color:#0A1225}
+html[data-theme=dark] .hb :is(.hb-l,.hb-deck){border-color:#4A5F8C}html[data-theme=dark] .hb-sky{fill:#14213F}html[data-theme=dark] .hb-sea{fill:#17506B}html[data-theme=dark] .hb-stars{display:block}html[data-theme=dark] :is(.hb-clouds,.hb-gulls){display:none}
+html[data-theme=dark] .hb :is(.hb-l,.hb-shop,#hb-t-shop[aria-selected=true]){background:#1B2946;color:#E9EFFB}html[data-theme=dark] #hb-t-shop[aria-selected=true]{border-bottom-color:#1B2946}html[data-theme=dark] #hb-t-shop{background:#2A3A5E;color:#E9EFFB}html[data-theme=dark] .hb-act{border-color:#4A5F8C}
+html[data-theme=dark] .hb-next .meter{background:#ffffff26}html[data-theme=dark] .hb-it:not(.on){background:#D9E3F0;border-color:#0000}html[data-theme=dark] .hb-bar{background:#E8EEF8;border-color:#4A5F8C;--ink:#14284B}html[data-theme=dark] .hb-kinds button:not([aria-pressed=true]):nth-child(even){background:#D9E3F0}html[data-theme=dark] .hb-finds{filter:brightness(.92)}
+@media(prefers-reduced-motion:reduce){#loot.hop svg,.hb-c,.hb-fly,.float{animation:none!important}}
+@media(min-width:1000px){.hb .dk-one{grid-template-columns:minmax(340px,43%) minmax(0,1fr)}}
+@media(min-width:1000px) and (min-height:600px){.hb :is(.hb-l,.hb-deck){min-height:0}.hb-quay{flex:1 1 0;min-height:0}.hb-pic{position:absolute;inset:0}}
+@media(min-width:1000px) and (max-height:700px){.hb-tabs button{min-height:46px;padding-block:9px 6px}.hb-kinds button{min-height:40px}.hb-kinds [aria-pressed=true]{min-height:45px}.hb-bar{min-height:64px;margin-top:9px;padding-block:5px 6px}.hb-finds .hb-bar{min-height:84px}.hb-bar span{font-size:15.5px;line-height:1.3}.hb-act{gap:6px;padding-block:7px 10px}.hb-grid{gap:8px}}
+@media(max-width:999px){.hb .dk-one{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.hb-quay{height:300px}.hb-grid{grid-auto-rows:150px}.hb-case{grid-auto-rows:92px}}
+/* where the quay and the shop stand below each other, the bar stays in view */
+@media(max-width:999px){.hb-deck{overflow:clip}.hb-bar{position:sticky;bottom:14px;z-index:1;box-shadow:0 0 0 7px var(--bar),0 14px 0 7px var(--bar)}.hb-shop{--bar:#FFF8E6}.hb-finds{--bar:var(--shelf)}.hb-try{display:block;flex:none;width:76px;height:70px;padding:5px;border-radius:10px;background:#25AEB9}.hb-try svg{display:block;width:100%;height:100%}.hb-bar p{flex:1 1 auto}html[data-theme=dark] .hb-shop{--bar:#1B2946}}
+@media(max-width:700px){.hb-bar{bottom:calc(76px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;min-height:148px;padding:9px 11px 11px}.hb-bar .btn{grid-column:1/-1}.hb-finds .hb-bar{display:flex;min-height:142px}.hb-quay{height:236px}.hb-l,.hb-deck{border-width:3px}.hb-act{padding-inline:14px}
+  .hb-shop,.hb-finds{padding-inline:12px}.hb-kinds{margin-inline:-12px;grid-template-columns:repeat(5,auto)}.hb-kinds button{padding-inline:3px;font-size:14.5px}
+  .hb-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:138px;gap:8px}.hb-it b{font-size:15px}
+  .hb-case{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:78px}.hb-new{grid-template-columns:repeat(3,minmax(0,1fr))}.hb-tabs b{font-size:19px}}
+/* all the ships: on the water, so that white sails show. What is still ahead is a shadow */
+.dlg-fleet{width:min(1120px,94vw);max-width:none}.dlg-fleet .dlg{max-width:none}.dlg .ships.fleet{grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 10px;margin:12px 0 18px}
+.fleet svg.boatpic{box-sizing:border-box;width:100%;padding:16px 10px 0;border:0;border-bottom:9px solid #0C7F90;border-radius:12px;background:#25AEB9;overflow:hidden}.fleet li b{font-size:16.5px;line-height:1.12}.fleet li span{font-size:15px}.fleet li.now svg.boatpic{border-color:var(--yel)}
+.fleet li:not(.got) svg.boatpic{filter:none;background:#DCE6EE;border-color:#B9C8D6}.fleet li:not(.got) svg :is(path,circle,ellipse,rect){fill:#A9BACB!important}.fleet li:not(.got) svg [stroke]{stroke:#A9BACB!important}.fleet li:not(.got) svg [fill=none]{fill:none!important}
+html[data-theme=dark] .fleet li svg.boatpic{background:#17506B;border-color:#0F3A50}html[data-theme=dark] .fleet li.now svg.boatpic{border-color:var(--yel)}html[data-theme=dark] .fleet li:not(.got) svg.boatpic{filter:none;background:#24365C;border-color:#1B2946}html[data-theme=dark] .fleet li:not(.got) svg :is(path,circle,ellipse,rect){fill:#42598D!important}html[data-theme=dark] .fleet li:not(.got) svg [stroke]{stroke:#42598D!important}html[data-theme=dark] .fleet li:not(.got) svg [fill=none]{fill:none!important}
+@media(max-width:999px){.dlg .ships.fleet{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:480px){.dlg .ships.fleet{grid-template-columns:repeat(3,minmax(0,1fr))}.fleet li b{font-size:15px}.fleet li span{font-size:14px}}
+/* the top bar has one button more */
+#hud .xp .meter{min-width:44px}#hud .chips{margin-left:16px;white-space:nowrap}
+@media(max-width:620px){#hud #loot{margin-left:auto}#hud .bar>button:first-of-type{margin-left:6px}#hud :is(#h-sub,.xp b){max-width:calc(100vw - 266px)}}
+@media(max-width:360px){.hb-top .pgx-fig b{font-size:24px}#hud .me-btn{width:38px;height:38px}#hud #loot svg{width:23px}#hud #loot~button,#hud .bar>button:first-of-type{margin-left:4px}#hud :is(#h-sub,.xp b){max-width:calc(100vw - 226px)}}

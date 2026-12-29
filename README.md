@@ -20,6 +20,8 @@ Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (
 
 **I'm stuck** (or `H`) is for a question the student cannot answer. It opens three steps beside the question: the lesson pages that teach it, a clue, and the solution. The solution costs one of five hearts a day, or nothing once the student has worked on the question for a fair time. A question solved this way does not count as right. It goes into the mistake book and comes back the next day, and it counts once the student solves it alone. Three right in a row, or a question beaten in the mistake book, wins a heart back.
 
+**The harbour** (`#harbour`) makes XP worth collecting for longer: sixteen ships up to 75,000 XP, a treasure chest every 500 XP, a shop where the coins buy sails, flags, hats and company for the map, and a cabinet with 24 finds from the history of computing. It is only for looks. XP is never spent.
+
 **Study next** (`#focus`) ranks every topic by the marks it is worth in a paper and how well you know it (pages read, right on first try, open mistakes). The home page shows the top topic, the mistake book and the mock test as today's plan.
 
 The moon button in the top bar switches to night colours. Without a choice, the site follows the device.

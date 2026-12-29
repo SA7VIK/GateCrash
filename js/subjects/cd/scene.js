@@ -40,6 +40,6 @@ GC.content.cd.theme = {
   clearLine: (n, all) => `${n} of ${all} floors have light.`,
   ground: '<i class="hill"></i>',
   scene: L => `<div class="tower">${drake}<ol class="storeys">${L.map(({ t, i, p, done, next }) => `<li style="--k:${i}"><a class="storey${done ? ' bright' : next ? ' nextup' : ''}" href="#${t.id}"><span class="cell" aria-hidden="true"><svg viewBox="0 0 420 150" preserveAspectRatio="xMidYMax meet">${ROOM[t.id]()}</svg></span><span class="plate2"><span class="ttl">${i + 1}.&nbsp;${t.name}</span><span class="sub">${t.tag}</span><span class="foot">${t.hot ? '<em class="hot">Asked often</em>' : '<em class="lite">Good to know</em>'}<span class="st">${done ? 'Light on' : next ? 'Next up' : p.pct + '%'}</span></span></span></a></li>`).join('')}</ol>${gate}</div>`,
-  after: app => GC.runner(app, { box: '-68 -56 138 96', svg: hatch, w: .085, min: 48, max: 74, fly: 1, at: a => { const r = a.querySelector('.cell').getBoundingClientRect(); return [r.left + 5, r.top + 3]; } })
+  after: app => GC.runner(app, { box: '-68 -56 138 96', head: [40, -38, .62, 6], svg: hatch, w: .085, min: 48, max: 74, fly: 1, at: a => { const r = a.querySelector('.cell').getBoundingClientRect(); return [r.left + 5, r.top + 3]; } })
 };
 }

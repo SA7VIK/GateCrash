@@ -37,6 +37,6 @@ GC.content.dl.theme = {
   clearLine: (n, all) => `${n} of ${all} houses have their lights on.`,
   ground: canal,
   scene: L => `<div class="town"><ol class="huts">${L.map(item).join('')}</ol></div>`,
-  after: app => GC.runner(app, { box: '-46 -134 98 136', svg: cat(0, 0, { pole: 1 }), w: .068, min: 42, max: 60, over: 30, at: (a, h) => { const r = a.closest('li').getBoundingClientRect(); return [r.right - 16, r.bottom - 9 - h]; } })
+  after: app => GC.runner(app, { box: '-46 -134 98 136', head: [0, -84], svg: cat(0, 0, { pole: 1 }), w: .068, min: 42, max: 60, over: 30, at: (a, h) => { const r = a.closest('li').getBoundingClientRect(); return [r.right - 16, r.bottom - 9 - h]; } })
 };
 }

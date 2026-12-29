@@ -27,6 +27,8 @@ All scripts share one object, `window.GC`. They are loaded in the order of `inde
 | `js/later.js`, `js/kit.js` | fetching a subject's puzzles and reasons when they are needed (`GC.ready`, `GC.start`, `GC.withWhy`); what all toys and puzzles share |
 | `js/config.js` | everything that changes with the exam year, sign-in, giving |
 | `js/world.js` | the twelve subjects, their topics and marks per year, the map |
+| `js/boats.js` | the sixteen ships, one per rank (`GC.ranks` in `core.js`), and the sails, flags and figures they can wear |
+| `js/treasure.js`, `js/harbour.js` | a chest every 500 XP, coins, the 24 finds; the harbour (`#harbour`) with its shop, hats and what floats on the map |
 | `js/subjects/<id>/` | `lessons.js` (pages, examples, set 1, exam questions), `sets.js` (extra pages, set 2), `hall.js` (set 3: exam wording), `scene.js` (the drawing), `puzzles.js` (toys and puzzles), `why.js` (why each wrong option is wrong, and the solutions of set 3) |
 | `js/cards/` | revision cards, and their full questions with reasons |
 | `js/island.js`, `lesson.js`, `quiz.js`, `boss.js` | the page of an island, of a topic, a list of questions, the final exam |
@@ -39,7 +41,7 @@ All scripts share one object, `window.GC`. They are loaded in the order of `inde
 
 Ids: `pds algo coa os cn db cd toc dm em dl ga`. Topic `os-vm`, question `os-vm3`, page address `#os-vm`.
 
-Styles are read in this order, and a later file wins over an earlier one: `base` `scenes` `cards` `night` `pages` `desk` `island` `practice` `revise` `progress` `home` `lamp`. Each starts with a line that says what it holds. Put a rule into the file of its page.
+Styles are read in this order, and a later file wins over an earlier one: `base` `scenes` `cards` `night` `pages` `desk` `island` `practice` `revise` `progress` `harbour` `home` `lamp`. Each starts with a line that says what it holds. Put a rule into the file of its page.
 
 ## Recipes
 
@@ -49,6 +51,9 @@ Styles are read in this order, and a later file wins over an earlier one: `base`
 - **Longer solution** of a question outside set 3: `tools/solutions/`. Three to five steps, one line to remember, and a drawing or table only where it helps. Then `node tools/solutions/build.cjs` and the stamp. Until that file is loaded the short `e` of the question stands, and the clue still comes from `e`. Never copied from other sites: GATE Overflow and the coaching institutes forbid it.
 - **Exam wording**: formal, long, complete ("Let … denote", "Which of the following statements is/are TRUE?"), two or more ideas, a trap that a careless reader falls into. A third or more with several right options, sometimes one, sometimes all four. Own questions only, never copied. Each one is worked out again in `tests/answers/<id>-hall.cjs`, or named there under `argued` if only an argument can settle it.
 - **Original wording**: a previous-year question gets the button “See the original wording” when `from` of its paper in `js/pyq-keys.js` names it (`question id:number in the paper`). The text itself is cut out of the student's own copy of the official PDF, never stored in the repository. The papers are © of the GATE institutes: never put them into the repository. `GC.paperBox` takes in all files at once and recognises them. `at` holds the places of the questions in the scan of 2021, which has no text.
+- **Ship**: one entry in `SHIPS` (`js/boats.js`) and one rank in `core.js`. The cloth is written as `{a}`, `{a2}`, `{b}` instead of a colour, so that every sail of the shop fits. White sails need a dark ground.
+- **Something for the shop**: a drawing in `GC.cloths`, `GC.flags`, `GC.figures` (`boats.js`), `GC.hats` or `GC.seaArt` (`harbour.js`) and, with the same name and in the same order, a line in `GC.shop`. A piece for the sea also needs a place in each of the three layouts in `world.js`. Prices together stay below what 174 chests hold (about 10,400 coins). Only for looks: nothing in the shop may help with studying, and XP is never spent.
+- **A find**: two for each subject, a true story, checked before it is written. Which chest holds it: `AT` in `treasure.js`. What lies in a chest never changes afterwards, because only the number of opened chests is saved.
 - **Mock test**: `MIX` in `js/mock.js` holds the share of each kind of question, counted in the official keys. Warm-ups never come.
 - **Puzzle**: `GC.play.name = (el, win) => GC.rounds(el, 3, win, (round, done) => …)`. It draws no Next button of its own. Puzzles stay optional.
 - **A deck of revision cards** (`#revise-os`): the table in `css/revise.css`, from `.rt` on. A card goes to the pile on the side of its button and its arrow key: once more at the left, known at the right.

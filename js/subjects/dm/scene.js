@@ -28,6 +28,6 @@ GC.content.dm.theme = {
   ground: hill + '<i class="lawn"></i>',
   scene: L => `<div class="henge"><ol class="slabs">${L.map(stone).join('')}</ol></div>`,
   /* one sheep walks the circle: it waits at the stone that is next up, hops to any stone you point at or tab to, and grazes when it gets there */
-  after: app => GC.runner(app, { box: '-34 -70 96 72', svg: sheep(0, 0), w: .074, min: 46, max: 58, over: 34, at: (a, h) => { const r = a.closest('li').getBoundingClientRect(); return [r.right - 14, r.bottom - h + 2]; } })
+  after: app => GC.runner(app, { box: '-34 -70 96 72', head: [35, -62, .68], svg: sheep(0, 0), w: .074, min: 46, max: 58, over: 34, at: (a, h) => { const r = a.closest('li').getBoundingClientRect(); return [r.right - 14, r.bottom - h + 2]; } })
 };
 }

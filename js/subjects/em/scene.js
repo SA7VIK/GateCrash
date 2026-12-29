@@ -31,7 +31,7 @@ GC.content.em.theme = {
   ground: dome,
   scene: L => `<div class="sky"><ol class="astrs">${L.map(item).join('')}</ol></div>`,
   after: app => { const tube = app.querySelector('.scope'), wing = d => `<path class="wing${d < 0 ? ' far' : ''}" d="M${d * 18}-42q${d * 34}-20 ${d * 46}-2-${d < 0 ? -10 : 10} 4-${d < 0 ? -12 : 12} 12-${d < 0 ? -10 : 10} 0-${d < 0 ? -12 : 12} 10-14-2-${d < 0 ? -22 : 22}-6z" fill="#8A5A34" ${N}/>`;
-    GC.runner(app, { box: '-70 -112 140 114', svg: `<g class="wings">${wing(-1)}${wing(1)}</g>${owl(0, 0, { k: 1, hat: '#B8336A' })}`, w: .1, min: 62, max: 86, fly: 1, at: (a, h) => { const r = a.getBoundingClientRect(), l = a.querySelector('.lens').getBoundingClientRect(); return [r.right - h * 1.05, l.bottom - h - 2]; },
+    GC.runner(app, { box: '-70 -112 140 114', head: [0, -70, .86], svg: `<g class="wings">${wing(-1)}${wing(1)}</g>${owl(0, 0, { k: 1, hat: GC.wear().hat ? '' : '#B8336A' })}`, w: .1, min: 62, max: 86, fly: 1, at: (a, h) => { const r = a.getBoundingClientRect(), l = a.querySelector('.lens').getBoundingClientRect(); return [r.right - h * 1.05, l.bottom - h - 2]; },
       /* the tube points up to the right by itself, at 58 degrees */
       on: a => { if (!tube) return; const m = tube.ownerSVGElement.getScreenCTM(), l = a.querySelector('.lens').getBoundingClientRect(), x = 705 * m.a + m.e, y = 150 * m.d + m.f, g = Math.atan2(l.top + l.height / 2 - y, l.left + l.width / 2 - x) * 57.3; tube.style.transform = `rotate(${Math.max(-172, Math.min(-8, g)) + 58}deg)`; } }); }
 };

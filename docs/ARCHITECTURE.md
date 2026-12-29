@@ -54,6 +54,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 | The offline helper fetches the rest in the background | Everything works without internet, also what nobody has opened | The first visit still moves 1.3 MB in all, only not before the page is ready |
 | The whole progress as one JSON text | One write per save, merging in one place, no migrations | Each save sends all of it: 228 KB at the very most (every question answered, a year of daily use) |
 | Merging in the browser | No server | The rules can check shape and size, not whether the XP was earned: a determined student can cheat on the leaderboard |
+| Chests, coins and XP are worked out, not saved: only the number of opened chests and the list of bought things are | They cannot drift, and two devices agree without a server | The contents of a chest and the prices must not change later, or somebody's purse changes with them |
 | Pages drawn as text (`innerHTML`) | Short code, fast | Every text from a person must go through `GC.esc` or be set as text |
 | Each laptop page fits one window | Calm, no scrolling | Needs many special cases by window size, hence `tests/run.mjs fit` |
 

@@ -60,7 +60,7 @@ GC.voyageBand = () => { const v = GC.voyage(); if (!v) return ''; const T = topi
   const plan = GC.planSummary ? GC.planSummary() : '', body = v.phase === 'sharpen'
     ? `<p class="voy-pace">Time to sharpen. No new islands now: revision cards, your mistake book and full papers win the most marks in the last weeks.</p>${plan}`
     : plan || `<p class="voy-pace">${paceLine(v)}</p>${todayLine(v)}`;
-  const P = GC.planParts && GC.planParts(), bar = `<div class="voy-sail" style="--p:${(pct / 100).toFixed(3)}">${GC.boat(GC.rank(GC.xp()), 46)}<div class="voy-bar" role="img" aria-label="${v.done} of ${T.length} topics cleared"><i style="width:${pct}%"></i></div></div>`;
+  const P = GC.planParts && GC.planParts(), bar = `<div class="voy-sail" style="--p:${(pct / 100).toFixed(3)}">${GC.boat(GC.rank(GC.xp()), 46, true)}<div class="voy-bar" role="img" aria-label="${v.done} of ${T.length} topics cleared"><i style="width:${pct}%"></i></div></div>`;
   if (P) return `<div class="voy voy-v3"><div class="voy-row"><div class="voy-clock">${head(v)}</div><div class="voy-done">${wins(true)}${bar}</div></div>
     ${v.phase === 'sharpen' ? '<p class="voy-pace">Time to sharpen. No new islands now: revision cards, your mistake book and full papers win the most marks in the last weeks.</p>' : ''}
     ${P.fits ? `<div class="voy-act"><p class="voy-line">${P.line}</p>${P.button}</div>` : `<div class="voy-warn">${P.verdict}${P.button}</div>`}
