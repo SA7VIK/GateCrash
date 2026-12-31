@@ -85,6 +85,5 @@ html[data-theme=dark] .hb-deck{--cork:#8A6233}html[data-theme=dark] #hb-t-jobs{b
 html[data-theme=dark] .fleet li svg.boatpic{background:#17506B;border-color:#0F3A50}html[data-theme=dark] .fleet li.now svg.boatpic{border-color:var(--yel)}html[data-theme=dark] .fleet li:not(.got) svg.boatpic{filter:none;background:#24365C;border-color:#1B2946}html[data-theme=dark] .fleet li:not(.got) svg :is(path,circle,ellipse,rect){fill:#42598D!important}html[data-theme=dark] .fleet li:not(.got) svg [stroke]{stroke:#42598D!important}html[data-theme=dark] .fleet li:not(.got) svg [fill=none]{fill:none!important}
 @media(max-width:999px){.dlg .ships.fleet{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:480px){.dlg .ships.fleet{grid-template-columns:repeat(3,minmax(0,1fr))}.fleet li b{font-size:15px}.fleet li span{font-size:14px}}
 /* the top bar has one button more */
-#hud .xp .meter{min-width:44px}#hud .chips{margin-left:16px;white-space:nowrap}
 @media(max-width:620px){#hud #loot{margin-left:auto}#hud .bar>button:first-of-type{margin-left:6px}#hud :is(#h-sub,.xp b){max-width:calc(100vw - 266px)}}
 @media(max-width:360px){.hb-top .pgx-fig b{font-size:24px}#hud .me-btn{width:38px;height:38px}#hud #loot svg{width:23px}#hud #loot~button,#hud .bar>button:first-of-type{margin-left:4px}#hud :is(#h-sub,.xp b){max-width:calc(100vw - 226px)}}

@@ -64,7 +64,7 @@ GC.pointAt = (A, show) => { let t; A.forEach((a, i) => { const arm = () => { cle
 GC.key = (k, pre) => `<kbd class="kc${pre ? ' pre' : ''}" aria-hidden="true">${k}</kbd>`;
 /* the rounds of a puzzle. A solved round stays on the screen, with its message, until you press Next.
    The last round counts as soon as it is solved (win.solved), and Finish shows the closing words (win) */
-GC.rounds = (el, n, win, start) => { let r = 0; const pz = el.closest('.pz'), b = GC.$('[data-next]', pz), put = on => { b.innerHTML = (r + (on ? 0 : 1) >= n ? 'Finish the puzzle' : 'Next round') + GC.key('Enter'); b.disabled = !on; }; pz.dataset.rounds = n;
+GC.rounds = (el, n, win, start) => { let r = 0; const pz = el.closest('.pz'), b = GC.$('[data-next]', pz), put = on => { b.innerHTML = (r + (on ? 0 : 1) >= n ? 'Finish' : 'Next round') + GC.key('Enter'); b.disabled = !on; }; pz.dataset.rounds = n;
   const go = () => { let over = false; put(false); el.closest('.toy').style.removeProperty('--fig'); start(r, () => { if (over) return; over = true; const last = ++r >= n, at = Date.now();
     if (last && win.solved) win.solved(); else GC.sfx('ok');
     b.onclick = () => { if (Date.now() - at < 350) return; /* the tap that solved it must not also skip it */ if (last) return win(); GC.sfx('tap'); go(); const pane = el.closest('.rolls'); pane.scrollTop = 0; const y = pane.getBoundingClientRect().top - 84; if (y < 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };

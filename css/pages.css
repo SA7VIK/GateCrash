@@ -7,9 +7,13 @@
 .mainnav a svg{display:none}
 .mainnav a:hover{opacity:1;background:#ffffff1a}
 .mainnav a[aria-current=page]{opacity:1;background:#ffffff26;box-shadow:inset 0 -3px 0 var(--yel)}
-#hud .xp{max-width:380px}
-@media(max-width:1200px){#hud .chips{display:none}}
-@media(max-width:1000px) and (min-width:701px){.logo span{display:none}.mainnav a{padding:0 10px}#hud .xp{grid-template-columns:auto 1fr}#hud #h-xp{display:none}}
+#hud :is(#h-rank,#h-xp){white-space:nowrap}
+/* the way to the next ship: the name and the XP on one line, the meter below them in full length, so that no rank name can run into it */
+@media(min-width:701px){#hud .xp{box-sizing:border-box;max-width:360px;min-width:0;grid-template:"n x" auto "m m" 9px / minmax(0,1fr) auto;gap:5px 14px;align-content:center;align-items:baseline}#hud #h-rank{grid-area:n;font-size:17px;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hud #h-xp{grid-area:x;font-size:15px;line-height:1.1;white-space:nowrap}#hud #h-xp i{font-style:normal}#hud .xp .meter{grid-area:m;height:9px}#hud .chips{flex:none;white-space:nowrap}}
+@media(max-width:1239px){#hud .chips{display:none}}
+@media(min-width:701px){#hud .xp[data-tight="1"] #h-xp i,#hud .xp:is([data-tight="2"],[data-tight="3"]) #h-xp{display:none}#hud .xp[data-tight="3"] #h-rank{font-size:15px}}
+@media(max-width:1000px) and (min-width:701px){.logo span{display:none}.mainnav a{padding:0 10px}}
+@media(max-width:767px) and (min-width:701px){.mainnav a{padding:0 4px}}
 
 /* the profile button */
 .me-btn{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:2px solid #ffffff59;border-radius:50%;background:none;color:#fff;cursor:pointer;margin-left:6px}

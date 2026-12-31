@@ -1,6 +1,6 @@
 /* Questions, solved examples, puzzles, revision decks and exams: one window whose parts keep their places. */
 /* ================= moving on: a Next button that is always in reach, and Enter for it ================= */
-.kc{display:none;margin-left:12px;padding:3px 8px 2px;border:2px solid currentColor;border-radius:7px;font:600 13px/1.2 var(--body);opacity:.72}
+.kc{display:none;flex:none;white-space:nowrap;margin-left:12px;padding:3px 8px 2px;border:2px solid currentColor;border-radius:7px;font:600 13px/1.2 var(--body);opacity:.72}
 .qz-keys{display:none;font-size:16px;color:var(--mut)}
 @media(hover:hover) and (pointer:fine){.kc,.qz-keys{display:inline-block}}
 .res .fb{margin-bottom:0}
@@ -195,7 +195,7 @@ html[data-theme=dark] .hp-b:hover:not(:disabled){background:#2B3B60;color:#E9EFF
 }
 
 /* the bar at the top: the way to the next ship is never squeezed to a dot */
-#hud .xp .meter{min-width:70px}#hud :is(#h-rank,#h-xp){white-space:nowrap}
+
 .lead,.quest-top p{text-wrap:pretty}
 
 /* ================= the exam hall: "Save and next" stays at the foot of the screen, however long the question is ================= */
@@ -257,7 +257,10 @@ html[data-theme=dark] :is(.quest-top,.yard) :focus-visible{outline-color:var(--y
    On a wide window the question screen, the solved examples, the exams and the puzzles fill the window exactly, and the page itself never moves. Its parts (.rolls)
    scroll on their own, only when they hold more than fits, and fade out at the edge where there is more. js/core.js sends the wheel and the keys to them */
 .qz-read{display:none!important}
-.pz-go{gap:10px 12px}.pz-go .btn{white-space:nowrap}.pz:not([data-rounds]) .toy [data-a="next"]{display:none}
+.pz-go{gap:10px 12px}.pz-go .btn{white-space:nowrap;flex:none}
+/* a narrow left column: the short word, so that both buttons keep their full size */
+@media(min-width:1100px) and (max-width:1239px){.pz-go .btn .wt{display:none}.pz-go .btn .nt{display:inline!important}}
+.pz:not([data-rounds]) .toy [data-a="next"]{display:none}
 .pz>*{margin:0}.pz>.pic{margin-top:22px}.pz>.fb{margin-top:16px}
 .pz .say{scroll-margin:20px 0 110px}
 /* the row of buttons rests on the bottom edge in every size, like everywhere else */
@@ -301,6 +304,7 @@ body:has(.pz)>#app,.quest:has(.pz),#stage:has(>.pz),#stage>.pz{flex:1 0 auto;dis
   .hp-steps{margin-top:11px}.hp-foot{margin-top:9px}
   .pz>.pic{padding:16px 20px}.pz :is(.toy,.rd)>*+*{margin-top:11px}
   .qz>.qz-f>.qz-go,.pz>.pz-go{padding:10px 0 14px}
+  .pz>.pz-go{padding-top:17px} /* the ring around the button stays clear of Yes and No */
 }
 /* a long run of questions: three rows of numbers, and the rest by scrolling */
 @media(min-width:1100px){.qz-side .palette:has(>:nth-child(25)){max-height:146px;margin:-5px;padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
@@ -317,5 +321,5 @@ body:has(.pz)>#app,.quest:has(.pz),#stage:has(>.pz),#stage>.pz{flex:1 0 auto;dis
   .qz .qz-q>*+*,.qz .qz-f .an-opts{margin-top:12px}.qz .opts,.qz .qz-f .an-opts:not(.an-nat){gap:8px}
   .qz .opt,.qz .qz-f .an-opts:not(.an-nat) li{min-height:48px;padding-block:4px}
   .hp-b{min-height:46px;padding-block:4px 5px}.hp-steps{gap:7px}.hp-steps li::before{top:8px}
-  .qz>.qz-f>.qz-go,.pz>.pz-go{padding:8px 0 12px}
+  .qz>.qz-f>.qz-go,.pz>.pz-go{padding:8px 0 12px}.pz>.pz-go{padding-top:15px}
 }
