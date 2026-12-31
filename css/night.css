@@ -168,19 +168,6 @@ html[data-theme=dark] body .boss{background:#1A2742;color:#E9EFFB}
 
 .dlg .ships{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;margin:18px 0 22px}@media(max-width:480px){.dlg .ships{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* phones: the rank with its XP under it, and the XP bar as a thin line along the bottom of the header */
-@media(max-width:620px){
-  #hud .xp{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;flex:0 1 auto}
-  #hud .xp b{font-size:16px;padding:0;overflow:hidden;text-overflow:ellipsis}
-  #hud .xp .meter{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0;background:#ffffff26}
-  #hud .xp .meter i{border-radius:0 3px 3px 0}
-}
-@media(max-width:620px){#hud .xp{margin-left:2px}}
-
-#h-sub{display:none}
-@media(max-width:620px){#hud .bar>button:first-of-type{margin-left:auto}#hud #h-xp{display:none}
-  #hud #h-sub{display:block;font-weight:600;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  }
 /* while a popup is up, the page behind it stays put: a wheel or swipe never reaches it */
 html{scrollbar-gutter:stable}
 html:has(dialog[open]),html:has(.kp){overflow:hidden}

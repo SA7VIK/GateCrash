@@ -1,0 +1,52 @@
+/* The header: logo, the four sections, your ship on its way to the next one, today's time, and the three buttons. 64 px high on every wide window, 56 px on phones. */
+#hud .bar{--gap:clamp(10px,2vw,26px);gap:var(--gap)}
+/* ---------- the open section flies a flag of sailcloth, like the signs on the map. Every link keeps the room for it ---------- */
+@media(min-width:701px){
+  .mainnav ul{gap:2px}
+  .mainnav a{position:relative;isolation:isolate;min-height:44px;padding:0 19px 0 13px;font:700 17px/1 var(--disp)}.mainnav a span{padding-top:3px}
+  .mainnav a::before{content:"";position:absolute;z-index:-1;inset:5px 2px 5px 3px;background:#0000;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%)}
+  .mainnav a:hover::before{background:#ffffff24}
+  .mainnav a[aria-current=page]{color:#14284B}.mainnav a[aria-current=page]::before{background:#FFF6DF}
+  .mainnav a::after{content:"";position:absolute;left:0;top:2px;bottom:0;width:4px;border-radius:3px;background:#0000}.mainnav a[aria-current=page]::after{background:#C98F3A}
+  #hud .mainnav a:focus-visible{outline-offset:-1px;border-radius:9px}
+}
+/* ---------- your ship: name and XP, and a long porthole in which it sails towards the shadow of the next one ---------- */
+#hud .xp{display:flex;align-items:center;gap:14px;flex:1 1 auto;min-width:0;max-width:430px;min-height:44px;margin-left:auto;color:inherit;text-decoration:none}
+.hd-who{flex:none;display:grid;gap:5px;order:-1}#hud #h-rank{padding:0;font:700 17.500px/1 var(--disp);white-space:nowrap}#h-xp,#h-sub{font:500 14.500px/1 var(--body);white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.86}:is(#h-xp,#h-sub) i{font-style:normal}#h-sub{display:none}
+.hd-sea{position:relative;flex:1 1 0;min-width:0;height:38px;margin-block:4px 0;border-radius:19px;background:linear-gradient(#5CCBD0,#33B4BF);box-shadow:0 0 0 3px #C98F3A,0 0 0 4.500px #0B1730,inset 0 3px 0 #14284B26;--w:42px;--at:calc(5px + (100% - var(--w) - 10px)*var(--p,0))}
+.hd-wave{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}.hd-wave path{fill:#1587A0}
+#hud .hd-sea .meter{position:absolute;left:13px;right:13px;bottom:7px;height:5px;border-radius:3px;overflow:visible;background:radial-gradient(circle at 2px 2.500px,#fffc 1.500px,#0000 2px) 0 0/9px 5px}
+#hud .hd-sea .meter i{width:calc((100% - 20px)*var(--p,0) + 4px);border-radius:3px;box-shadow:0 0 0 1.500px #14284B;transition:width .9s cubic-bezier(.3,.8,.3,1)}
+.hd-ship,.hd-next{position:absolute;pointer-events:none}.hd-ship svg,.hd-next svg{display:block;width:100%;height:auto;overflow:visible}
+.hd-ship{left:var(--at);bottom:3px;width:var(--w);transition:left .9s cubic-bezier(.3,.8,.3,1),transform .2s}.hd-next{right:9px;bottom:6px;width:29px;filter:brightness(0) invert(1);opacity:.6}
+#hud .xp:hover .hd-ship{transform:translateY(-2px) rotate(-3deg)}
+#hud .hd-ship :is(.rp-jet,.rp-pail,.rp-star){animation:none} /* nothing moves by itself while somebody studies */
+#hud[data-tight] #h-xp i{display:none}
+/* ---------- today ---------- */
+#hud .chips{flex:none;display:grid;gap:5px;margin:0;text-align:center;white-space:nowrap}.chips b{font:700 17.500px/1 var(--disp)}.chips span{font:500 14.500px/1 var(--body);opacity:.86}
+@media(max-width:1199px){#hud .chips{display:none}}
+/* ---------- chest, search, profile: no rings around them, only their pictures ---------- */
+#hud .me-btn{width:44px;height:44px;margin:0;border:0;border-radius:13px;background:none;color:#fff}#hud .me-btn:hover{background:#ffffff1f}#hud :is(#find,#me){margin-left:calc(4px - var(--gap))}
+#hud #find svg{width:25px;height:25px}
+#hud #loot{position:relative;text-decoration:none}#loot svg{display:block;width:36px;overflow:visible}#hud #loot[aria-current]{background:#FFF6DF26}
+#loot b{position:absolute;right:-3px;top:-1px;min-width:21px;height:21px;box-sizing:border-box;padding:3px 5px 0;border:2px solid #14284B;border-radius:11px;background:var(--yel);color:#14284B;font:800 13px/1 var(--disp);text-align:center}#loot b[hidden]{display:none}
+#loot.hop svg{animation:hd-hop .9s cubic-bezier(.3,.7,.4,1) 2}@keyframes hd-hop{30%{transform:translateY(-9px) rotate(-8deg)}60%{transform:translateY(2px) rotate(5deg)}}
+#hud #me::before{content:"";position:absolute;width:38px;height:38px;border-radius:50%;background:#ffffff26}#hud #me{position:relative;isolation:isolate}#hud #me::before{z-index:-1}#hud #me.on{color:#14284B}#hud #me.on::before{background:var(--yel)}#hud #me b{font:800 20px/1 var(--disp);padding-top:3px}
+/* ---------- tablets ---------- */
+@media(min-width:701px) and (max-width:1000px){.logo span{display:none}.mainnav a{padding:0 15px 0 9px}}
+@media(min-width:701px) and (max-width:767px){#hud .logo{display:none}.mainnav a{padding:0 16px 0 9px;font-size:16px}#hud .bar{--gap:8px}}
+/* ---------- phones, and windows too narrow for the long porthole: a round one with your ship in it, and the way to the next one runs along the foot of the header ---------- */
+#hud[data-tight="2"]::before,#hud[data-tight="2"]::after{content:"";position:absolute;left:0;bottom:0;height:4px;background:#ffffff26;right:0}
+#hud[data-tight="2"]::after{right:auto;width:calc(100%*var(--p,0));border-radius:0 3px 3px 0;background:var(--yel);transition:width .9s cubic-bezier(.3,.8,.3,1)}
+#hud[data-tight="2"] .xp{flex:0 1 auto;gap:11px}#hud[data-tight="2"] .hd-who{order:1}
+#hud[data-tight="2"] .hd-sea{flex:none;width:40px;height:40px;margin:0;border-radius:50%;--w:36px}#hud[data-tight="2"] :is(.hd-next,.hd-sea .meter){display:none}#hud[data-tight="2"] .hd-ship{left:2px;bottom:4px;transition:none}
+@media(max-width:700px){
+  #hud .logo{display:none}#hud[data-tight] .xp{flex:1 1 auto;margin:0;max-width:none}
+  .hd-who{flex:0 1 auto;min-width:0}#hud #h-rank{font-size:17px;overflow:hidden;text-overflow:ellipsis}#h-xp{display:none}#h-sub{display:block;font-size:13.500px;overflow:hidden;text-overflow:ellipsis}
+  #hud .me-btn{width:42px;height:42px}#hud :is(#find,#me){margin-left:-8px}
+}
+@media(max-width:360px){#hud .me-btn{width:37px;height:42px}#hud :is(#find,#me){margin-left:-9px}#loot svg{width:31px}#hud[data-tight] .xp{gap:9px}#h-sub i{display:none}#hud #h-rank{font-size:15.500px}}
+@media(max-width:340px){#hud #h-rank{font-size:14.500px}}
+#hud .xp:focus-visible{border-radius:14px;outline-offset:4px}
+html[data-theme=dark] #loot b{border-color:#0A1225}html[data-theme=dark] .hd-sea{background:linear-gradient(#2A7F95,#1F6C84);box-shadow:0 0 0 3px #A97A35,0 0 0 4.500px #060C18,inset 0 3px 0 #0003}html[data-theme=dark] .hd-wave path{fill:#124A60}html[data-theme=dark] .mainnav a[aria-current=page]::before{background:#E9EFFB}
+@media(prefers-reduced-motion:reduce){#loot.hop svg{animation:none}.hd-ship,#hud .meter i{transition:none!important}}
