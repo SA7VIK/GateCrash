@@ -98,6 +98,8 @@ GC.rounds = (el, n, win, start) => { let r = 0; const pz = el.closest('.pz'), b 
     const box = /^[\d.−-]$/.test(e.key) && document.querySelector('.qz .nat input:not(:disabled)'); if (box && box !== t && (!busy || t.closest('.qz-go,.hp'))) { box.focus({ preventScroll: true }); if (retry) box.select(); else box.setSelectionRange(box.value.length, box.value.length); return; }
     if (e.repeat) return;
     if (go && !busy) { const b = [...document.querySelectorAll(NEXT)].find(x => x.offsetParent && !x.disabled); if (b) { e.preventDefault(); b.click(); return; } const f = e.key === 'Enter' && document.querySelector('.qz form.sheet-q'); if (f && f.querySelector('.qz-go .btn')) f.requestSubmit(); return; }
+    /* S turns the sheet between question and solution */
+    if (/^s$/i.test(e.key) && (!busy || t.closest('.qz-go,.qv'))) { const b = [...document.querySelectorAll('.qz .qv [aria-pressed=false]')].find(shown); if (b) { e.preventDefault(); b.click(); return; } }
     const k = /^[1-9]$/.test(e.key) ? e.key - 1 : /^[a-h]$/i.test(e.key) ? 'abcdefgh'.indexOf(e.key.toLowerCase()) : -1;
     if (k >= 0 && (!busy || tick || retry)) { const o = document.querySelectorAll('.qz .opts input')[k]; if (o && !o.disabled) { e.preventDefault(); o.click(); o.focus({ preventScroll: true }); peep(o); } } }); }
 /* the question screen. Its parts keep their places from the first look to the explanation: the question, one row of buttons that stays at the foot of the
@@ -112,8 +114,8 @@ GC.qzMore = () => '<span class="qz-keys qz-read"><kbd>↑</kbd> <kbd>↓</kbd> t
 { const by = v => { document.documentElement.dataset.by = v; }; addEventListener('pointerdown', () => by('hand'), true); addEventListener('keydown', e => { if (e.key === 'Tab') by('tab'); else if (/^Arrow/.test(e.key) && !e.metaKey && !e.altKey && document.documentElement.dataset.by !== 'tab') by('arrow'); }, true); }
 /* the desk: on a wide window the question screen and the puzzles fill the window exactly and the page never moves. Its parts (.rolls) scroll on their own, and only
    when they hold more than fits. The rules are in css/desk.css under "the desk" */
-const wideQ = () => matchMedia('(min-width:1100px)').matches, DESK = matchMedia('(min-width:1100px) and (min-height:460px)'), desk = () => DESK.matches;
-const deskNow = () => desk() && document.querySelector('#app .qz>.qz-f:not(.end),#app .pz'), panes = r => [...r.querySelectorAll('.rolls')];
+const wideQ = GC.wideQ = () => matchMedia('(min-width:1100px)').matches, DESK = matchMedia('(min-width:1100px) and (min-height:460px)'), desk = () => DESK.matches;
+const deskNow = () => desk() && document.querySelector('#app .qz>.qz-f:not(.end),#app .pz'), panes = r => { const L = [...r.querySelectorAll('.rolls')]; return r.matches('.sol') ? L.reverse() : L; }; /* what is read first comes first */
 /* the drawing of a puzzle shrinks until the whole toy fits, but never below two thirds. It keeps that size for the round, with one line of text to spare, so it does not breathe */
 const fitToy = p => { const toy = p.matches('.pic') && p.querySelector('.toy'); if (!toy) return; if (!desk()) return toy.style.removeProperty('--fig'); const over = p.scrollHeight - p.clientHeight; if (over <= 4) return;
   const f = [...toy.querySelectorAll('svg.fig')].sort((a, b) => b.clientHeight - a.clientHeight)[0], v = f?.viewBox.baseVal; if (!v?.width) return; const now = f.clientHeight, low = f.clientWidth * v.height / v.width * .66, full = now - over - 28, room = p.clientHeight * .8;
@@ -144,7 +146,7 @@ GC.qzFit = (el, deep) => { const b = el.querySelector('.qz-q'), g = el.querySele
 /* another question on the same screen: start at its top, however far down the last one went */
 GC.qzTurn = el => { if (desk()) return; const y = el.getBoundingClientRect().top - (GC.phone() ? 66 : 80); if (y < 0) scrollBy(0, y); GC.qzFit(el); };
 /* help or an explanation has come: on wide screens it is in view already, and a clue moves to the top of its part. In one column, move just far enough to show where it begins */
-GC.qzShow = el => { const a = el.querySelector('.qz-a'); if (!a || !a.firstChild) return; a.classList.add('in'); if (el.closest('dialog')) return;
+GC.qzShow = el => { if (el.querySelector('.qz-f.sol')) { el.querySelector('.qz-q').classList.add('in'); if (!wideQ()) scrollBy(0, el.getBoundingClientRect().top - (GC.phone() ? 66 : 80)); return; } const a = el.querySelector('.qz-a'); if (!a || !a.firstChild) return; a.classList.add('in'); if (el.closest('dialog')) return;
   if (wideQ()) { const c = a.querySelector('.hp-clue'); if (c && desk()) a.scrollTop += c.getBoundingClientRect().top - a.getBoundingClientRect().top - 30; return; }
   const y = a.getBoundingClientRect().top - innerHeight * .5; if (y > 0) scrollBy({ top: y, behavior: GC.calm ? 'auto' : 'smooth' }); };
 GC.typing = () => matchMedia('(hover:hover) and (pointer:fine)').matches;

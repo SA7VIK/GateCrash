@@ -10,7 +10,7 @@ python3 -m http.server 8747
 
 Open so far: **Programming & Data Structures** (the Stackyard), **Algorithms** (the Speedway), **Computer Organisation** (the Steamworks), **Operating Systems** (the Grand Hotel), **Computer Networks** (Signal Point), **Databases** (the Great Library), **Compiler Design** (the Translator's Tower), **Theory of Computation** (the Robot Theatre), **Discrete Mathematics** (the Standing Stones), **Engineering Mathematics** (the Observatory), **Digital Logic** (Lantern Town) and **General Aptitude** (the Bazaar), which is 15 marks in every paper.
 
-**Quick revision** (`#revise`) has 498 formula cards for all twelve islands. You can flip them, fill the gap, race the clock, or see (and print) them all on one page. Cards you know rest for 1, 3, 7, 16 and then 35 days. Cards you miss come back sooner.
+**Quick revision** (`#revise`) has 533 formula cards for all twelve islands. You can flip them, fill the gap, race the clock, or see (and print) them all on one page. Cards you know rest for 1, 3, 7, 16 and then 35 days. Cards you miss come back sooner.
 
 **Mock test** (`#mock`) is a full paper like the real one: 65 questions (10 aptitude, 55 computer science) in 3 hours, or a half paper in 90 minutes. It has a question panel, mark for review, an on-screen calculator, a review that shows where the time went, and GATE's marking: a wrong choose-one answer loses a third of its marks (two thirds for a 2-mark question), the others lose nothing. Questions you have not seen come first.
 

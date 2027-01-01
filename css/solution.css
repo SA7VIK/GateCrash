@@ -1,0 +1,55 @@
+/* A solved question: the sheet with its two sides (Question, Solution), the rule on its brass plate, the numbers line by line, and the folded explanation */
+.qv{display:inline-flex;margin-left:auto;padding:3px;gap:3px;border-radius:12px;background:#14284b14}
+.qv button{min-height:36px;padding:5px 16px 4px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 16.500px/1.2 var(--body);cursor:pointer}
+.qv button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(hover:hover){.qv button[aria-pressed=false]:hover{background:#14284b1a}}
+/* what came out */
+.qz-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}.sol .res>*{margin:0}.sol .res>*+*{margin-top:12px}
+.sol .qz-q .qz-v{width:max-content;margin:0!important;padding:9px 38px 6px 18px;background:var(--f);color:#fff!important;font-size:21px;line-height:1.2;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%)}
+.qz-f.sol{--f:var(--yel)}.qz-f.sol.ok{--f:var(--good)}.qz-f.sol.no{--f:var(--bad)}.qz-f.sol.gave .qz-q .qz-v{color:#14284B!important}
+.qz-ans{font-size:19px;line-height:1.35}.qz-ans>b:not(.lt){font-weight:700}.qz-ans .lt,.qz-mine .lt{display:inline-grid;width:28px;height:28px;margin:0 2px;font-size:15px;vertical-align:middle}.qz-ans .lt{background:var(--good);border-color:var(--good);color:#fff}.qz-ans small{color:var(--mut)}
+.qz-mine{font-size:17px;color:var(--mut)}
+/* the rule: navy with a brass rim, like the porthole in the header. The one loud thing on this side */
+.an-why:has(.hw){margin-top:14px}
+.hw-p{padding:0 24px;border:4px solid #C98F3A;border-radius:16px;background:#14284B;color:#fff;box-shadow:inset 0 0 0 2px #0B1832}
+.hw-r{display:grid;gap:3px;padding:13px 0 12px}.hw-r+.hw-r{border-top:2px solid #C98F3A80}.many .hw-r{padding:9px 0 8px;gap:1px}
+.hw-r span{font-size:16px;line-height:1.3;color:#FFD98A}.hw-r b{font:700 25px/1.3 var(--disp);overflow-wrap:break-word}.hw-r small{font-size:16px;line-height:1.4;color:#D3DEF2}.many .hw-r b{font-size:21px}.many .hw-r small{font-size:15px}
+.hw-r :is(sup,sub){font-size:.68em;line-height:0}
+/* the numbers, one thought per line. What is marked is the answer */
+.hw{container-type:inline-size}.hw-b{margin-top:14px}@container (min-width:560px){.hw-b.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,270px);gap:22px;align-items:start}}
+.hw-l{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:19.500px;line-height:1.45}
+.hw-l li{padding:0 7px 0 20px;position:relative}.hw-l li::before{content:"";position:absolute;left:2px;top:.56em;width:8px;height:8px;border-radius:50%;background:#C98F3A}
+.hw-l b{padding:1px 5px 0;border-radius:5px;background:#FFE08A;color:#14284B;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hw-l :is(sup,sub){line-height:0;font-size:.72em}
+.hw .wk-fig{margin:0}.hw .wk-fig svg{max-width:360px}
+.hw~.wk-keep{margin:14px 0 0;padding:9px 14px 10px;border-radius:10px;background:#FFF3CC;color:#14284B;font-size:17.500px;line-height:1.45}
+.sol .qz-why{display:block;margin-top:18px}.sol .qz-why ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.sol .qz-why li{display:flex;gap:11px;align-items:flex-start;font:400 17px/1.45 var(--read)}
+.sol .qz-why .lt{flex:none;width:26px;height:26px;font-size:14px}.sol .qz-why .good .lt{background:var(--good);border-color:var(--good);color:#fff}.sol .qz-why .bad .lt{background:var(--bad);border-color:var(--bad);color:#fff}
+.hw-d{margin-top:16px;border-top:2px solid #14284b1f}
+.hw-d>summary{display:flex;align-items:center;gap:10px;width:max-content;min-height:44px;padding:6px 12px 4px 0;cursor:pointer;list-style:none;font:700 18px/1.2 var(--disp)}.hw-d>summary::-webkit-details-marker{display:none}
+.hw-d>summary::before{content:"";width:9px;height:9px;margin:-4px 4px 0 3px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg)}.hw-d[open]>summary::before{margin-top:3px;transform:rotate(-135deg)}
+.hw-d>.why:first-of-type{margin-top:4px}
+/* the question, small, at the side */
+.qz-mini .q{font-size:16.500px;line-height:1.45}.qz-mini .q .fig{max-width:330px;margin:8px 0 0}.qz-mini .q :is(pre,table){font-size:14px}
+.qz-mini ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}.qz-mini li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.4}.qz-mini .lt{flex:none;width:25px;height:25px;font-size:13.500px}
+.qz-mini .good .lt{background:var(--good);border-color:var(--good);color:#fff}.qz-mini .bad .lt{background:var(--bad);border-color:var(--bad);color:#fff}
+@media(min-width:1100px){
+  .qz>.qz-f.turned:not(.sol)>.qz-side .qz-a:not(:empty){padding-left:22px;border-left:0}
+  .qz>.qz-f.sol>.qz-side .qz-a:not(:empty){padding-left:18px;border-left:4px solid #14284b26}
+  .qz-f.sol .an-why h3,.qz-f.sol .qz-why h3{font-size:19px}.qz-f.sol .qz-q .fb{margin-top:16px}
+  .qz-f.sol:has(.qz-q.long) .qz-read,.qz-f.turned:not(.sol):has(.qz-q.long) .qz-read{display:inline-block!important}
+  .qz-f.sol .qz-q.in{animation:turn .32s cubic-bezier(.2,.8,.3,1)}
+}
+@keyframes turn{from{opacity:0;transform:perspective(1400px) rotateY(-14deg);transform-origin:0 50%}}
+@media(max-width:1099px){
+  .qz-f.turned>.qz-side .qz-a{display:none}
+  .qz-f.turned .qv{display:flex;order:-1;flex:1 0 100%;margin:0}.qv button{flex:1;min-height:42px}
+  .qz-f.sol .an-why h3{font-size:20px}
+}
+@media(max-width:700px){.hw-p{padding:0 16px;border-width:3px}.hw-r{padding:11px 0 10px}.hw-r b{font-size:21px}.many .hw-r b{font-size:19px}.hw-l{font-size:18px}.hw-l b{padding-inline:3px}.hw-b .wk-fig{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.qz-f.sol .qz-q.in{animation:none}}
+html[data-theme=dark] .qv{background:#ffffff17}html[data-theme=dark] .qv button[aria-pressed=true]{background:#E9EFFB;color:#14284B}html[data-theme=dark] .qv button[aria-pressed=false]:hover{background:#ffffff1f}
+html[data-theme=dark] .hw-p{background:#0A1225;border-color:#A9772F}
+html[data-theme=dark] .hw-l b{background:#F2C644}
+html[data-theme=dark] .hw~.wk-keep{background:#4A3B12;color:#FFF3DC}html[data-theme=dark] .hw-d{border-color:#ffffff24}
+@media(min-width:1100px){html[data-theme=dark] .qz>.qz-f.sol>.qz-side .qz-a:not(:empty){border-color:#ffffff2b}}

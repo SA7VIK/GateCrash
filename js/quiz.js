@@ -18,20 +18,22 @@ const readV = (q, el) => { if (q.t === 'nat') { const s = $('.nat input', el).va
 /* o: from, mark(q) for the number strip, head() and note(i) above it, end(), after(q), on(ok, q, out). one = a single try, then the answer. say(q, out, r) adds a line */
 GC.quiz = (el, qs, o = {}) => {
   GC.bringWhy(qs).catch(() => {});
-  let i = o.from ?? Math.max(0, qs.findIndex(q => !S().q[q.id]?.ok)), combo = 0; const ses = {}; let waited = false; if (!el.closest('dialog')) el.classList.add('qz'); let drawn = -1;
+  let i = o.from ?? Math.max(0, qs.findIndex(q => !S().q[q.id]?.ok)), combo = 0; const ses = {}; let waited = false; const sheet = !el.closest('dialog'); if (sheet) el.classList.add('qz'); let drawn = '';
   const key = GC.key('Enter'), many = qs.length > 1, on = many || !!o.end;
   /* the row of buttons under a question that waits for an answer */
   const ask = (q, r) => `<button class="btn">Check my answer${key}</button>${r.help ? '' : GC.stuckBtn()}${r.msg ? `<p class="nudge" role="alert">${r.msg}</p>` : GC.qzHint(q)}`;
   /* the second wrong choice: the solution comes before another try */
   const spent = (q, r) => q.t === 'mcq' && r.tried?.length + (r.clue ? 1 : 0) >= Math.max(2, q.o.length - 2);
-  const draw = focus => { const keep = GC.keepPane(el, drawn === i); drawn = i;
+  const draw = focus => { const was = ses[qs[i]?.id], side = was?.show || was?.done && was.ok ? was.view || 'sol' : '', keep = GC.keepPane(el, drawn === i + side); drawn = i + side;
     const nav = on ? `${o.head ? o.head() : ''}<div class="qz-line"><p class="qz-note">${o.note ? o.note(i) : ''}</p>${GC.heartRow()}</div>${many ? pal() : ''}` : '';
     if (i >= qs.length) { el.innerHTML = `<div class="sheet-q qz-f end">${GC.qzParts(o.end ? o.end() : '', '', '', nav)}</div>`; return GC.qzSet(el); }
-    const q = qs[i], r = ses[q.id] || (ses[q.id] = {}), over = r.show || r.done && r.ok, wrong = r.done && !over, last = wrong && spent(q, r);
+    const q = qs[i], r = ses[q.id] || (ses[q.id] = {}), over = r.show || r.done && r.ok, wrong = r.done && !over, last = wrong && spent(q, r), view = over && sheet ? r.view || 'sol' : '';
+    /* a solved question has two sides: the solution lies on top, and the switch turns the sheet */
     const note = r.out?.held ? 'You saw the solution today, so this counts when you solve it on another day.' : r.ok && r.clue ? 'Right with a clue is worth half the XP. It comes back, to see if you can do it alone.' : r.gave ? 'It is in your mistake book and comes back tomorrow. Solve it then, and it counts.' : '';
-    el.innerHTML = `<form class="sheet-q qz-f ${over ? (r.ok ? 'done ok' : r.gave ? 'done gave' : 'done no') : wrong ? `done no${last ? '' : ' open'}` : ''}" ${over ? '' : `data-q="${q.id}"`}>${GC.qzParts(
-      over ? GC.qMarked(q, r.v, r.gave) : qBody(q, r.v, last, 'q-' + q.id, r),
-      over ? `<h3 class="qz-v">${r.gave ? 'Here is the solution' : !r.ok ? 'Not quite' : r.out?.held ? 'Right' : `Correct${combo > 2 ? `, ${combo} in a row` : ''}`}</h3>${note ? `<p class="qz-say">${note}</p>` : ''}${o.say ? o.say(q, r.out, r) : ''}${GC.whyView(q, true, GC.reasons(q, r.v))}${o.after ? o.after(q) : ''}` : wrong || r.help ? GC.stuckPanel(q, { ...r, wrong, last }) : '',
+    const verdict = over ? `<h3 class="qz-v">${r.gave ? 'Here is the solution' : !r.ok ? 'Not quite' : r.out?.held ? 'Right' : `Correct${combo > 2 ? `, ${combo} in a row` : ''}`}</h3>` : '', said = note ? `<p class="qz-say">${note}</p>` : '', rest = over ? () => `${said}${o.say ? o.say(q, r.out, r) : ''}${GC.whyView(q, true, () => GC.reasons(q, r.v))}${o.after ? o.after(q) : ''}` : null;
+    el.innerHTML = `<form class="sheet-q qz-f${view ? ` turned${view === 'sol' ? ' sol' : ''}` : ''} ${over ? (r.ok ? 'done ok' : r.gave ? 'done gave' : 'done no') : wrong ? `done no${last ? '' : ' open'}` : ''}" ${over ? '' : `data-q="${q.id}"`}>${GC.qzParts(
+      view === 'sol' ? GC.qSolved(q, r.v, verdict, rest(), view) : over ? GC.qMarked(q, r.v, r.gave, view) : qBody(q, r.v, last, 'q-' + q.id, r),
+      view === 'sol' ? GC.qMini(q, r.v) : view ? verdict + said : over ? verdict + rest() : wrong || r.help ? GC.stuckPanel(q, { ...r, wrong, last }) : '',
       over ? (on ? `<button class="btn" type="button" data-n>${i === qs.length - 1 ? 'Finish' : 'Next question'}${key}</button>` : '') + (r.ok ? GC.guessBtn(q) : '') + GC.qzMore()
         : last ? `${GC.showBtn(q, key)}${on ? `<button class="btn ghost" type="button" data-n>${i === qs.length - 1 ? 'Finish' : GC.two('Leave it for now', 'Leave it')}</button>` : ''}`
         : wrong ? `<button class="btn" type="button" data-again>Try again${key}</button>${GC.showBtn(q)}`
@@ -56,6 +58,7 @@ GC.quiz = (el, qs, o = {}) => {
     const ok = GC.isRight(q, v), out = GC.answer(q, ok, { clue: !!r.clue }), alone = ok && !r.clue && !out.held; Object.assign(r, { v, ok, out, done: true, show: ok || !!o.one, help: false }); combo = alone ? combo + 1 : ok ? combo : 0; GC.sfx(ok ? 'ok' : 'no');
     if (!ok && o.one) { S().q[q.id].s = GC.dayN(); GC.save(); } if (!ok) { GC.missedNow(q); if (q.t === 'mcq') r.tried = [...(r.tried || []), v]; } if (alone && combo === 3) GC.confetti(30); if (alone && combo % 3 === 0) GC.heartBack(); o.on && o.on(ok, q, out); draw(true); };
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const q = qs[i], d = b.dataset;
+    if (d.view) { ses[q.id].view = d.view; GC.sfx('tap'); draw(); $('.qz-q', el).classList.add('in'); $(`[data-view="${d.view}"]`, el).focus({ preventScroll: true }); if (!GC.wideQ()) GC.qzTurn(el); return; }
     if (d.k) { i = +d.k; GC.sfx('tap'); draw(); top(); GC.qzFit(el); }
     else if ('n' in d) { i++; GC.sfx('tap'); draw(); top(); GC.qzFit(el); if (GC.typing()) $('.nat input', el)?.focus({ preventScroll: true }); }
     else if ('again' in d) again();
