@@ -1,6 +1,7 @@
 /* Pictures for questions. Only for a question that you would have to draw yourself before you can think about it: a graph given as a list of edges, a circuit, a network.
    None where drawing it is the task, or where the words are enough. A picture never shows more than the words say.
    id: picture                    stands below the words
+   topic:w0: picture              the same for a worked example, counted from 0
    id: { now: picture }           takes the place of the listing, the table or the list of edges between two <br>
    Lines and letters outside a shape have the colour of the text, so they are good at night too. tests/run.mjs pictures compares every graph with the words of its question. */
 {
@@ -16,14 +17,14 @@ const arrow = P => { const [x, y] = P.at(-1), [u, v] = P.at(-2), a = Math.atan2(
 const box = (x, y, w, h, t, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r ?? 6}" fill="${o.f || SKY}" stroke="${INK}" stroke-width="3"/>${t == null ? '' : inn(x + w / 2, y + h / 2 + (o.s || 17) * .36, t, { s: o.s })}`;
 
 /* net(height, { A: [x, y] }, 'A-B 4, B>C -3, …', options): dots with lines (-) or arrows (>). A word after the two names is written on the line.
-   ~30 behind it bends the line to its left, @.3 says where the word stands. r: size of the dots, plain: no names, tags: words beside the lines instead of on them */
+   ~30 behind it bends the line to its left, @.3 says where the word stands. r: size of the dots, plain: no names */
 const made = new Map();
 const net = (h, P, list, o = {}) => { const r = o.r || 18, E = list.split(/,\s*/).map(s => { const m = s.match(/^(\w+)([->])(\w+)(?: ([^~@]+?))?(?: ?~(-?\d+))?(?: ?@(\.\d+))?$/); if (!m) throw new Error('net: ' + s); return { a: m[1], b: m[3], dir: m[2] === '>', t: m[4], bend: +(m[5] || 0), at: +(m[6] || .5) }; });
   const lines = [], words = [];
   for (const e of E) { const [x1, y1] = P[e.a], [x2, y2] = P[e.b], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d, cx = (x1 + x2) / 2 + uy * e.bend * 2, cy = (y1 + y2) / 2 - ux * e.bend * 2, at = t => [(1 - t) ** 2 * x1 + 2 * t * (1 - t) * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * t * (1 - t) * cy + t * t * y2];
     let t1 = 1; const off = e.dir ? r + 2 : 0; while (e.dir && Math.hypot(at(t1)[0] - x2, at(t1)[1] - y2) < off) t1 -= .002; const pts = Array.from({ length: e.bend ? 25 : 2 }, (_, i) => at((e.dir ? t1 : 1) * i / (e.bend ? 24 : 1)));
     if (e.dir) { const [x, y] = pts.at(-1), [u, v] = at(t1 - .04), a = Math.atan2(y - v, x - u); pts[pts.length - 1] = [x - 9 * Math.cos(a), y - 9 * Math.sin(a)]; lines.push(wire('M' + pts.map(p => p.map(n1).join(' ')).join('L')) + tip(x, y, a)); } else lines.push(wire('M' + pts.map(p => p.map(n1).join(' ')).join('L'), { w: o.thin ? 3 : 4 }));
-    if (e.t) { const [x, y] = at(e.at); words.push(o.tags ? say(x + uy * (o.tags + e.t.length * 2 * Math.abs(uy)) * (e.bend < 0 ? -1 : 1), y - ux * o.tags * (e.bend < 0 ? -1 : 1) + 6, e.t, { s: 17 }) : `<rect x="${n1(x - Math.max(13, e.t.length * 5 + 6))}" y="${n1(y - 13)}" width="${Math.max(26, e.t.length * 10 + 12)}" height="26" rx="13" fill="#fff" stroke="${INK}" stroke-width="2.5"/>` + inn(x, y + 5.5, e.t.replace('-', '−'), { s: 16 })); } }
+    if (e.t) { const [x, y] = at(e.at); words.push(`<rect x="${n1(x - Math.max(13, e.t.length * 5 + 6))}" y="${n1(y - 13)}" width="${Math.max(26, e.t.length * 10 + 12)}" height="26" rx="13" fill="#fff" stroke="${INK}" stroke-width="2.5"/>` + inn(x, y + 5.5, e.t.replace('-', '−'), { s: 16 })); } }
   const dots = Object.entries(P).map(([k, [x, y]]) => `<circle cx="${x}" cy="${y}" r="${o.plain ? 9 : r}" fill="${(o.fill || {})[k] || '#1F5FBF'}" stroke="${INK}" stroke-width="3"/>${o.plain ? '' : say(x, y + 6, k, { s: k.length > 1 ? 15 : 18, f: '#fff' })}`).join('');
   const out = fig(440, h, o.alt || `${o.plain ? '' : 'A graph. '}${E.map(e => `${e.a} ${e.dir ? 'to' : 'and'} ${e.b}${e.t ? ': ' + e.t : ''}`).join(', ')}`, lines.join('') + (o.under || '') + dots + words.join('') + (o.more || '')); made.set(out, { P, E, r: o.plain ? 9 : r }); return out; };
 
@@ -68,15 +69,30 @@ const pips = (f, n) => ({ 1: [[.5, .5]], 2: [[.28, .28], [.72, .72]], 3: [[.25, 
 const pie = (cx, cy, r, P) => { let a = -90; const at = (a, q = r) => [n1(cx + q * Math.cos(a * Math.PI / 180)), n1(cy + q * Math.sin(a * Math.PI / 180))]; return P.map(([t, d, c]) => { const b = a + d, m = (a + b) / 2, [x, y] = at(m, r * .62), s = `<path d="M${cx} ${cy}L${at(a).join(' ')}A${r} ${r} 0 0 1 ${at(b).join(' ')}z" fill="${c}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${inn(x, y + 6, t[1], { s: 16 })}`, [u, v] = at(m, r + 14); a = b; return s + say(u, v + 5, t[0], { s: 16, a: Math.cos(m * Math.PI / 180) < 0 ? 'end' : 'start' }); }).join(''); };
 /* a tape with the head below its first field */
 const tape = (x, y, W) => [...W].map((c, i) => `<rect x="${x + i * 30}" y="${y}" width="30" height="30" fill="#fff" stroke="${INK}" stroke-width="2.5"/>${inn(x + 15 + i * 30, y + 21, c)}`).join('') + `<path d="M${x + 15} ${y + 35}l9 14h-18z" fill="currentColor"/>`;
-const turing = (h, W, a, b, loops) => net(h, { q: [140, 76], r: [300, 76] }, 'q>r ~26, r>q ~26', { alt: `A machine with the states q and r. q to r: ${a}. r to q: ${b}. ${loops ? `q to q: ${loops[0]}. r to r: ${loops[1]}. ` : ''}Each word says: read / write, move. The tape holds ${W}, and the head stands on the first letter`, under: loops ? [[140, loops[0], -1], [300, loops[1], 1]].map(([x, t, d]) => wire(`M${x + d * 12} 62C${x + d * 62} 22 ${x + d * 62} 130 ${x + d * 21} 95`) + tip(x + d * 13, 90, Math.atan2(-10, -d * 18)) + say(x + d * 56, 46, t, { a: d < 0 ? 'end' : 'start' })).join('') : '', more: say(220, 42, a) + say(220, 122, b) + arrow([[140, 20], [140, 55]]) + tape(220 - W.length * 15, h - 56, W) + say(8, 16, 'read / write, move', { a: 'start', s: 14, w: 600 }) });
+/* an automaton. S: { q_0: [x, y, 'start yes'] }. A: [from, to, 'word|second line', bend, place of the word, .5 is the middle]: bend > 0 is to the left of the way, a loop has up, left, right or degrees instead. o: tape: word on it, key: what the words mean and where */
+const machine = (h, S, A, o = {}) => { const r = 18, lines = [], words = [], put = (x, y, T) => T.forEach((t, i) => words.push(say(x, y - T.length * 9 + 14.5 + i * 18, t, { s: 16, w: 600 })));
+  for (const [a, b, t, bend = 0, where = .5] of A) { const T = t.split('|'), w = Math.max(...T.map(s => s.length)) * 7.8, [x1, y1] = S[a], [x2, y2] = S[b];
+    if (a === b) { const u = ({ up: -90, left: 180, right: 0 }[bend || 'up'] ?? bend) * Math.PI / 180, p = (d, k) => [x1 + k * Math.cos(u + d), y1 + k * Math.sin(u + d)], A1 = p(-.55, r), B1 = p(-.5, 64), B2 = p(.5, 64), E1 = p(.55, r + 2), v = Math.atan2(E1[1] - B2[1], E1[0] - B2[0]), far = 52 + Math.abs(Math.sin(u)) * T.length * 9 + Math.abs(Math.cos(u)) * (w / 2 + 3);
+      lines.push(wire(`M${A1.map(n1).join(' ')}C${B1.map(n1).join(' ')} ${B2.map(n1).join(' ')} ${n1(E1[0] - 8 * Math.cos(v))} ${n1(E1[1] - 8 * Math.sin(v))}`) + tip(...E1, v)); put(x1 + far * Math.cos(u), y1 + far * Math.sin(u), T); continue; }
+    const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d, side = Math.sign(bend) || 1, cx = (x1 + x2) / 2 + uy * bend * 2, cy = (y1 + y2) / 2 - ux * bend * 2, at = t => [(1 - t) ** 2 * x1 + 2 * t * (1 - t) * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * t * (1 - t) * cy + t * t * y2]; let t1 = 1; while (Math.hypot(at(t1)[0] - x2, at(t1)[1] - y2) < r + 2) t1 -= .002;
+    const pts = Array.from({ length: 25 }, (_, i) => at(t1 * i / 24)), [x, y] = pts.at(-1), [u, v] = at(t1 - .04), g = Math.atan2(y - v, x - u); pts[24] = [x - 9 * Math.cos(g), y - 9 * Math.sin(g)]; lines.push(wire('M' + pts.map(p => p.map(n1).join(' ')).join('L')) + tip(x, y, g));
+    const [mx, my] = at(where), off = 7 + Math.abs(uy) * w / 2 + Math.abs(ux) * T.length * 9; put(mx + uy * side * off, my - ux * side * off, T); }
+  const dots = Object.entries(S).map(([k, [x, y, how = '']]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1F5FBF" stroke="${INK}" stroke-width="3"/>${/yes/.test(how) ? `<circle cx="${x}" cy="${y}" r="13.5" fill="none" stroke="#fff" stroke-width="2"/>` : ''}${say(x, y + 5.5, k, { s: k.length > 2 ? 15 : 17, f: '#fff' })}${/start/.test(how) ? arrow(/top/.test(how) ? [[x, y - 54], [x, y - r - 2]] : [[x - 54, y], [x - r - 2, y]]) : ''}`).join(''), plain = k => k.replace('_', ''), is = w => Object.entries(S).filter(([, p]) => (p[2] || '').includes(w)).map(x => plain(x[0])).join(' and ');
+  const out = fig(440, h, `An automaton${is('start') ? ', start: ' + is('start') : ''}${is('yes') ? ', says yes: ' + is('yes') : ''}. ${A.map(([a, b, t]) => `${plain(a)} to ${plain(b)}: ${t.replace('|', ' and ')}`).join('. ')}${o.tape ? '. The tape holds ' + o.tape : ''}`, lines.join('') + dots + words.join('') + (o.tape ? tape(o.at?.[0] ?? 220 - o.tape.length * 15, o.at?.[1] ?? h - 56, o.tape) : '') + (o.key ? say(o.key[1], o.key[2], o.key[0], { a: o.key[3] || 'start', s: 14, w: 600 }) : ''));
+  made.set(out, { P: Object.fromEntries(Object.entries(S).map(([k, p]) => [plain(k), p])), E: A.flatMap(([a, b, t]) => t.split('|').map(t => ({ a: plain(a), b: plain(b), dir: true, t: t.replace(/ /g, '') }))), r, auto: A.length }); return out; };
+const RWM = 'read / write, move';
+/* tiles with a word above and a word below */
+const tiles = (L, alt) => fig(440, 124, alt, L.map(([n, a, b], i) => { const x = 220 - L.length * 55 + i * 110; return `<rect x="${x + 15}" y="8" width="80" height="84" rx="9" fill="#FFF6DC" stroke="${INK}" stroke-width="3"/><path d="M${x + 15} 50h80" stroke="${INK}" stroke-width="3"/>${inn(x + 55, 36, a, { s: 20 })}${inn(x + 55, 78, b, { s: 20 })}${say(x + 55, 114, n, { s: 16 })}`; }).join(''));
 
 const SIX = { a: [40, 100], b: [140, 30], c: [140, 170], d: [280, 30], e: [280, 170], f: [400, 100] }, MST = net(200, SIX, 'a-b 2, a-c 3, b-c 3, b-d 5, c-d 4, c-e 6, d-e 6, d-f 7, e-f 5'), SQ = { A: [110, 30], B: [330, 30], C: [330, 170], D: [110, 170] };
 const four = (side, L) => fig(440, 190, 'Four towns at the corners of a square. Every side: ' + side + '. ' + L.map(l => l[1]).join(', '), (() => { const c = (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="#1F5FBF" stroke="${INK}" stroke-width="3"/>`, tag = (x, y, t) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${INK}" stroke-width="2.5"/>${inn(x, y + 5.5, t, { s: 16 })}`; return wire('M140 16H300V174H140z' + L.map(l => l[0]).join(''), { w: 4 }) + [[140, 16], [300, 16], [300, 174], [140, 174]].map(p => c(...p)).join('') + [[220, 16], [300, 95], [220, 174], [140, 95]].map(p => tag(...p, side)).join('') + L.map(l => tag(...l[2], l[3])).join(''); })());
 
+const SCC = net(190, { A: [45, 40], B: [45, 150], C: [140, 95], D: [230, 95], E: [320, 95], F: [405, 95] }, 'A>B, B>C, C>A, C>D, D>E ~16, E>D ~16, E>F'), EPS = machine(196, { 1: [100, 50, 'start'], 2: [220, 50], 3: [340, 50], 4: [220, 160], 5: [60, 160] }, [['1', '2', 'ε'], ['2', '3', 'ε'], ['4', '1', 'ε'], ['1', '5', 'a'], ['3', '4', 'a']]);
+
 const PICS = {
   /* graphs */
   gr6: net(200, { 1: SQ.A, 2: SQ.B, 3: SQ.C, 4: SQ.D }, '1-2, 2-3, 3-4, 4-1, 1-3'),
-  'al-tr-m3': net(190, { A: [45, 40], B: [45, 150], C: [140, 95], D: [230, 95], E: [320, 95], F: [405, 95] }, 'A>B, B>C, C>A, C>D, D>E ~16, E>D ~16, E>F'),
+  'al-tr-m3': SCC,
   'al-tr-m4': net(190, { A: [80, 95], B: [210, 30], C: [210, 160], D: [340, 95] }, 'A>B, A>C, B>D, C>D'),
   'algo-trav-x1': net(200, { a: [35, 100], b: [125, 35], c: [125, 165], d: [225, 30], e: [225, 100], f: [225, 170], g: [325, 65], h: [405, 130] }, 'a-b, a-c, b-d, b-e, c-e, c-f, d-g, e-g, f-h, g-h'),
   'algo-trav-x2': net(190, { A: [45, 35], B: [45, 150], C: [160, 35], D: [160, 150], E: [275, 95], G: [290, 165], F: [395, 95] }, 'A>C, B>C, B>D, C>E, D>E, E>F, G>F'),
@@ -110,9 +126,23 @@ const PICS = {
   'cn-mc-g4': fig(440, 158, 'A switch with three hubs and two computers. Each hub has four computers', [wire('M220 26L62 84M220 26L180 84M220 26L298 84'), hosts(220, 26, [382, 416], 76), [62, 180, 298].map(x => hosts(x, 84, [x - 39, x - 13, x + 13, x + 39], 130) + gear(x, 84, 'hub', HUB, 50)).join(''), gear(220, 26, 'switch', SWI, 70)].join('')),
   'os-dead-x4': (() => { const P = (x, y, t) => `<circle cx="${x}" cy="${y}" r="19" fill="#1F5FBF" stroke="${INK}" stroke-width="3"/>${say(x, y + 5.5, t, { s: 15, f: '#fff' })}`, R = (x, y, t, D, ty) => `<rect x="${x - 26}" y="${y - 17}" width="52" height="34" rx="4" fill="${SUN}" stroke="${INK}" stroke-width="3"/>${D.map(d => `<circle cx="${x + d}" cy="${y}" r="5" fill="${INK}"/>`).join('')}${say(x, ty, t, { s: 16 })}`; return fig(440, 214, 'P1 and P2 each hold one of the two copies of R1. P3 holds R2. P1 holds R3. P1 asks for R2, and P3 asks for R1', [R(230, 42, 'R1', [-12, 12], 17), R(230, 172, 'R2', [0], 208), R(44, 107, 'R3', [0], 82), arrow([[44, 107], [110, 107]]), arrow([[218, 42], [147, 93]]), arrow([[242, 42], [349, 42]]), arrow([[230, 172], [349, 172]]), arrow([[147, 120], [203, 158]]), arrow([[357, 157], [258, 62]]), `<path d="M218 42L204 52M242 42H256M230 172H256M44 107H70" stroke="${INK}" stroke-width="3"/>`, P(131, 107, 'P1'), P(370, 42, 'P2'), P(370, 172, 'P3')].join('')); })(),
   /* automata */
-  'toc-fa-m2': net(196, { 1: [100, 50], 2: [220, 50], 3: [340, 50], 4: [220, 160], 5: [60, 160] }, '1>2 ε, 2>3 ε, 4>1 ε, 1>5 a, 3>4 a', { tags: 13, more: arrow([[44, 50], [80, 50]]), alt: 'An NFA that starts in 1. 1 to 2: ε, 2 to 3: ε, 4 to 1: ε, 1 to 5: a, 3 to 4: a' }),
-  'toc-tm20': turing(210, '1111', '1 / 0, R', '1 / 1, R'),
-  'toc-tm-g1': turing(210, '0110100', '1 / 0, R', '1 / 1, R', ['0 / 1, R', '0 / 0, R']),
+  'toc-fa-m2': EPS, 'toc-fa:w2': EPS,
+  'toc-fa-g3': machine(214, { 0: [140, 62, 'start top yes'], 1: [300, 62], 2: [300, 160, 'yes'], 3: [140, 160] }, [[0, 1, 'car'], [1, 2, 'car'], [2, 3, 'car'], [3, 0, 'car'], [0, 0, 'tick', 'left'], [1, 1, 'tick', 'right'], [2, 2, 'tick', 'right'], [3, 3, 'tick', 'left']].map(a => a.map((x, i) => i < 2 ? String(x) : x))),
+  'toc-fa-x3': { now: machine(270, { q_0: [70, 88, 'start'], q_1: [220, 126], q_2: [370, 88, 'yes'], q_3: [220, 212] }, [['q_0', 'q_0', 'a', 'up'], ['q_0', 'q_2', 'ε', 22], ['q_0', 'q_1', 'a'], ['q_1', 'q_2', 'a'], ['q_0', 'q_3', 'b', -14], ['q_2', 'q_3', 'b', 14], ['q_1', 'q_3', 'ε', 11], ['q_3', 'q_1', 'a', 11], ['q_3', 'q_3', 'a', 38]]) },
+  'toc-tm20': machine(206, { q: [140, 76, 'start top'], r: [300, 76] }, [['q', 'r', '1 / 0, R', 24], ['r', 'q', '1 / 1, R', 24]], { tape: '1111', key: [RWM, 8, 16] }),
+  'toc-tm-g1': machine(206, { q: [140, 76, 'start top'], r: [300, 76] }, [['q', 'r', '1 / 0, R', 24], ['r', 'q', '1 / 1, R', 24], ['q', 'q', '0 / 1, R', 'left'], ['r', 'r', '0 / 0, R', 'right']], { tape: '0110100', key: [RWM, 8, 16] }),
+  'toc-tm-x1': { now: machine(226, { q_0: [75, 96, 'start'], q_1: [225, 96], q_2: [375, 96], q_3: [130, 200], q_4: [290, 200, 'yes'] }, [['q_0', 'q_1', '0 / X, R'], ['q_1', 'q_2', '1 / Y, L'], ['q_2', 'q_0', 'X / X, R', 26], ['q_0', 'q_3', 'Y / Y, R', 3, .62], ['q_1', 'q_1', '0 / 0, R|Y / Y, R', 'up'], ['q_2', 'q_2', '0 / 0, L|Y / Y, L', 'up'], ['q_3', 'q_3', 'Y / Y, R', 'left'], ['q_3', 'q_4', 'B / B, R']], { key: [RWM, 8, 16] }) },
+  'toc-tm-x7': { now: machine(176, { q_0: [75, 96, 'start'], q_1: [225, 96], q_2: [375, 96] }, [['q_0', 'q_1', '1 / X, R'], ['q_1', 'q_2', 'B / Y, L'], ['q_2', 'q_0', 'X / X, R', 26], ['q_1', 'q_1', '1 / 1, R|Y / Y, R', 'up'], ['q_2', 'q_2', '1 / 1, L|Y / Y, L', 'up']], { key: [RWM, 8, 16] }) },
+  'toc-pda-x1': { now: machine(148, { p: [80, 96, 'start'], q: [225, 96], f: [370, 96, 'yes'] }, [['p', 'p', 'a, Z / XZ|a, X / XX', 'up'], ['p', 'q', 'b, X / ε'], ['q', 'q', 'b, X / ε|ε, X / ε', 'up'], ['q', 'f', 'ε, Z / Z']], { key: ['read, top / new top', 432, 142, 'end'] }) },
+  'toc-un-g4': tiles([['kind 1', 'a', 'aa'], ['kind 2', 'ab', 'b']], 'Two kinds of dominoes. Kind 1: a above, aa below. Kind 2: ab above, b below'),
+  'toc-und-x5': { now: tiles([['P_1', '0', '10'], ['P_2', '00', '0'], ['P_3', '1', '000']], 'Three pairs. P1: 0 above, 10 below. P2: 00 above, 0 below. P3: 1 above, 000 below') },
+  /* worked examples: topic:w and the number, counted from 0 */
+  'toc-fa:w1': machine(124, { 1: [90, 88, 'start'], 2: [220, 88], 3: [350, 88, 'yes'] }, [['1', '1', 'a, b', 'up'], ['1', '2', 'a'], ['2', '3', 'a, b']]),
+  'toc-re:w1': machine(140, { A: [150, 76, 'start yes'], B: [300, 76] }, [['A', 'B', 'a', 20], ['B', 'A', 'a', 20], ['A', 'A', 'b', 'up'], ['B', 'B', 'b', 'right']]),
+  'toc-tm:w0': machine(192, { q: [140, 96, 'start'], yes: [300, 96, 'yes'] }, [['q', 'q', '1 / 0, R|0 / 1, R', 'up'], ['q', 'yes', 'B']], { tape: '1011', key: [RWM, 200, 16] }),
+  'algo-trav:w1': net(160, { A: [90, 30], B: [90, 130], C: [220, 80], D: [350, 80] }, 'A>C, B>C, C>D'),
+  'algo-trav:w2': SCC,
+  'cn-route:w1': net(200, { A: [70, 100], B: [210, 30], C: [210, 170], D: [350, 100] }, 'A-B 4, A-C 1, C-B 2, B-D 5, C-D 8'),
   /* circuits */
   'dl-km15': twoGates('OR', 'f1 and f2 go into an AND gate. Its output and f3 go into an OR gate with the output f'),
   'dl-mu8': twoGates('XOR', 'f1 and f2 go into an AND gate. Its output and f3 go into an XOR gate with the output f'),
@@ -147,5 +177,7 @@ GC.pictures = Object.keys(PICS);
 /* what the graphs are made of, and the words that a picture has replaced: for the tests */
 GC.pictures.nets = Object.fromEntries(Object.entries(PICS).map(([id, p]) => [id, made.get(p.now || p)]).filter(x => x[1]));
 GC.pictures.was = {};
-for (const q of GC.allQ()) { const p = PICS[q.id]; if (p) q.q = p.now ? q.q.replace(/<pre[\s\S]*?<\/pre>|<div class="scroll">[\s\S]*?<\/div>|<br>[\s\S]*?<br>/, old => { GC.pictures.was[q.id] = old; return p.now; }) : q.q + p; }
+const hang = (q, id) => { const p = PICS[id]; if (p) q.q = p.now ? q.q.replace(/<pre[\s\S]*?<\/pre>|<div class="scroll">[\s\S]*?<\/div>|<br>(δ[\s\S]*|[\s\S]*?)<br>/, old => { GC.pictures.was[id] = old; return p.now; }) : q.q + p; };
+for (const q of GC.allQ()) hang(q, q.id);
+for (const c of Object.values(GC.content)) for (const t of c.topics) (t.worked || []).forEach((w, i) => hang(w, `${t.id}:w${i}`));
 }
