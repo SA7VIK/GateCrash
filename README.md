@@ -74,6 +74,6 @@ The page promises that every gift passed on is listed there. So each time you ha
 Two things that are not switched on by themselves:
 
 - **Daily reminders**: follow `tools/reminders/README.md`
-- **"Did this help?" votes**: run the **Feedback tally** workflow in the Actions tab to see them counted, worst first. It needs the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders
+- **Flagged questions and "Did this help?" votes**: run the **Feedback tally** workflow in the Actions tab to see them counted, worst first. The pages of a workflow are public, so the notes that students write to a flag are left out there. They are in the Firebase console, or in a run on your own computer (`cd tools/feedback && node tally.mjs`). It needs the same `FIREBASE_SERVICE_ACCOUNT` secret as the reminders
 
 Each year, the links and the year of the official GATE mock test go into `OM` at the top of `js/omock.js`.

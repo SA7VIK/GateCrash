@@ -24,7 +24,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
  ┌───────────────────────┐                                │ only when signed in
  │ reminders (switched   │        Firebase, free plan     v
  │   off until set up)   │ <───── progress/<uid>   one JSON text per person, private
- │ feedback tally        │ <───── feedback/<uid>   votes, private
+ │ feedback tally        │ <───── feedback/<uid>   votes and flags, private
  └───────────────────────┘        crew/<uid>       one public line for the leaderboard
                                   reminders/<id>   one per device
 ```

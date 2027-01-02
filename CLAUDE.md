@@ -38,7 +38,7 @@ All scripts share one object, `window.GC`. They are loaded in the order of `inde
 | `js/beasts.js` | the twelve creatures of the island exams: `GC.beast(id, 'hidden' / 'wild' / 'tame')` |
 | `js/practice.js`, `drill.js`, `plan.js`, `mock.js`, `pyq.js`, `omock.js`, `review.js` | the desk, build a set, mistake book and study next, mock test, real papers, this year's official mock, the analysis after a paper |
 | `js/revise.js`, `voyage.js`, `planner.js`, `crew.js`, `board.js`, `trophy.js` | revision, countdown, daily plan, mastery trials, leaderboard, prizes |
-| `js/stuck.js`, `clue.js`, `exam.js`, `feedback.js` | help for a question, its clues, "What GATE asks here", "Did this help?" |
+| `js/stuck.js`, `clue.js`, `exam.js`, `feedback.js` | help for a question, its clues, "What GATE asks here", "Did this help?" and the flag on a question |
 | `js/account.js`, `backup.js`, `remind.js`, `install.js`, `sw.js` | sign-in and leaderboard data, copy as a file, reminders, installing, offline use |
 | `js/app.js`, `menu.js`, `find.js`, `lamp.js`, `theme.js` | top bar, home, progress, addresses; profile menu; search; giving; night colours |
 
@@ -65,6 +65,7 @@ Styles are read in this order, and a later file wins over an earlier one: `base`
 - **Mock test**: `MIX` in `js/mock.js` holds the share of each kind of question, counted in the official keys. Warm-ups never come.
 - **Puzzle**: `GC.play.name = (el, win) => GC.rounds(el, 3, win, (round, done) => …)`. It draws no Next button of its own. Puzzles stay optional.
 - **A deck of revision cards** (`#revise-os`): the table in `css/revise.css`, from `.rt` on. A card goes to the pile on the side of its button and its arrow key: once more at the left, known at the right.
+- **A flag on a question** (`js/feedback.js`): the pennant in the line of the marks, `GC.flagBtn(q, full)`. It stays the last thing in that line, and it never shows while an exam is running. Saved as `s.fb['flag:' + id]` = `reasons|minutes|note`; a flag that was taken down keeps its time, so that it stays down on every device. When the student pastes the copied list, work through it question by question: check the answer with a program first, then the words.
 - **Revision card**: a formula or a rule that questions need, no odd fact. One line in `js/cards/decks-*.js`: id, question, formula, memory hook, three wrong pieces. The part in «…» gets hidden, `^{ }` raises, `_{ }` lowers, `%{top//bottom}` is a fraction. The same id in `js/cards/questions.js` holds the full question and the reason.
 - **Island scene**: `scene(L)` draws one `<li><a>` per topic with its title in `.ttl` inside a frame; `ground` is the strip at the foot; `after(app)` moves its things. `GC.runner` sends the doodle to the topic you point at, `GC.fitTitles` makes a long title smaller. The ship at the title (`.yd-back`) leads back to the sea; it must not make the title row higher. A new kind of frame must be added to `FRAME` in `js/island.js`.
 - **Build a set**: `js/drill.js`. The crate shows one paper per question (`GC.setSlips`), in the colours of the subjects (`GC.cardCol`). Subjects and topics take turns in the same place, so that nothing below them moves.

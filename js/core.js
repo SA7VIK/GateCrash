@@ -142,7 +142,7 @@ const merge = (a, b) => {
   o.rev = { ...a.rev }; for (const [k, v] of Object.entries(b.rev || {})) { const m = o.rev[k]; o.rev[k] = m ? { ...(v.a > m.a || (v.a === m.a && v.b > m.b) ? v : m), t: Math.max(m.t, v.t) } : v; }
   o.beat = { ...b.beat, ...a.beat }; o.miss = {}; for (const [k, v] of Object.entries({ ...b.miss, ...a.miss })) { const x = a.miss?.[k], y = b.miss?.[k], m = x && y ? (y.a > x.a ? y : x) : v; if (!o.beat[k]) o.miss[k] = m; }
   const seen = new Set(); o.mocks = [...(a.mocks || []), ...(b.mocks || [])].filter(m => !seen.has(m.at) && seen.add(m.at)).sort((x, y) => x.at - y.at).slice(-30); o.missSeeded = a.missSeeded || b.missSeeded;
-  o.fb = { ...b.fb, ...a.fb };
+  o.fb = { ...b.fb, ...a.fb }; for (const k in b.fb || {}) if (k.startsWith('flag:') && a.fb?.[k] && parseInt(b.fb[k].split('|')[1], 36) > parseInt(a.fb[k].split('|')[1], 36)) o.fb[k] = b.fb[k]; /* of two flags the later one counts */
   /* the daily repair (js/repair.js) */
   o.mends = { ...b.mends, ...a.mends }; for (const [k, v] of Object.entries(b.mends || {})) o.mends[k] = Math.max(o.mends[k], v); { const f = [a.mend0, b.mend0].filter(x => x != null); if (f.length) o.mend0 = Math.min(...f); const l = Math.max(a.sailOn ?? -1, b.sailOn ?? -1); if (l >= 0) o.sailOn = l; if ((b.mend?.d ?? -1) > (a.mend?.d ?? -1)) o.mend = b.mend; }
   /* the daily jobs (js/jobs.js) */

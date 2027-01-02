@@ -153,9 +153,9 @@ GC.typing = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 /* phones: the same width as in css/pages.css */
 GC.two = (wide, narrow) => `<span class="wt">${wide}</span><span class="nt">${narrow}</span>`;
 GC.phone = () => matchMedia('(max-width:700px)').matches;
-GC.dialog = (html, btn = 'Close', then) => {
+GC.dialog = (html, btn = 'Close', then, over) => {
   /* only replace an earlier one of these; never other dialogs such as the plan drawer */
-  GC.$('dialog.gc-dlg')?.remove();
+  if (!over) GC.$('dialog.gc-dlg')?.remove(); /* over: on top of it */
   const d = document.createElement('dialog'); d.className = 'gc-dlg'; d.innerHTML = `<div class="dlg">${html}${btn ? `<button class="btn${/class="btn[ "]/.test(html) ? ' ghost' : ''}" data-x>${btn}</button>` : ''}<button class="x" data-x aria-label="Close">&times;</button></div>`;
   document.body.append(d); d.showModal();
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x], a[href^="#"]')) d.close(); });

@@ -28,6 +28,8 @@ GC.topicPage = (app, sub, t) => {
   let st = p0.cards < t.cards.length ? 'learn' : p0.worked < t.worked.length ? 'worked' : 'qs', card = Math.max(0, t.cards.findIndex((_, i) => !S().cards[GC.pageKey(t, i)]));
   /* opened from a search result: straight to that page */
   if (GC._page?.[0] === t.id && t.cards[GC._page[1]]) { st = 'learn'; card = GC._page[1]; } GC._page = null;
+  /* and so does a flagged question: [topic, set, place in it] */
+  let from; if (GC._q?.[0] === t.id) { st = 'qs'; setOn[t.id] = GC._q[1]; from = GC._q[2]; } GC._q = null;
   app.innerHTML = `<section class="quest-top"><div class="wrap"><a class="back" href="#${sub.id}">Back to ${sub.place}</a><h1>${t.name}</h1><div class="stages" role="tablist"></div></div></section><section class="quest"><div class="wrap" id="stage"></div></section>`;
   const tabs = () => { const p = GC.tp(t), info = { learn: [p.cards + ' of ' + t.cards.length, p.cards === t.cards.length], worked: [p.worked + ' of ' + t.worked.length, p.worked === t.worked.length], puzzle: [p.puzzle ? 'Solved' : 'Optional', p.puzzle], qs: [p.right + ' of ' + t.qs.length, p.right >= p.need] };
     $('.stages', app).innerHTML = stages.map(([k, n]) => `<button role="tab" aria-selected="${st === k}" data-s="${k}" class="${info[k][1] ? 'done' : ''}"><b>${n}</b><span>${info[k][0]}</span></button>`).join(''); };
@@ -77,7 +79,8 @@ GC.topicPage = (app, sub, t) => {
     const choose = j => { setOn[t.id] = j; GC.sfx('tap'); qs(el); };
     el.innerHTML = '<div id="quiz"></div>';
     const more = sets[k + 1];
-    GC.quiz($('#quiz', el), set.qs, { head, note, on: refresh, end: () => k ? `<h3>End of ${set.h.toLowerCase()}</h3><p>You have ${ok(set)} of ${set.qs.length} right.</p>${more ? `<button class="btn" type="button" data-set="${k + 1}">${more.h}: ${more.sub}</button>` : nx ? `<a class="btn" href="#${nx.id}">Next topic: ${nx.name}</a>` : ''}`
+    const start = from; from = undefined;
+    GC.quiz($('#quiz', el), set.qs, { from: start, head, note, on: refresh, end: () => k ? `<h3>End of ${set.h.toLowerCase()}</h3><p>You have ${ok(set)} of ${set.qs.length} right.</p>${more ? `<button class="btn" type="button" data-set="${k + 1}">${more.h}: ${more.sub}</button>` : nx ? `<a class="btn" href="#${nx.id}">Next topic: ${nx.name}</a>` : ''}`
       : `<h3>End of the set</h3><p>You have ${GC.tp(t).right} of ${t.qs.length} right.</p>${nx ? `<a class="btn" href="#${nx.id}">Next topic: ${nx.name}</a>` : `<a class="btn" href="#${sub.id}">Back to ${sub.place}</a>`} ${more ? `<button class="btn ghost" type="button" data-set="1">Practise more: ${more.h}</button>` : ''} ${GC.reviseTopic(t)}` });
     el.onclick = e => { const b = e.target.closest('[data-set],[data-sets]'); if (!b) return; if ('sets' in b.dataset) return pickSet(); choose(+b.dataset.set); $(`.qsets [data-set="${b.dataset.set}"]`, el)?.focus({ preventScroll: true }); }; };
   go(st, false); checkClear(t, sub.id); /* clears topics that were only waiting for the now optional puzzle */

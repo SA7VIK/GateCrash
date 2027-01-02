@@ -12,6 +12,7 @@ const I = {
   night: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>', sound: '<path d="M3 9v6h4l5 4V5L7 9zM16 9q2 3 0 6M19 6q4 6 0 12"/>',
   app: '<rect x="6" y="2" width="12" height="20" rx="2.500"/><path d="M11 18h2"/>', lamp: '<path d="M12 3q4 5 4 9a4 4 0 0 1-8 0q0-4 4-9zM9 21h6"/>',
   copy: '<path d="M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 16v4h16v-4"/>',
+  flag: '<path d="M6 21V3.500M6 4.500l13 4.600L6 13.700"/>',
   acc: '<circle cx="12" cy="8" r="4"/><path d="M4 21q0-7 8-7t8 7"/>' };
 const icon = k => `<svg viewBox="0 0 24 24" width="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 const row = (k, label, more, attrs) => `<li><${attrs.startsWith('href') ? 'a' : 'button type="button"'} class="mn-row" ${attrs}>${icon(k)}<span>${label}${more ? `<small>${more}</small>` : ''}</span></${attrs.startsWith('href') ? 'a' : 'button'}></li>`;
@@ -27,7 +28,7 @@ const close = () => menu?.open && menu.close();
 const html = () => { const A = GC.account, on = A.state === 'in' && A.user, x = GC.xp(), R = GC.ranks[GC.rank(x)], P = GC.planCalc && GC.planCalc(), E = GC.examDay(), mins = S().plan?.mins;
   const name = on ? (A.user.displayName || S().name || A.user.email || 'Sailor') : S().name || 'Sailor';
   return `<div class="mn" tabindex="-1"><header class="mn-who"><span class="mn-av" aria-hidden="true">${on ? esc(name.trim()[0].toUpperCase()) : face}</span><p><b class="mn-name"></b><span>${esc(GC.title ? GC.title() : R.name)}, ${x.toLocaleString('en-IN')} XP</span></p><button type="button" class="iconbtn mn-x" data-mn="close" aria-label="Close the menu">×</button></header>
-    <h3 class="mn-h">You</h3><ul>${row('board', 'Leaderboard', '', 'href="#leaderboard"')}${row('crew', 'Your crew', '', 'href="#crew"')}${row('chest', 'The harbour', (n => n ? `${n} treasure chest${n === 1 ? '' : 's'} to open` : '')(GC.chests().wait), 'href="#harbour"')}</ul>
+    <h3 class="mn-h">You</h3><ul>${row('board', 'Leaderboard', '', 'href="#leaderboard"')}${row('crew', 'Your crew', '', 'href="#crew"')}${row('chest', 'The harbour', (n => n ? `${n} treasure chest${n === 1 ? '' : 's'} to open` : '')(GC.chests().wait), 'href="#harbour"')}${(n => n ? row('flag', 'Flagged questions', `${n} flag${n === 1 ? '' : 's'} up`, 'data-mn="flags"') : '')(GC.flags().length)}</ul>
     <h3 class="mn-h">Your plan</h3><ul>${P ? row('plan', 'Change my plan', mins ? `${GC.fmtMin(mins)} a day` : 'Suggested time each day', 'data-mn="plan"') : ''}${row('date', 'Exam date', E ? E.day.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Not set', 'data-mn="date"')}</ul>
     <h3 class="mn-h">Settings</h3><ul>${GC.remindOn && GC.remindOn() ? row('bell', 'Daily reminder', GC.remindLabel(), 'data-mn="remind"') : ''}${sw('night', 'Night colours', Night.on(), 'data-mn="night"')}${sw('sound', 'Sound', !S().mute, 'data-mn="sound"')}${GC.canInstall && GC.canInstall() ? row('app', 'Install the app', 'Opens like any other app, works offline', 'data-mn="install"') : ''}${row('copy', 'Keep a copy of my progress', 'Save it as a file, or bring it back', 'data-mn="copy"')}</ul>
     <ul class="mn-end">${row('lamp', 'Light a lamp', 'Help keep Gatecrash free', 'href="#lamp"')}${A.state === 'none' ? '' : row('acc', on ? 'Account' : 'Sign in', on ? 'Signed in. Sign out or delete your account' : 'Keep your progress on every device', 'data-mn="account"')}</ul></div>`; };
@@ -43,6 +44,7 @@ GC.openMenu = () => { if (!menu) { menu = document.createElement('dialog'); menu
       close();
       if (k === 'install') return GC.install();
       if (k === 'copy') return GC.backupDialog();
+      if (k === 'flags') return GC.flagList();
       if (k === 'account') return GC.accountDialog();
       if (k === 'remind') return GC.remindDialog();
       if (k === 'date') return GC.askExamDate(() => dispatchEvent(new HashChangeEvent('hashchange')));
