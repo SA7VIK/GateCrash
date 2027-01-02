@@ -269,7 +269,8 @@ The fifth: **6**`],
   'pds-lists-x1': ['trace', `9 − 4 = 5, 5 − 3 = 2, then 2 < 6: go on. 6 − 2 = 4, 4 < 5: go on. 5 − 1 = 4
 2 → 4 → 4: **244**`],
   'pds-lists-x2': ['link', `p->next must be used or saved before it changes
-**Options 1, 3 and 4** do so. Option 2 changes it at once: the rest of the list is lost`],
+**A, C and D** do so
+B changes it at once: the rest of the list is lost, and n points to itself`],
   'pds-lists-x3': ['trace', `Turn round 1 2 3, then 4 5 6, then 7 8, and hook them together
 **3 → 2 → 1 → 6 → 5 → 4 → 8 → 7**`],
   'pds-lists-x4': ['before', `**Insert behind the last**: last->next. **Join**: last->next = first of the other

@@ -26,6 +26,8 @@ const TESTS = {
   files: async () => { const js = readdirSync(join(ROOT, 'js'), { recursive: true }).filter(f => f.endsWith('.js')).map(f => join('js', f)); const bad = [];
     for (const r of await Promise.all([sh('python3', 'tools/stamp.py', '--check'), sh(process.execPath, 'tests/names.mjs'), sh(process.execPath, 'tools/solutions/build.cjs', '--check'), ...js.map(f => sh(process.execPath, '--check', f))])) if (r.bad) bad.push(r.out.trim().slice(0, 600)); return bad; },
   /* the programs that work out the answers again */
+  /* no name on GC is missing, and no two scripts give theirs to the same one */
+  names: async () => new Promise(ok => execFile(process.execPath, [join(ROOT, 'tests/names.mjs')], (e, out) => ok(e ? out.split('\n').filter(l => /^(SET|MISSING|NOT)/.test(l)) : []))),
   answers: async () => { const L = readdirSync(join(ROOT, 'tests/answers')).filter(f => f !== 'load.cjs'); return (await Promise.all(L.map(async f => [f, await sh(process.execPath, join('tests/answers', f))]))).filter(x => x[1].bad).map(([f, r]) => `${f}: ${r.out.split('\n').filter(l => /BAD|rror|bad:/.test(l)).slice(0, 4).join(' | ')}`); },
   /* nothing wider than the window; on laptops the pages that promise to fit do not scroll */
   fit: () => { const L = [...S.pages, ...S.islands(ids), ...S.windows, ...S.papers]; const still = /^(practice.*|revise.*|progress|leaderboard.*|crew|lamp|island.*|focus|mistakes|history|harbour.*|(a|the other) job runs|(mock|pyq|drill).*)$/;

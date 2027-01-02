@@ -299,7 +299,7 @@ GC.method({
 'll-g3': [['pds.joseph'], ['k = 3: J = 0, 1, 1, 0, 3, 0, 3', '3 + 1 = <b>4</b>']],
 'll-g4': [['pds.before'], ['<b>Copy the next node\'s data into x, then unlink the next node</b>']],
 'pds-lists-x1': [['pds.trace'], ['9 − 4 = 5, 5 − 3 = 2, then 2 < 6: go on. 6 − 2 = 4, 4 < 5: go on. 5 − 1 = 4', '2 → 4 → 4: <b>244</b>']],
-'pds-lists-x2': [['pds.link'], ['p->next must be used or saved before it changes', '<b>Options 1, 3 and 4</b> do so. Option 2 changes it at once: the rest of the list is lost']],
+'pds-lists-x2': [['pds.link'], ['p->next must be used or saved before it changes', '<b>A, C and D</b> do so', 'B changes it at once: the rest of the list is lost, and n points to itself']],
 'pds-lists-x3': [['pds.trace'], ['Turn round 1 2 3, then 4 5 6, then 7 8, and hook them together', '<b>3 → 2 → 1 → 6 → 5 → 4 → 8 → 7</b>']],
 'pds-lists-x4': [['pds.before'], ['<b>Insert behind the last</b>: last->next. <b>Join</b>: last->next = first of the other', '<b>Remove the value of a middle node</b>: copy the next one and remove that', 'Removing the last node needs the one before: Θ(n)']],
 'pds-lists-x5': [['pds.tortoise'], ['m = 9, c = 7: multiples of 7: 7 (too early), 14', '<b>14</b>']],

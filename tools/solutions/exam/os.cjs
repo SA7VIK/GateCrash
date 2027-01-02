@@ -223,10 +223,10 @@ while loop: **a waiting process uses CPU time**`],
   'os-sync-x5': ['sem', `2 tokens at the start. Each faulty process takes 1 and gives 2
 To stay inside, a process keeps its token: after both faulty ones have left: 2 + 2 = 4 tokens
 Only the 3 correct ones are left to enter: **3**`],
-  'os-sync-x6': ['four', `A deadlock needs a full circle of five
-**Four at the table**: one fork too many for the circle
-**One takes the right fork first**: the circle is broken
-**Both forks in one critical section**: no hold and wait`],
+  'os-sync-x6': ['four', `A deadlock needs a full circle: all five hold one fork and wait for the next
+**Four at the table**: one fork is left over. **One takes the right fork first**: the circle is broken
+**Both forks in one critical section**: one picks up at a time, the eaters put theirs back
+**A sixth fork**: if all five hold a left fork, one of them can eat with it and then gives back`],
   'os-sync-x7': ['sched times', `Without: L 0–2, H 2–3 blocks, M 3–8, L 8–11 (rest 3 of the lock), H 11–14
 With: L 0–2, H 2–3, L 3–6 with the priority of H, H 6–9
 14 − 9 = **5** ms`],

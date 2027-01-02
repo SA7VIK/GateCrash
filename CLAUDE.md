@@ -77,7 +77,7 @@ Styles are read in this order, and a later file wins over an earlier one: `base`
 
 - **Safari is not Chrome, and the site is used in Safari.** It lays out a `<legend>` in a grid in its own way, and the whole of Build a set once stood in one narrow column there while every test passed. Name a group with a `<p>` and `role="group"`. After a new layout: `osascript -l JavaScript tests/safari.js <address> 1250 745 out.png` takes a picture with Safari's engine.
 - **A paper in progress ends with `GC.endRun(key)`**, never with `delete`: the online copy still has it and would bring it back.
-- **Names on `GC` collide without a word.** Two scripts once both set `GC.net`, and the later one won. `node tests/names.mjs` finds names that are missing, set twice or never used. Run it after every rename.
+- **Names on `GC` collide without a word.** Two scripts once both set `GC.net`, and the later one won. `node tests/names.mjs` finds names that are missing, set twice or never used; it is part of every full test run.
 - **Puzzles and reasons may not be there yet.** Start a toy with `GC.start(id, 'toys', name, el)`, never with `GC.toys[name]`, and write words that need `GC.notes` inside `GC.withWhy(q, () => …)`. Lessons, sets and scenes must not use anything a `puzzles.js` defines.
 - **`GC.dlFx`, `GC.osData` and the like look unused.** The answer checks need them.
 - **A style that decides nothing today may decide in a moment you did not look at.** A clean-up once took out the white words of the exam bar and the dark windows of an untouched hotel. Compare with `--moments` before you take one out.

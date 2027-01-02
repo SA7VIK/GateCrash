@@ -291,7 +291,7 @@ GC.method({
 'db-key-x1': [['db.keys'], ['C and E are in every key. CE⁺ = CE', 'ACE: F, B, D. BCE: D, A, F. DCE: A, F, B. FCE: B, D, A', '<b>4</b> keys']],
 'db-key-x2': [['db.cover', 'db.closure'], ['Equivalent if each rule of one follows from the other, in both directions', '<b>{ A → B, BC → D, D → AB, C → E }</b>: D → A → B, fine', '<b>{ A → B, BC → A, AC → D, D → A, C → E }</b>: BC → A, then AC → D; and back', 'The others miss a rule or have one too many']],
 'db-key-x3': [['db.keys', 'db.supers'], ['B and D are in every key. Add one of A, C, E, F: each gives all', 'Supersets of BD with at least one of the other 4', '2<sup>4</sup> − 1 = <b>15</b>']],
-'db-key-x4': [['db.refint'], ['A: 1 goes. CASCADE: 11 and 12 of B go. SET NULL: 21 and 22 of C stay with NULL', '<b>C still has five rows</b>, and 21, 22, 25 have NULL: <b>three</b>', 'Without ON DELETE in C, the whole DELETE is refused']],
+'db-key-x4': [['db.refint'], ['A: 1 goes. CASCADE: 11 and 12 of B go. SET NULL: 21 and 22 of C stay with NULL', '<b>C still has five rows</b>, and 21, 22, 25 have NULL: <b>three</b>', 'Without ON DELETE in C, rows 21 and 22 would point nowhere: <b>the whole statement is rejected</b>']],
 'db-key-x5': [['db.fdrow'], ['<b>A → B</b>: 1 with x, 2 with y, 3 with y', '<b>C → D</b>: 5 with p, 6 with q, 7 with p', '<b>BC → A</b>: (x, 5), (y, 5), (x, 6), (y, 6), (y, 7) all differ', 'D → C: p with 5 and 7: broken']],
 'db-key-x6': [['db.closure'], ['X → Y gives WX → WY, and WY → Z', '<b>If X → Y and WY → Z, then WX → Z</b>', 'A left side may not be taken apart']],
 'db-ra1': [['db.algebra'], ['Columns: <b>Project π</b>']],

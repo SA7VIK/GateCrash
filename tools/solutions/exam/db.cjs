@@ -173,7 +173,7 @@ Supersets of BD with at least one of the other 4
 2^{4} − 1 = **15**`],
   'db-key-x4': ['refint', `A: 1 goes. CASCADE: 11 and 12 of B go. SET NULL: 21 and 22 of C stay with NULL
 **C still has five rows**, and 21, 22, 25 have NULL: **three**
-Without ON DELETE in C, the whole DELETE is refused`],
+Without ON DELETE in C, rows 21 and 22 would point nowhere: **the whole statement is rejected**`],
   'db-key-x5': ['fdrow', `**A → B**: 1 with x, 2 with y, 3 with y
 **C → D**: 5 with p, 6 with q, 7 with p
 **BC → A**: (x, 5), (y, 5), (x, 6), (y, 6), (y, 7) all differ

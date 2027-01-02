@@ -29,7 +29,7 @@ GC.topicPage = (app, sub, t) => {
   /* opened from a search result: straight to that page */
   if (GC._page?.[0] === t.id && t.cards[GC._page[1]]) { st = 'learn'; card = GC._page[1]; } GC._page = null;
   /* and so does a flagged question: [topic, set, place in it] */
-  let from; if (GC._q?.[0] === t.id) { st = 'qs'; setOn[t.id] = GC._q[1]; from = GC._q[2]; } GC._q = null;
+  let from; if (GC._flag?.[0] === t.id) { st = 'qs'; setOn[t.id] = GC._flag[1]; from = GC._flag[2]; } GC._flag = null;
   app.innerHTML = `<section class="quest-top"><div class="wrap"><a class="back" href="#${sub.id}">Back to ${sub.place}</a><h1>${t.name}</h1><div class="stages" role="tablist"></div></div></section><section class="quest"><div class="wrap" id="stage"></div></section>`;
   const tabs = () => { const p = GC.tp(t), info = { learn: [p.cards + ' of ' + t.cards.length, p.cards === t.cards.length], worked: [p.worked + ' of ' + t.worked.length, p.worked === t.worked.length], puzzle: [p.puzzle ? 'Solved' : 'Optional', p.puzzle], qs: [p.right + ' of ' + t.qs.length, p.right >= p.need] };
     $('.stages', app).innerHTML = stages.map(([k, n]) => `<button role="tab" aria-selected="${st === k}" data-s="${k}" class="${info[k][1] ? 'done' : ''}"><b>${n}</b><span>${info[k][0]}</span></button>`).join(''); };
