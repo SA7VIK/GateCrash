@@ -286,7 +286,7 @@ html[data-theme=dark] .qsets [aria-selected=true]{color:#14284B}
 .pick{margin:18px 0 6px;font-size:17px}
 /* ---- answers: the marked paper and the reasons ----
    One reading face for everything that explains. Verdicts fly as pennants from a mast on the option they belong to. */
-:root{--read:"Source Sans 3",Mukta,"Segoe UI",sans-serif;--good:#12805C;--goodbg:#E6F5EC;--bad:#B3260F;--badbg:#FDEBE6;--faint:#14284b24;--mut:#4A5B7A}
+:root{--read:"Source Sans 3",Not,Mukta,"Segoe UI",sans-serif;--good:#12805C;--goodbg:#E6F5EC;--bad:#B3260F;--badbg:#FDEBE6;--faint:#14284b24;--mut:#4A5B7A}
 .why{font:400 19.5px/1.6 var(--read);max-width:68ch}
 .why p{margin:0 0 .8em}.why ul,.why ol{margin:0 0 .8em;padding-left:1.25em}.why li{margin:.35em 0;padding-left:.2em}.why>:last-child{margin-bottom:0}.why b{font-weight:700}.why table{font-size:18px}
 .wk-fig{margin:2px 0 14px}.wk-fig svg{display:block;width:100%;max-width:440px;height:auto}.why .hp-steps.wk{margin:0;padding:0;gap:11px}.why .wk li{display:block;margin:0;padding:1px 0 0 40px}.why .wk li::before{top:0;width:28px;height:28px;font-size:15.5px}.why .wk li:not(:last-child)::after{left:12px;top:15px;bottom:-15px;width:4px}.why .wk table{margin:7px 0 2px;font-size:.92em}.why .wk pre{margin:6px 0}

@@ -86,6 +86,7 @@ Styles are read in this order, and a later file wins over an earlier one: `base`
 - **`js/theme.js` owns `data-dusk` and `data-os`** and removes them again. The files with `data-night` in `index.html` get night colours by themselves; the others write their own with `html[data-theme=dark]`.
 - **On a laptop the page never scrolls** on Home's windows, the islands, Practice, Revise, Progress and in questions. Only a part with `.rolls` or `.dk-roll` does. The body cuts off what is too big, so look, or run `tests/run.mjs fit`.
 - **Widths that count**: up to 700 px is a phone (`GC.phone()`), from 1000 px the desk with two columns. Use these two before inventing another.
+- **The text font Mukta has an empty ¬.** A font list that names it needs `Not` before it (`css/base.css`), or logic questions lose their “not” while the other font is loading. `node tests/run.mjs signs` draws every sign of every question.
 - **Sound** can be stopped by the browser at any time. Play it only through `GC.sfx`.
 - **Nicknames come from strangers.** Set them as text, never as HTML.
 

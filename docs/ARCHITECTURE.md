@@ -4,7 +4,7 @@ State: December 2026. Numbers are measured unless they are marked as an estimate
 
 ## 1. What it has to do
 
-- Teach the whole GATE CSE syllabus: 12 subjects, 103 topics, 2,781 questions, 103 puzzles, 595 revision cards, mock tests and real papers.
+- Teach the whole GATE CSE syllabus: 12 subjects, 103 topics, 2,781 questions, 103 puzzles, 672 revision cards, mock tests and real papers.
 - Work on a phone and a laptop, by day and night, without internet once it was opened, and without an account.
 - Cost nothing to run, and be looked after by one person. That rules out a server of our own.
 
