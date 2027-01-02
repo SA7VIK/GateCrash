@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), { fin } = require('./lib.cjs')
 for (const f of fs.readdirSync(__dirname).filter(f => /\.cjs$/.test(f) && !/^(lib|build)\./.test(f)).sort()) for (const [s, o] of Object.entries(require('./' + f))) Object.assign(all[s] ||= {}, o);
 const q = s => "'" + fin(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n') + "'", MARK = '\n/* longer solutions, built by tools/solutions/build.cjs. Change them there, not here */\n'; let n = 0, figs = 0, bad = 0, ways = 0;
 /* exam/<subject>.cjs: { rules: { key: [name, formula, what the letters mean] }, how: { question: ['key key', `one thought per line, **answer**`] } } */
-const exam = s => { const p = path.join(__dirname, 'exam', s + '.cjs'); if (!fs.existsSync(p)) return ''; const { rules, how } = require(p), strong = x => x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), used = new Set;
+const exam = s => { const p = path.join(__dirname, 'exam', s + '.cjs'); if (!fs.existsSync(p)) return ''; const { rules, how } = require(p), strong = x => x.replace(/\*\*(.+?)\*\*(?!\*)/g, '<b>$1</b>'), used = new Set;
   const H = Object.entries(how).map(([id, [keys, lines]]) => { ways++; const K = keys.split(' '); K.forEach(k => { if (!rules[k]) { bad++; console.log(`BAD ${id}: no rule ${k}`); } used.add(k); }); return `'${id}': [[${K.map(k => `'${s}.${k}'`).join(', ')}], [${lines.trim().split('\n').map(l => q(strong(l.trim()))).join(', ')}]]`; });
   return 'GC.method({\n' + Object.entries(rules).filter(([k]) => used.has(k)).map(([k, r]) => `'${s}.${k}': [${r.map(x => q(x)).join(', ')}]`).join(',\n') + '\n}, {\n' + H.join(',\n') + '\n});\n'; };
 for (const f of fs.readdirSync(path.join(__dirname, 'exam'))) all[f.replace('.cjs', '')] ||= {};
