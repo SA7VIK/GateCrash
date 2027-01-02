@@ -31,7 +31,7 @@ const fill = (L, d = [], n = 4) => Array.from({ length: 2 ** n }, (_, m) => L.in
 GC.dlKit = { S, facts, up, lo, wire, gate, lamp, bit, bits, fits, cells, word, lits, primes, must, covers, at, kmap, fill, G };
 const mapFig = (alt, F, o = {}, side = '') => fig(440, F.length === 16 ? 262 : 162, alt, `${kmap(side ? 14 : 92, 4, F, o)}${side}`);
 /* a 4-to-1 multiplexer with words at its inputs */
-const mux4 = (x, y, I, sel, out) => `<path d="M${x} ${y}h66v150h-66z" fill="${S.sun}" ${N}/>${I.map((t, i) => `${wire(`M${x - 34} ${y + 24 + i * 34}H${x}`)}${say(x - 52, y + 30 + i * 34, t, { s: 20 })}${say(x + 15, y + 30 + i * 34, i, { s: 16 })}`).join('')}${wire(`M${x + 66} ${y + 75}h36`)}${say(x + 120, y + 82, out, { s: 20 })}${sel.map((t, i) => `${wire(`M${x + 20 + i * 26} ${y + 150}v20`)}${say(x + 20 + i * 26, y + 190, t, { s: 20 })}`).join('')}`;
+const mux4 = (x, y, I, sel, out) => `<path d="M${x} ${y}h66v150h-66z" fill="${S.sun}" ${N}/>${I.map((t, i) => `${wire(`M${x - 34} ${y + 24 + i * 34}H${x}`)}${say(x - 52, y + 30 + i * 34, t, { s: 20 })}${say(x + 15, y + 30 + i * 34, i, { s: 16 })}`).join('')}${wire(`M${x + 66} ${y + 75}h36`)}${say(x + 120, y + 82, out, { s: 20 })}${sel.map((t, i) => `${wire(`M${x + 20 + i * 26} ${y + 150}v20`)}${say(x + 20 + i * 26, y + 190, t, { s: 20 })}`).join('')}`; GC.dlKit.mux4 = mux4;
 
 GC.content.dl = { topics: [
 /* ------------------------------------------------------------------ */

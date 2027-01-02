@@ -9,6 +9,7 @@ const rules = {
   zombie: ['Zombies', 'children that ended − calls of wait()', ''],
   syscall: ['System call', 'needed for everything outside your own memory', 'A change to kernel mode is no change of process.'],
   sched: ['Schedulers', 'long-term: who comes into memory,   short-term: who gets the CPU', ''],
+  inherit: ['Priority inversion', 'H waits for the lock of L, and M runs before L', 'With inheritance, L runs with the priority of H until it gives the lock back.'],
   cpus: ['Processes on c CPUs', 'running = min(c, not blocked),   ready = the rest', ''],
   /* communication */
   ipc: ['Ways to talk', 'shared memory: no kernel after the set-up;   pipe, queue, socket: one system call each time', 'A pipe goes one way, keeps the order, and is a stream of bytes.'],
@@ -227,7 +228,7 @@ Only the 3 correct ones are left to enter: **3**`],
 **Four at the table**: one fork is left over. **One takes the right fork first**: the circle is broken
 **Both forks in one critical section**: one picks up at a time, the eaters put theirs back
 **A sixth fork**: if all five hold a left fork, one of them can eat with it and then gives back`],
-  'os-sync-x7': ['sched times', `Without: L 0–2, H 2–3 blocks, M 3–8, L 8–11 (rest 3 of the lock), H 11–14
+  'os-sync-x7': ['inherit', `Without: L 0–2, H 2–3 blocks, M 3–8, L 8–11 (rest 3 of the lock), H 11–14
 With: L 0–2, H 2–3, L 3–6 with the priority of H, H 6–9
 14 − 9 = **5** ms`],
   'os-sync-x8': ['monitor', `Mesa: between signal and waking, another consumer may take the item
